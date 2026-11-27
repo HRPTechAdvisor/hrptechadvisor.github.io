@@ -1,0 +1,16 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Neon Coast Gameplay",
+  "Description": "Original open-world gameplay foundation for Unreal Engine City Sample.",
+  "Category": "Gameplay",
+  "CanContainContent": false,
+  "Modules": [
+    {
+      "Name": "NeonCoastGameplay",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
