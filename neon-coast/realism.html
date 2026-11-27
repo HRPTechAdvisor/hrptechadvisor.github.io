@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111b29"><title>Neon Coast — Mobile Sandbox</title><style>
 *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101824;color:#fff;font:600 14px system-ui,sans-serif}#world{position:absolute;width:100%;height:100%;display:block}#hud{position:absolute;inset:0;pointer-events:none;padding: max(12px,env(safe-area-inset-top)) 12px 12px;display:flex;flex-direction:column;justify-content:space-between}#top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.panel{background:#111b29cf;border:1px solid #ffffff30;border-radius:12px;padding:10px;box-shadow:0 3px 15px #0004}#brand{font-size:10px;letter-spacing:2px;color:#71e8d3}#cash{font-size:23px;font-weight:850;color:#b1f7ab}#wanted{color:#ffd55d;font-size:19px;letter-spacing:2px}#status{font-size:11px;color:#c4d5e9}#map{width:108px;height:108px;border:1px solid #ffffff50;border-radius:12px;background:#16232a}#mission{align-self:center;max-width:90%;text-align:center;margin-top:9px;font-size:12px;color:#fff4b6}#bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#stick{pointer-events:auto;width:128px;height:128px;border:2px solid #ffffff5a;border-radius:50%;background:#15233783;position:relative;flex-shrink:0}#knob{position:absolute;left:50%;top:50%;width:49px;height:49px;border-radius:50%;background:#b9d4e1a8;transform:translate(-50%,-50%);border:2px solid #fff8}#buttons{display:grid;grid-template-columns:repeat(2, minmax(62px,78px));gap:9px;pointer-events:auto}button{color:white;font:800 11px system-ui;letter-spacing:.3px;background:#192b3be0;border:1px solid #ffffff60;border-radius:50%;width:66px;height:66px;box-shadow:0 3px 10px #0004}button:active{background:#2c7c80}#action{background:#176d69e6}#hint{position:absolute;bottom:152px;left:50%;transform:translateX(-50%);text-align:center;color:#fff;background:#101824aa;padding:5px 10px;border-radius:8px;font-size:11px;white-space:nowrap}#splash{position:absolute;inset:0;background:linear-gradient(150deg,#101a29ef,#263c4ce9 55%,#9f4162e9);display:flex;align-items:center;justify-content:center;text-align:center;z-index:2;padding:24px}#splash h1{font-size:clamp(44px,10vw,86px);line-height:.85;letter-spacing:-4px;margin:12px 0 20px;font-weight:950}#splash p{max-width:420px;line-height:1.55;color:#d8e3ec}#start{width:auto;height:auto;border-radius:9px;padding:16px 32px;background:#77f0ce;color:#10222c;font-size:15px}#error{color:#ffbaba}#speed{font-size:11px;color:#b6d1ea}@media (max-height:480px){#stick{width:110px;height:110px}#hint{bottom:14px}#map{width:85px;height:85px}button{width:55px;height:55px}#mission{margin-top:0}#buttons{grid-template-columns:repeat(2,60px)}}
-#health{color:#ff9da5;font-size:12px}#stats{font-size:11px;color:#a9e9ff}#buttons{grid-template-columns:repeat(2,62px);gap:5px}#buttons button{width:60px;height:60px}#fire{background:#984353}#shop{background:#356185}#pause{position:absolute;top: max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:auto;height:34px;border-radius:9px;padding:0 10px;pointer-events:auto}#menu{position:absolute;inset:0;background:#0c1829e8;display:none;z-index:3;align-items:center;justify-content:center;text-align:center;padding:20px}#menu button{width:auto;height:auto;padding:12px 20px;border-radius:10px;margin:4px}#hint{bottom:196px;max-width:95%;white-space:normal}#mission{max-width:85%}@media(max-height:480px){#buttons{grid-template-columns:repeat(3,54px)}#buttons button{width:51px;height:51px}#hint{bottom:12px;max-width:42%}#pause{top:8px}} </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script></head><body><canvas id="world"></canvas><div id="hud"><div><div id="top"><div class="panel"><div id="brand">NEON COAST / 0.3</div><div id="graphics-status" style="font-size:10px;color:#a9e9ff">Loading realism renderer…</div><div id="cash">$0</div><div id="wanted">☆☆☆☆☆</div><div id="status">ON FOOT</div><div id="speed"></div><div id="health">HP 100 · AMMO 30</div><div id="stats"></div></div><canvas id="map" width="160" height="160"></canvas></div><div id="mission" class="panel">Find a car or follow the gold marker.</div></div><div id="bottom"><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="buttons"><button id="camera">VIEW</button><button id="action">ENTER</button><button id="boost">RUN</button><button id="fire">FIRE</button><button id="shop">SHOP</button><button id="reset">RESET</button></div></div></div><button id="pause">PAUSE</button><div id="hint"></div><div id="menu"><div><h1>PAUSED</h1><p>Progress saves automatically.</p><button id="resume">RESUME</button><button id="fresh">NEW GAME</button></div></div><div id="splash"><div><div style="letter-spacing:4px;color:#77f0ce">ORIGINAL OPEN-WORLD PROTOTYPE</div><h1>NEON<br>COAST</h1><p>Explore the city, take courier jobs, earn cash, drive, fight and evade patrols. Follow the gold marker. Complete four deliveries to finish the first chapter. Shop for ammo or health near the cyan garage marker. Drag the world to turn the camera.</p><button id="start">PLAY NOW</button><p style="font-size:11px">Landscape recommended · Keyboard: WASD, E, Shift, C, F, B, P, R</p><div id="error"></div></div></div><script>
+#health{color:#ff9da5;font-size:12px}#stats{font-size:11px;color:#a9e9ff}#buttons{grid-template-columns:repeat(2,62px);gap:5px}#buttons button{width:60px;height:60px}#fire{background:#984353}#shop{background:#356185}#pause{position:absolute;top: max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:auto;height:34px;border-radius:9px;padding:0 10px;pointer-events:auto}#menu{position:absolute;inset:0;background:#0c1829e8;display:none;z-index:3;align-items:center;justify-content:center;text-align:center;padding:20px}#menu button{width:auto;height:auto;padding:12px 20px;border-radius:10px;margin:4px}#hint{bottom:196px;max-width:95%;white-space:normal}#mission{max-width:85%}@media(max-height:480px){#buttons{grid-template-columns:repeat(3,54px)}#buttons button{width:51px;height:51px}#hint{bottom:12px;max-width:42%}#pause{top:8px}} #qualityBox{position:absolute;top:48px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:1}#qualityBox button{height:27px;width:auto;border-radius:6px;padding:0 8px;font-size:9px;background:#101b29b8}#brand{color:#7cf5ff}#splash{background:radial-gradient(ellipse at 70% 70%,#a64478b0,transparent 50%),linear-gradient(155deg,#07111fee,#13283be8 55%,#111b2bea)}#splash h1{text-shadow:0 0 35px #68e6ff70}#start{background:#72e6ff} .panel{backdrop-filter:blur(5px)}@media(max-width:450px){#qualityBox{top:50px;left:58%}#qualityBox button{font-size:8px;padding:0 4px}}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script></head><body><canvas id="world"></canvas><div id="hud"><div><div id="top"><div class="panel"><div id="brand">NEON COAST / 0.4</div><div id="graphics-status" style="font-size:10px;color:#a9e9ff">Loading cinematic renderer…</div><div id="cash">$0</div><div id="wanted">☆☆☆☆☆</div><div id="status">ON FOOT</div><div id="speed"></div><div id="health">HP 100 · AMMO 30</div><div id="stats"></div></div><canvas id="map" width="160" height="160"></canvas></div><div id="mission" class="panel">Find a car or follow the gold marker.</div></div><div id="bottom"><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="buttons"><button id="camera">VIEW</button><button id="action">ENTER</button><button id="boost">RUN</button><button id="fire">FIRE</button><button id="shop">SHOP</button><button id="reset">RESET</button></div></div></div><button id="pause">PAUSE</button><div id="qualityBox"><button id="quality">QUALITY: AUTO</button><button id="weather">SKY: DUSK</button></div><div id="hint"></div><div id="menu"><div><h1>PAUSED</h1><p>Progress saves automatically.</p><button id="resume">RESUME</button><button id="fresh">NEW GAME</button></div></div><div id="splash"><div><div style="letter-spacing:4px;color:#77f0ce">NEON COAST • 2097</div><h1>NEON<br>COAST</h1><p>Explore the city, take courier jobs, earn cash, drive, fight and evade patrols. Follow the gold marker. Complete four deliveries to finish the first chapter. Shop for ammo or health near the cyan garage marker. Drag the world to turn the camera.</p><button id="start">PLAY NOW</button><p style="font-size:11px">Landscape recommended · Keyboard: WASD, E, Shift, C, F, B, P, R</p><div id="error"></div></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('world'), gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});const fallback=gl?null:canvas.getContext('2d');if(!gl&&!fallback)throw Error('No graphics context');
 const vs=`attribute vec3 p; attribute vec3 c; uniform mat4 vp; varying vec3 v; varying float d; void main(){gl_Position=vp*vec4(p,1.);v=c;d=gl_Position.w;}`;
@@ -50,6 +50,11 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UltraHDRLoader } from 'three/addons/loaders/UltraHDRLoader.js';
 
 const badge=document.getElementById('graphics-status');
 const classicRender=render;
@@ -63,7 +68,7 @@ try {
  renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;
  renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.type=T.PCFShadowMap;
  const scene=new T.Scene();
  scene.background=new T.Color(0x93bbdb);
  scene.fog=new T.FogExp2(0x93bbdb,.008);
@@ -74,7 +79,7 @@ try {
  scene.environment=env.texture;
  scene.environmentIntensity=.65;
  room.dispose();pmrem.dispose();
- scene.add(new T.HemisphereLight(0xc7dfff,0x74705c,2.1));
+ const hemi=new T.HemisphereLight(0xc7dfff,0x74705c,2.1);scene.add(hemi);
  const sun=new T.DirectionalLight(0xffe2bd,2.4);
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:100});
@@ -109,16 +114,99 @@ try {
    color.colorSpace=T.SRGBColorSpace;for(const t of [color,normal,orm]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}
    roadMat.color.set(0xffffff);roadMat.map=color;roadMat.normalMap=normal;roadMat.roughnessMap=orm;roadMat.metalnessMap=orm;roadMat.metalness=0;roadMat.needsUpdate=true;
  }).catch(e=>console.warn('Road texture fallback',e));
- const specs=[['family-sedan','v1'],['suv','v1'],['pickup-truck','v1'],['supercar','v2'],['muscle-car','v1']];
- const models=new Map();let count=0;
- function status(){badge.textContent='REALISM • '+count+'/6 model types loaded';}
+ const specs=[['family-sedan','v1'],['suv','v1'],['pickup-truck','v1'],['supercar','v2'],['muscle-car','v1'],['electric-gt','v1'],['estate-car','v1']];
+ const models=new Map();let count=0,environmentLoaded=0;
+ function status(){badge.textContent='CINEMATIC • '+count+'/'+(specs.length+1)+' actors • '+environmentLoaded+' city assets';}
  async function loadModel(name,version,level=2){
    const a=await loader.loadAsync('https://tevy.dev/models/'+name+'/'+version+'/lod'+level+'.glb');
    models.set(name,a);count++;status();return a;
  }
- const modelPromises=specs.map(([n,v])=>loadModel(n,v,1).catch(e=>{console.warn(n,e);return loadModel(n,v,2).catch(()=>null);}));
+ const modelPromises=specs.map(([n,v])=>loadModel(n,v,2).catch(e=>{console.warn(n,e);return loadModel(n,v,1).catch(()=>null);}));
  modelPromises.push(loadModel('casual-walker','v1',2).catch(e=>{console.warn(e);return null;}));
  const visuals=new Map(), peopleVisuals=new Map();
+ // World detail uses reusable geometry and shared materials to limit mobile draw calls.
+ const detail=new T.Group();scene.add(detail);
+ const dummy=new T.Object3D();
+ const glowMaterials=[];
+ function instance(geo,mat,items,parent=detail){const mesh=new T.InstancedMesh(geo,mat,items.length);items.forEach((a,i)=>{dummy.position.set(a[0],a[1],a[2]);dummy.scale.set(a[3]??1,a[4]??1,a[5]??1);dummy.rotation.set(0,a[6]??0,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+ function glow(color){const m=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,roughness:.36});glowMaterials.push(m);return m;}
+ const cube=new T.BoxGeometry(1,1,1);
+ const teal=glow(0x26dbe5),pink=glow(0xf33bad),amber=glow(0xffca79);
+ const strips=[],rose=[],warm=[],glass=[],crossings=[],curbs=[];
+ const selected=blocks.filter((b,i)=>i%8===0);
+ for(const b of blocks){let x=b.x,z=b.z,w=b.w,l=b.l;for(const side of [-1,1]){
+  strips.push([x,3,z+side*(l/2+.08),w*.8,.07,.09],[x+side*(w/2+.08),3,z,.09,.07,l*.8]);
+  if(Math.abs(x)<60&&Math.abs(z)<60)rose.push([x+side*(w/2-.16),4.6,z+l/2+.08,.09,2.8,.1]);
+  glass.push([x,1.25,z+side*(l/2+.06),w*.72,1.8,.055]);
+ }}
+ for(const x of roads)for(const z of roads)for(const s of [-1,1]){
+   for(let k=-4;k<=4;k+=1.6){crossings.push([x+k,.065,z+s*5.2,.8,.025,.7],[x+s*5.2,.066,z+k,.7,.025,.8]);}
+   warm.push([x+s*6,3.78,z+s*6,.4,.09,.25]);
+ }
+ instance(cube,teal,strips);instance(cube,pink,rose);instance(cube,amber,warm);
+ instance(cube,new T.MeshPhysicalMaterial({color:0x294358,metalness:.65,roughness:.16,clearcoat:.7}),glass);
+ instance(cube,new T.MeshStandardMaterial({color:0x9a9da0,roughness:.9}),crossings);
+ // Detailed CC0 buildings replace a subset of the original procedural geometry.
+ const cityParts=new Map(),placed=new Set(),cityAssets=new T.Group();scene.add(cityAssets);
+ function modelUrl(n,v,lod){return 'https://tevy.dev/models/'+n+'/'+v+'/lod'+lod+'.glb';}
+ async function environmentModel(n,v){let asset;try{asset=await loader.loadAsync(modelUrl(n,v,2));}catch{asset=await loader.loadAsync(modelUrl(n,v,1));}environmentLoaded++;status();return asset.scene;}
+ function placeModel(source,x,z,width,length,heightMax=Infinity){
+  const m=source.clone(true);m.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(m),size=bounds.getSize(new T.Vector3());const scale=Math.min(width/Math.max(.01,size.x),length/Math.max(.01,size.z),heightMax/Math.max(.01,size.y));
+  if(!Number.isFinite(scale)||scale<=0)return false;
+  m.scale.setScalar(scale);m.position.set(x-(bounds.min.x+bounds.max.x)*scale/2,-bounds.min.y*scale,z-(bounds.min.z+bounds.max.z)*scale/2);
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});cityAssets.add(m);return true;
+ }
+ function rebuildCity(){
+  const data=[];for(let i=0;i<world.length;i+=18){let x=(world[i]+world[i+6]+world[i+12])/3,z=(world[i+2]+world[i+8]+world[i+14])/3,y=Math.max(world[i+1],world[i+7],world[i+13]);
+   if(y>.12&&Array.from(placed).some(b=>Math.abs(x-b.x)<=b.w/2+.18&&Math.abs(z-b.z)<=b.l/2+.18))continue;
+   for(let k=0;k<18;k++)data.push(world[i+k]);
+  }const previous=city.geometry;city.geometry=geometry(data);previous.dispose();
+ }
+ Promise.allSettled([environmentModel('office-tower','v2'),environmentModel('apartment-block','v2')]).then(results=>{
+  selected.forEach((b,i)=>{const a=results[i%2];if(a.status==='fulfilled'&&placeModel(a.value,b.x,b.z,b.w,b.l,30))placed.add(b);});
+  if(placed.size)rebuildCity();
+  const tower=results[0];if(tower.status==='fulfilled')for(let i=0;i<9;i++)placeModel(tower.value,-145+i*32,-153,23,24,52+i%3*12);
+ });
+ environmentModel('glass-bus-shelter','v1').then(m=>{for(let i=0;i<roads.length;i++)placeModel(m,roads[i]+6.2,18,2,4,3);}).catch(()=>{});
+ environmentModel('city-street-lamp','v1').then(m=>{for(let i=1;i<roads.length-1;i++)for(let j=1;j<roads.length-1;j++)placeModel(m,roads[i]+6,roads[j]-6,.8,.8,4.5);}).catch(()=>{});
+ environmentModel('neon-alley-bar-front-tin','v1').then(m=>{for(const b of blocks.slice(0,5))placeModel(m,b.x,b.z+b.l/2+.25,b.w,.65,3);}).catch(()=>{});
+ // Distant skyline with faceted metallic facades and illuminated rooftop crowns.
+ const skyline=[],caps=[];
+ for(let i=0;i<18;i++){const x=-154+i*18,z=-177-(i%3)*12,H=28+(i*17)%70,W=10+(i%4)*2;skyline.push([x,H/2,z,W,H,10]);caps.push([x,H+.25,z,W*.85,.42,8]);}
+ instance(cube,new T.MeshPhysicalMaterial({color:0x354c68,metalness:.6,roughness:.32}),skyline);instance(cube,teal,caps);
+ const skyLoader=new UltraHDRLoader();let skyTex=null;
+ skyLoader.loadAsync('https://tevy.dev/skies/dusk/v1/2k.jpg').then(t=>{t.mapping=T.EquirectangularReflectionMapping;skyTex=t;scene.background=t;scene.environment=t;scene.environmentIntensity=.85;}).catch(()=>{});
+ // Optional cinematic post-processing. Mobile starts in adaptive mode.
+ const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera3));
+ const bloom=new UnrealBloomPass(new T.Vector2(1,1),.45,.55,1.0);composer.addPass(bloom);composer.addPass(new OutputPass());
+ let quality=0,activeQuality=1,weatherMode=0,frameAvg=.025,tuneAt=0;
+ const qualityNames=['AUTO','LOW','HIGH','ULTRA'],weatherNames=['DUSK','NIGHT','RAIN','DAY'];
+ const qb=document.getElementById('quality'),wb=document.getElementById('weather');
+ function applyQuality(q){activeQuality=q;const dpr=Math.min(devicePixelRatio||1,q===1?.85:q===2?1.2:1.7);renderer.setPixelRatio(dpr);composer.setPixelRatio(dpr);renderer.shadowMap.enabled=q!==1;sun.shadow.mapSize.set(q===3?2048:1024,q===3?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}rw=0;rh=0;}
+ qb.onclick=()=>{quality=(quality+1)%4;qb.textContent='QUALITY: '+qualityNames[quality];applyQuality(quality||2);};
+ wb.onclick=()=>{weatherMode=(weatherMode+1)%4;wb.textContent='SKY: '+weatherNames[weatherMode];};
+ const rainCount=700,rainArray=new Float32Array(rainCount*6),rainGeometry=new T.BufferGeometry();rainGeometry.setAttribute('position',new T.BufferAttribute(rainArray,3));const rainLines=new T.LineSegments(rainGeometry,new T.LineBasicMaterial({color:0xb4d8ed,transparent:true,opacity:.38,depthWrite:false}));rainLines.frustumCulled=false;scene.add(rainLines);rainLines.visible=false;
+ const drops=Array.from({length:rainCount},(_,i)=>({x:Math.sin(i*43.1)*22,z:Math.cos(i*25.37)*22,y:(i*7.9)%16}));
+ const lights=new T.Group();scene.add(lights);
+ const pools=[];for(let i=0;i<4;i++){const l=new T.PointLight(i%2?0xffb375:0x5edfff,9,14,2);lights.add(l);pools.push(l);}
+ const puddleMat=new T.MeshPhysicalMaterial({color:0x243e50,roughness:.075,metalness:.6,clearcoat:1,transparent:true,opacity:.37,depthWrite:false});
+ const puddles=instance(new T.CircleGeometry(1,20).rotateX(-Math.PI/2),puddleMat,roads.flatMap((x,i)=>roads.map((z,j)=>[x+2,.045,z+9,1+(i%2),1,2+j%3])));puddles.visible=false;
+ function atmosphere(dt,now){
+  frameAvg=frameAvg*.97+dt*.03;
+  if(!quality&&now-tuneAt>3500){tuneAt=now;const q=frameAvg>.033?1:frameAvg<.021?2:activeQuality;if(q!==activeQuality)applyQuality(q);}
+  const night=weatherMode===1||weatherMode===2,wet=weatherMode===2,day=weatherMode===3;
+  const bg=day?0x95bbd9:night?0x15283f:0x8b7e98;
+  if(day||night||!skyTex){if(!scene.background?.isColor)scene.background=new T.Color(bg);else scene.background.set(bg);}else if(scene.background!==skyTex)scene.background=skyTex;
+  scene.fog.color.set(bg);scene.fog.density=wet?.019:night?.011:.007;
+  hemi.intensity=day?2.0:night?.65:1.4;sun.intensity=day?3.0:night?.28:1.5;sun.color.set(day?0xfff3db:night?0x7f9bdc:0xffbb88);
+  scene.environmentIntensity=night?.4:.85;renderer.toneMappingExposure=night?1.35:1.1;
+  for(const m of glowMaterials)m.emissiveIntensity=day?.35:night?2.6:1.55;
+  roadMat.roughness=wet?.24:.86;roadMat.metalness=wet?.26:0;
+  puddles.visible=wet;rainLines.visible=wet;
+  if(wet){for(let i=0;i<rainCount;i++){const d=drops[i];d.y-=dt*14;if(d.y<0)d.y+=16;let k=i*6,x=player.x+d.x,z=player.z+d.z;rainArray.set([x,d.y,z,x+.13,d.y+.72,z+.05],k);}rainGeometry.attributes.position.needsUpdate=true;}
+  pools.forEach((l,i)=>{let x=Math.round(player.x/36)*36+(i%2?6:-6),z=Math.round(player.z/36)*36+(i<2?6:-6);l.position.set(x,3.4,z);l.intensity=night&&activeQuality>1?22:0;});
+ }
+
  function meshFallbackCar(c,pol){
    const g=new T.Group(),mat=new T.MeshPhysicalMaterial({color:new T.Color(...c.col),metalness:.6,roughness:.28,clearcoat:1});
    function piece(geo,material,x,y,z){const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
@@ -142,6 +230,10 @@ try {
      model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}if(/^wheel_(FL|FR|RL|RR)$/.test(o.name))wheels.push({node:o,q:o.quaternion.clone()});});
    }else model=meshFallbackCar(c,pol);
    root.add(model);
+   const lampMat=new T.MeshStandardMaterial({color:0xf2f8ff,emissive:0xddeeff,emissiveIntensity:2});
+   const rearMat=new T.MeshStandardMaterial({color:0xc91030,emissive:0xff1025,emissiveIntensity:1.2});
+   for(const x of [-.62,.62]){const head=new T.Mesh(new T.BoxGeometry(.26,.12,.06),lampMat);head.position.set(x,.6,1.94);root.add(head);const tail=new T.Mesh(new T.BoxGeometry(.26,.1,.06),rearMat);tail.position.set(x,.6,-1.94);root.add(tail);}
+   root.userData.headMat=lampMat;root.userData.tailMat=rearMat;
    if(pol){const bar=new T.Mesh(new T.BoxGeometry(.85,.12,.24),new T.MeshStandardMaterial({color:0x0044ff,emissive:0x0033ff,emissiveIntensity:2}));bar.position.y=1.55;root.add(bar);root.userData.bar=bar;}
    scene.add(root);const result={root,asset,wheels,spin:0};visuals.set(c,result);return result;
  }
@@ -171,12 +263,13 @@ try {
    try{
      const now=performance.now(),dt=Math.min(.05,(now-prev)/1000);prev=now;
      const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-     if(w!==rw||h!==rh){rw=w;rh=h;renderer.setSize(w,h,false);camera3.aspect=w/h;camera3.updateProjectionMatrix();}
+     if(w!==rw||h!==rh){rw=w;rh=h;renderer.setSize(w,h,false);composer.setSize(w,h);camera3.aspect=w/h;camera3.updateProjectionMatrix();}
+     atmosphere(dt,now);
      const activeCars=police?[...cars,police]:cars;
      for(const [c,v] of visuals)if(!activeCars.includes(c)){scene.remove(v.root);visuals.delete(c);}
      activeCars.forEach((c,i)=>{
        const v=carVisual(c,i,c===police);v.root.visible=dist(c,player)<85;
-       v.root.position.set(c.x,0,c.z);v.root.rotation.y=c.a;
+       v.root.position.set(c.x,0,c.z);v.root.rotation.y=c.a;v.root.userData.headMat.emissiveIntensity=weatherMode===1||weatherMode===2?4:.7;v.root.userData.tailMat.emissiveIntensity=c.v<0?3:1;
        if(v.root.visible){v.spin+=(c.v||0)*dt/.34;for(const wheel of v.wheels){wheel.node.quaternion.copy(wheel.q);wheel.node.rotateOnWorldAxis(new T.Vector3(1,0,0),v.spin);}}
        if(v.root.userData.bar)v.root.userData.bar.material.emissive.set(time% .6<.3?0xff0022:0x0033ff);
      });
@@ -193,13 +286,13 @@ try {
      const d=wide?24:inCar?9:6.5,eh=wide?29:inCar?4.7:3.5;
      camera3.position.set(player.x-Math.sin(camAngle)*d,eh,player.z-Math.cos(camAngle)*d);camera3.lookAt(player.x+Math.sin(camAngle)*3,1.35,player.z+Math.cos(camAngle)*3);
      sun.position.set(player.x-25,38,player.z+20);sun.target.position.set(player.x,0,player.z);
-     renderer.render(scene,camera3);
+     if(activeQuality>1)composer.render(dt);else renderer.render(scene,camera3);
      if(!enabled){layer.style.display='block';enabled=true;}
    }catch(e){console.error(e);layer.style.display='none';badge.textContent='Compatibility graphics';render=classicRender;classicRender();}
  }
  layer.addEventListener('webglcontextlost',e=>{e.preventDefault();layer.style.display='none';badge.textContent='Compatibility graphics';render=classicRender;});
  // Keep the original simulation, UI, input, and saves. Only replace its renderer.
- render=realisticRender;status();
+ render=realisticRender;applyQuality(2);status();
  Promise.allSettled(modelPromises).then(()=>{status();if(!count)badge.textContent='Models unavailable • basic 3D';});
 } catch(e) {console.error(e);if(layer)layer.style.display='none';badge.textContent='Compatibility graphics';render=classicRender;}
 </script></body></html>
