@@ -1,5 +1,17 @@
 plugins { id 'com.android.application' }
+def signingVars = ['NC_KEYSTORE','NC_KEYSTORE_PASSWORD','NC_KEY_ALIAS','NC_KEY_PASSWORD']
+def hasSigning = signingVars.every { System.getenv(it) }
 android {
+ signingConfigs {
+  if (hasSigning) {
+   production {
+    storeFile file(System.getenv('NC_KEYSTORE'))
+    storePassword System.getenv('NC_KEYSTORE_PASSWORD')
+    keyAlias System.getenv('NC_KEY_ALIAS')
+    keyPassword System.getenv('NC_KEY_PASSWORD')
+   }
+  }
+ }
  namespace 'com.hrptechadvisor.neoncoast'
  compileSdk 36
  defaultConfig {
@@ -14,7 +26,10 @@ android {
   targetCompatibility JavaVersion.VERSION_17
  }
  buildTypes {
-  release { minifyEnabled false }
+  release {
+   minifyEnabled false
+   if (hasSigning) signingConfig signingConfigs.production
+  }
  }
 }
 dependencies {
