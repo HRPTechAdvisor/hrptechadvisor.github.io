@@ -5,3 +5,8 @@ test('accelerates and boost depletes',()=>{const r=createRace();for(let i=0;i<10
 test('brake slows car',()=>{const r=createRace();r.player.speed=100;step(r,{brake:true},.05);assert.ok(r.player.speed<100);});
 test('rival pose interpolates on closed track',()=>{const r=createRace();const p=rivalPose(r.track,{progress:359.5,lane:0});assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));});
 test('finish requires three laps',()=>{const r=createRace();r.player.progress=STEPS*3;step(r,{},.01);assert.equal(r.finished,true);});
+
+import {cameraPoint,clipNear,project} from './chase.mjs';
+test('car choices affect acceleration and speed',()=>{const a=createRace(0,0),b=createRace(0,2);step(a,{gas:true},.05);step(b,{gas:true},.05);assert.ok(b.player.speed>a.player.speed);});
+test('perspective projection and near plane clipping',()=>{const camera={x:0,y:0,angle:0,height:57};const p=cameraPoint(camera,100,0);assert.equal(p.z,100);assert.equal(project(p,300,300).x,150);const clipped=clipNear([{x:-1,y:1,z:2},{x:1,y:1,z:20},{x:2,y:2,z:20}]);assert.ok(clipped.length>=3);assert.ok(clipped.every(v=>v.z>=8));});
+test('rivals travel consistently in world distance',()=>{const r=createRace();for(let i=0;i<50;i++)step(r,{},.05);assert.ok(r.opponents.every(o=>o.progress>3&&o.progress<STEPS));});
