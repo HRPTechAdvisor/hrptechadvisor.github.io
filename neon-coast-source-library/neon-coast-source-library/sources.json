@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "scope": "Seed library; not an exhaustive app-store inventory or a verified store-presence list",
+  "candidates": [
+    {
+      "repo": "godotengine/godot",
+      "license": "MIT",
+      "type": "engine",
+      "purpose": "native mobile 3D rendering and editor",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "libgdx/libgdx",
+      "license": "Apache-2.0",
+      "type": "engine",
+      "purpose": "cross-platform mobile game architecture",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "jrouwe/JoltPhysics",
+      "license": "MIT",
+      "type": "physics",
+      "purpose": "rigid-body and vehicle simulation",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "jMonkeyEngine/jmonkeyengine",
+      "license": "BSD-3-Clause",
+      "type": "engine",
+      "purpose": "3D scene and gameplay infrastructure",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "pmndrs/racing-game",
+      "license": "MIT",
+      "type": "game",
+      "purpose": "racing implementation reference",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "EthicalSoftwareCommunity/RacingGame",
+      "license": "MIT",
+      "type": "game",
+      "purpose": "mobile racing implementation reference",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "mrdoob/three.js",
+      "license": "MIT",
+      "type": "renderer",
+      "purpose": "existing browser graphics engine",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    },
+    {
+      "repo": "godotengine/godot-demo-projects",
+      "license": "MIT",
+      "type": "examples",
+      "purpose": "gameplay and mobile examples",
+      "review": "repository-level metadata only; review individual files, dependencies and assets before reuse"
+    }
+  ],
+  "references": [
+    {
+      "repo": "Anuken/Mindustry",
+      "license": "GPL-3.0",
+      "purpose": "factory simulation",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "wesnoth/wesnoth",
+      "license": "GPL-2.0",
+      "purpose": "campaign and AI",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "supertuxkart/stk-code",
+      "license": "NOASSERTION",
+      "purpose": "vehicle and race systems",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "bulletphysics/bullet3",
+      "license": "NOASSERTION",
+      "purpose": "physics",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "luanti-org/luanti",
+      "license": "NOASSERTION",
+      "purpose": "world streaming",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "OpenTTD/OpenTTD",
+      "license": "NOASSERTION",
+      "purpose": "traffic and economy",
+      "review": "manual license/compatibility review; not included in automatic download"
+    },
+    {
+      "repo": "cocos2d/cocos2d-x",
+      "license": "UNCONFIRMED",
+      "purpose": "mobile engine",
+      "review": "manual license/compatibility review; not included in automatic download"
+    }
+  ],
+  "directories": [
+    "https://opensourceandroid.dev/games",
+    "https://f-droid.org/en/categories/action-game/",
+    "https://trilarion.github.io/opensourcegames/games/platforms.html",
+    "https://github.com/quantavil/awesome-android-games",
+    "https://github.com/volstants/list-open-source-games"
+  ]
+}
