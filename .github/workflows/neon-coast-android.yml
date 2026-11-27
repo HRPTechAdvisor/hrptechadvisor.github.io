@@ -1,0 +1,47 @@
+name: Neon Coast Android alpha
+on:
+  push:
+    branches: [neon-coast-android]
+    paths:
+      - 'neon-coast-android/**'
+      - '.github/workflows/neon-coast-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: neon-coast-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Build and lint
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintDebug
+      - name: Verify APK signature
+        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+      - name: Collect test APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Neon-Coast-0.7-alpha.apk
+          (cd dist && sha256sum Neon-Coast-0.7-alpha.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Coast-Android-APK
+          path: neon-coast-android/dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Coast-unsigned-release-AAB
+          path: neon-coast-android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
