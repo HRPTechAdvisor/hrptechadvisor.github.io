@@ -3,3 +3,7 @@ Static, no-backend, no-purchase portfolio. The reporting calculator runs on samp
 
 ## Commercial presentation
 The public V2 is product-oriented rather than a source directory. Required license notices and the NeonRacing corresponding-source link are retained. Removing optional source links does not change repository visibility or previously granted rights. Original V1 is not edited.
+
+
+## Engineering snapshot
+See status.html. OmniMind browser companion uses only local browser storage and device-reported capabilities; not the private desktop app or a live AI agent. Client projects, original V1 and private data remain untouched. No proprietary or third-party license has been silently reassigned.

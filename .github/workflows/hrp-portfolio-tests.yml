@@ -17,4 +17,4 @@ jobs:
         with:
           node-version: '24'
       - run: node --test portfolio/apex/engine.test.mjs
-      - run: node --check portfolio/apex/game.mjs && node --check portfolio/career/career.mjs
+      - run: node --check portfolio/apex/game.mjs && node --check portfolio/career/career.mjs && node --check portfolio/omnimind/workspace.mjs
