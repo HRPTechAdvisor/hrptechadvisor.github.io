@@ -8,3 +8,6 @@ This document describes a release plan, not a license grant or legal clearance.
 - ApplyPilot: keep the private source private. Review provider contracts, data usage rights, tenant isolation, secrets, security and support obligations before launch.
 - Activity Service: investigate ownership and license; do not monetize until rights confirmed.
 - No retroactive revocation of existing licenses, false attribution, billing, or paid offers. Do not alter V1 or repository visibility in this change.
+
+## Independent development added
+Neon Apex is a newly implemented browser arcade racer, not a modified LibreCorsa derivative. It has no imported game code or assets. The separate Career Workflow Lab is new browser-only functionality and does not call the private application. These previews are not yet paid releases. Retain existing demos and legal notices until replacement products are fully tested. A future proprietary build should keep non-client backend source private; public browser code cannot be made secret retroactively.
