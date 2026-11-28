@@ -1,0 +1,30 @@
+name: AURUM release checks
+on:
+  push:
+    paths:
+      - 'portfolio/aurum/**'
+      - '.github/workflows/aurum-release.yml'
+  pull_request:
+    paths:
+      - 'portfolio/aurum/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: portfolio/aurum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test engine.test.mjs release.test.mjs
+      - run: node --check game.mjs && node --check sw.js
+      - run: node native/prepare.mjs
+      - run: npm install --prefix qa --no-audit --no-fund
+      - run: npx --prefix qa playwright install --with-deps chromium webkit
+      - run: npm --prefix qa test
