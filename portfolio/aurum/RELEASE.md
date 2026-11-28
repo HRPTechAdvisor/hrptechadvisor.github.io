@@ -17,3 +17,6 @@ Capacitor: https://capacitorjs.com/docs/getting-started
 
 ## Browser regression suite
 Run `cd qa && npm install && npx playwright install --with-deps chromium webkit && npm test` from the project folder. The suite targets both browser engines, all eight game rounds, navigation, search, layout overflow, adult confirmation, session pause/resume, persisted settings and Chromium offline gameplay. Native-device verification remains separate. Candidate icon sizes 180, 192, 512 and 1024 are provided in icons/; final native artwork and platform asset catalogs are not yet validated.
+
+## Signature game experience (V1000000000)
+Art-led game library, redesigned cards with rank and suit, pip-rendered dice, original reel symbols and a numbered European wheel with actual selected outcome highlighted. Gameplay mathematics and no-real-value limits are unchanged. Source integration validated; browser, physical-device and commercial artwork comparison require evidence. Version name is a consolidated milestone, not a count of separate releases.
