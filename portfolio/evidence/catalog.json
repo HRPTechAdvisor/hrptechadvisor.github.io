@@ -1,0 +1,445 @@
+{
+  "asOf": "2026-11-27",
+  "disclaimer": "Expected outcomes are acceptance procedures, not verified manual outcomes. Prices and costs are hypothetical USD scenarios, not measured revenue, demand or profit. Client references are excluded from commercialization.",
+  "products": [
+    {
+      "id": "intelligence",
+      "name": "HRP Intelligence",
+      "stage": "Functional prototype",
+      "problem": "Finding relevant information in scattered notes wastes time.",
+      "buyer": "Small teams and knowledge workers",
+      "demo": "studio/?tool=intelligence",
+      "steps": [
+        "Load the included notes",
+        "Search for database backup",
+        "Review ranked matching passages"
+      ],
+      "expected": "The backup passage ranks above a passage that only contains database; unrelated marketing text is excluded.",
+      "evidence": "Portfolio original engine tests, 55d6cc7 (pass). Keyword retrieval only.",
+      "gate": "Validate retrieval on customer-approved data; access control, document parsing and evaluation before AI claims.",
+      "model": {
+        "price": 49,
+        "variable": 12,
+        "fixed": 100,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "analytics",
+      "name": "HRP Analytics",
+      "stage": "Functional prototype",
+      "problem": "Manual spreadsheet calculations are repetitive and error-prone.",
+      "buyer": "Small-business analysts",
+      "demo": "studio/?tool=analytics",
+      "steps": [
+        "Load the fictional CSV",
+        "Choose column 2",
+        "Run numeric summary"
+      ],
+      "expected": "Three values totaling 4500; mean 1500; min 1200; max 1800.",
+      "evidence": "Portfolio original engine tests, 55d6cc7 (pass).",
+      "gate": "Add customer data connectors, reporting and access controls; validate on representative files.",
+      "model": {
+        "price": 29,
+        "variable": 5,
+        "fixed": 80,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "devsuite",
+      "name": "HRP DevSuite",
+      "stage": "Functional prototype",
+      "problem": "Developers need fast inspection of malformed payloads.",
+      "buyer": "API developers",
+      "demo": "studio/?tool=devsuite",
+      "steps": [
+        "Load example JSON",
+        "Run validation and format",
+        "Replace input with {bad} and rerun"
+      ],
+      "expected": "Valid JSON is formatted and invalid JSON rejected with no output.",
+      "evidence": "Portfolio original engine tests, 55d6cc7 (pass).",
+      "gate": "Expand supported tools, assess safe network request architecture and validate willingness to pay.",
+      "model": {
+        "price": 19,
+        "variable": 3,
+        "fixed": 60,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "automation",
+      "name": "HRP Automation",
+      "stage": "Functional prototype",
+      "problem": "Repetitive data cleaning consumes staff time.",
+      "buyer": "Operations teams",
+      "demo": "studio/?tool=automation",
+      "steps": [
+        "Load sample input",
+        "Select trim, remove blank lines and remove duplicates",
+        "Run workflow"
+      ],
+      "expected": "The lines beta, alpha and gamma remain in original order with whitespace and duplicates removed.",
+      "evidence": "Portfolio original engine tests, 55d6cc7 (pass).",
+      "gate": "Add durable workflow storage, scheduling, permissions, error recovery and integration tests.",
+      "model": {
+        "price": 49,
+        "variable": 10,
+        "fixed": 100,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "rent",
+      "name": "HRP Rent",
+      "stage": "Functional prototype",
+      "problem": "Renters need to compare move-in cash and ongoing expenses.",
+      "buyer": "Renters and housing counselors",
+      "demo": "studio/?tool=rent",
+      "steps": [
+        "Use rent $950, fees $50, deposit $950, 12 months",
+        "Calculate cash outlay",
+        "Review monthly and move-in totals"
+      ],
+      "expected": "Monthly $1000; move-in $1950; 12-month cash outlay $12950 including deposit.",
+      "evidence": "Portfolio original engine tests, 55d6cc7 (pass).",
+      "gate": "Interview renters/counselors; test affordability tools and clarify local fees. No live listings.",
+      "model": {
+        "price": 9,
+        "variable": 2,
+        "fixed": 40,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "sentinel",
+      "name": "HRP Sentinel",
+      "stage": "Release candidate / reporting demo",
+      "problem": "IT teams need auditable uptime and downtime evidence.",
+      "buyer": "IT service providers and small businesses",
+      "demo": "sentinel/index.html",
+      "steps": [
+        "Load example observations",
+        "Calculate SLA report",
+        "Download JSON evidence"
+      ],
+      "expected": "Report distinguishes unknown coverage from measured uptime and produces a JSON download.",
+      "evidence": "HRP Sentinel release evidence and Auto Test, bc89c9f (pass).",
+      "gate": "Review dependency inventory, supported baseline, production hosting, monitoring integration, recovery and contracts.",
+      "model": {
+        "price": 29,
+        "variable": 8,
+        "fixed": 120,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "applypilot",
+      "name": "ApplyPilot",
+      "stage": "Private alpha / workflow demo",
+      "problem": "Job seekers need a trackable pipeline and credible opportunity evidence.",
+      "buyer": "Job seekers and independent professionals",
+      "demo": "career/index.html",
+      "steps": [
+        "Load fictional examples",
+        "Change a record to Interview",
+        "Export CSV and reload the page"
+      ],
+      "expected": "Stage updates persist locally and export includes the record; no live jobs implied.",
+      "evidence": "ApplyPilot backend/frontend validation, a7ec8d1 (pass). Public companion is separate.",
+      "gate": "Live data coverage, identity and access, privacy, isolation and actual customer pilot; no promised income.",
+      "model": {
+        "price": 49,
+        "variable": 15,
+        "fixed": 150,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "apex",
+      "name": "Neon Apex",
+      "stage": "Playable original prototype",
+      "problem": "Arcade players want accessible racing without a download.",
+      "buyer": "Mobile and desktop arcade players",
+      "demo": "apex/index.html",
+      "steps": [
+        "Choose a car, track and difficulty",
+        "Race using touch or keyboard",
+        "Complete three laps"
+      ],
+      "expected": "Race tracks speed, lap and position; results screen appears after three laps.",
+      "evidence": "Portfolio original engine tests, fae43d4 (pass). Manual full-race/device test outstanding.",
+      "gate": "Device playability, frame rate, full-race validation, original asset review, name clearance and paid distribution.",
+      "model": {
+        "price": 9.99,
+        "variable": 2,
+        "fixed": 100,
+        "unit": "one-time"
+      }
+    },
+    {
+      "id": "coast",
+      "name": "Neon Coast 2097",
+      "stage": "Playable prototype",
+      "problem": "Players want a browser-based driving and action experience.",
+      "buyer": "Arcade and open-world players",
+      "demo": "../neon-coast/district-one.html",
+      "steps": [
+        "Open the game on a compatible device",
+        "Attempt a driving mission",
+        "Check progression"
+      ],
+      "expected": "Driving and mission progression can be evaluated in the prototype; device verification still required.",
+      "evidence": "Prior prototype and Android alpha build; no current full device acceptance test.",
+      "gate": "Asset provenance and rights, device compatibility, gameplay performance, distribution and support.",
+      "model": {
+        "price": 14.99,
+        "variable": 3,
+        "fixed": 150,
+        "unit": "one-time"
+      }
+    },
+    {
+      "id": "racing",
+      "name": "NeonRacing",
+      "stage": "Noncommercial inherited demo",
+      "problem": "Players can explore a browser racing simulation.",
+      "buyer": "Racing players",
+      "demo": "https://hrptechadvisor.github.io/NeonRacing/play.html",
+      "steps": [
+        "Open the existing racing demo",
+        "Explore available tracks and controls",
+        "Review credits and source"
+      ],
+      "expected": "Existing branded build is accessible subject to compatibility.",
+      "evidence": "NeonRacing free preview, 1b12f5b (pass).",
+      "gate": "AGPL and restricted noncommercial assets: no sale of this edition. Independent replacement or rights clearance required.",
+      "model": null
+    },
+    {
+      "id": "activity",
+      "name": "HRP Activity Service",
+      "stage": "Backend prototype",
+      "problem": "Service operators need bounded metrics and reliable health checks.",
+      "buyer": "Software operations teams",
+      "demo": "https://github.com/HRPTechAdvisor/ambi-style-activity-service",
+      "steps": [
+        "Clone the public repository",
+        "Install documented dev requirements and run tests",
+        "Run locally; check health and authorized metrics"
+      ],
+      "expected": "Health endpoints respond; missing token rejects metrics; arbitrary paths use bounded metric labels.",
+      "evidence": "Activity Service CI, c3f6585 (pass).",
+      "gate": "Actual activity data API, persistence, authentication, release lock and license review.",
+      "model": {
+        "price": 29,
+        "variable": 7,
+        "fixed": 80,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "job-agent",
+      "name": "AI Job Agent",
+      "stage": "Private prototype",
+      "problem": "Job search relevance suffers from poor location and skill filters.",
+      "buyer": "Recruiting teams and job seekers",
+      "demo": "career/index.html",
+      "steps": [
+        "Use the public companion to demonstrate pipeline workflow",
+        "In the private repo run backend tests for source matching",
+        "Compare correct and incorrect geographic matches"
+      ],
+      "expected": "Remote eligibility requires location evidence, and Java does not match JavaScript. Companion does not perform this search.",
+      "evidence": "AI Job Agent full quality checks, 6adca3d (pass).",
+      "gate": "Real source evaluation, authorization, data rights and deduplication; distinguish from ApplyPilot to avoid duplicate products.",
+      "model": {
+        "price": 49,
+        "variable": 15,
+        "fixed": 150,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "omnimind",
+      "name": "OmniMind",
+      "stage": "Local workspace prototype",
+      "problem": "Personal notes and basic device information are scattered.",
+      "buyer": "Individual knowledge workers",
+      "demo": "omnimind/",
+      "steps": [
+        "Create a fictional note",
+        "Search by its title or body",
+        "Export notes JSON"
+      ],
+      "expected": "Matching note is found and export includes saved text. Device data is browser-limited.",
+      "evidence": "OmniMind desktop unit tests, 5776e34 (pass); browser syntax checks separately.",
+      "gate": "GUI/device tests, encryption and backup choices, workflow research; no external AI service.",
+      "model": {
+        "price": 19,
+        "variable": 3,
+        "fixed": 60,
+        "unit": "subscription"
+      }
+    },
+    {
+      "id": "summer",
+      "name": "Summer Bellessa Fan Archive",
+      "stage": "Public reference website",
+      "problem": "Readers need a structured archive of public professional work.",
+      "buyer": "Potential website-design clients (not purchasers of the archive)",
+      "demo": "https://hrptechadvisor.github.io/summerbellessa-fansite/",
+      "steps": [
+        "Browse the biography and career pages",
+        "Filter the research archive",
+        "Open the photo gallery"
+      ],
+      "expected": "24 research records can be filtered; seven existing photos and publisher resources are organized.",
+      "evidence": "Pages deployment, a5d7b37 (pass).",
+      "gate": "Photo rights and content verification; only offer separately scoped website-development services, not sale of subject content.",
+      "model": null
+    },
+    {
+      "id": "clean-gutters",
+      "name": "Clean Gutters Iowa",
+      "stage": "Protected client reference",
+      "problem": "Existing client website; excluded from product development.",
+      "buyer": "Not for sale",
+      "demo": "https://cleanguttersia.com/",
+      "steps": [
+        "View existing client site only"
+      ],
+      "expected": "Original repository tree 97ac0a33e2cc1258d75c4c023af44687ed4bafa0 was restored and deployed.",
+      "evidence": "Restoration deployment, 189e0a9 (pass).",
+      "gate": "Do not modify or sell client site.",
+      "model": null
+    },
+    {
+      "id": "original",
+      "name": "The Real Established Portal / V1",
+      "stage": "Protected brand reference",
+      "problem": "Existing original portfolio and brand history.",
+      "buyer": "Not a software subscription",
+      "demo": "../",
+      "steps": [
+        "Visit original website"
+      ],
+      "expected": "Original root files remain unchanged.",
+      "evidence": "Original root index and README hashes verified.",
+      "gate": "Protected from development.",
+      "model": null
+    },
+    {
+      "id": "experiments",
+      "name": "github.io / rep.github.io",
+      "stage": "Historical learning reference",
+      "problem": "Earlier website experiments.",
+      "buyer": "Not a current product",
+      "demo": "https://github.com/HRPTechAdvisor/github.io",
+      "steps": [
+        "Review the historical source repository"
+      ],
+      "expected": "Two-file website experiments, not a distinct validated commercial product.",
+      "evidence": "Repository inventory.",
+      "gate": "Do not market duplicate learning exercises as finished products.",
+      "model": null
+    },
+    {
+      "id": "markdown",
+      "name": "Markdown Practice",
+      "stage": "Learning reference",
+      "problem": "Practice writing documentation.",
+      "buyer": "Not a current product",
+      "demo": "https://github.com/HRPTechAdvisor/Mark-Down-Practice",
+      "steps": [
+        "Review the existing learning project"
+      ],
+      "expected": "Documentation example, not a revenue-generating application.",
+      "evidence": "Repository inventory.",
+      "gate": "Preserve historical work; no paid offer.",
+      "model": null
+    },
+    {
+      "id": "tutorial",
+      "name": "Desktop tutorial / original Rent repository",
+      "stage": "Learning / empty reference",
+      "problem": "Original tutorial and empty rental project history.",
+      "buyer": "Not a current product",
+      "demo": "studio/?tool=rent",
+      "steps": [
+        "Try separate HRP Rent prototype"
+      ],
+      "expected": "Rental planner is distinct from the original empty repository.",
+      "evidence": "Repository inventory and studio tests.",
+      "gate": "Do not claim the empty Rent repo or tutorial as a completed product.",
+      "model": null
+    }
+  ],
+  "foundations": [
+    {
+      "name": "HRP-Intelligence-Foundation",
+      "source": "langflow-ai/langflow",
+      "license": "MIT",
+      "problem": "Visual model workflow construction",
+      "acceptance": "Build a local sample flow using a permitted model or mock; demonstrate reproducible input/output.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-DevSuite-Foundation",
+      "source": "hoppscotch/hoppscotch",
+      "license": "MIT",
+      "problem": "API request testing",
+      "acceptance": "Send a request to a controlled test endpoint; show status, headers and a saved test.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-Analytics-Foundation",
+      "source": "apache/superset",
+      "license": "Apache-2.0",
+      "problem": "Data visualization",
+      "acceptance": "Load a synthetic dataset and publish a reproducible dashboard.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-Automation-Foundation",
+      "source": "kestra-io/kestra",
+      "license": "Apache-2.0",
+      "problem": "Workflow orchestration",
+      "acceptance": "Run a local workflow with a deterministic transform, failure handling and execution log.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-Canvas-Foundation",
+      "source": "excalidraw/excalidraw",
+      "license": "MIT",
+      "problem": "Collaborative visual diagrams",
+      "acceptance": "Create and export an original sample diagram; verify a reload.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-IoT-Foundation",
+      "source": "node-red/node-red",
+      "license": "Apache-2.0",
+      "problem": "Event and device workflows",
+      "acceptance": "Use synthetic sensor data to trigger a local rule; demonstrate no external device control.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-GameEngine-Foundation",
+      "source": "godotengine/godot",
+      "license": "MIT",
+      "problem": "Game creation",
+      "acceptance": "Build and export an original minimal game scene; verify execution on a target device.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    },
+    {
+      "name": "HRP-Meet-Foundation",
+      "source": "jitsi/jitsi-meet",
+      "license": "Apache-2.0",
+      "problem": "Video meetings",
+      "acceptance": "Test a controlled two-participant meeting with consent, access controls and latency observations.",
+      "status": "Candidate only; fork not verified, no HRP implementation or profit demonstrated."
+    }
+  ]
+}
