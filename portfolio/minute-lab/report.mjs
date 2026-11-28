@@ -1,0 +1,1 @@
+import {syntheticReport} from './auto.mjs';process.stdout.write(JSON.stringify(syntheticReport(),null,2)+'\n');

@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {evaluate,syntheticReport} from './auto.mjs';import {sampleCsv} from './model.mjs';
+test('automatic research report is reproducible and labeled synthetic',()=>{const a=syntheticReport();assert.deepEqual(a,syntheticReport());assert.match(a.source,/Synthetic/);assert.equal(a.benchmark.net,0);assert.equal(a.base.observations,480);assert.ok(a.stress.fee>=a.base.assumptions.fee);assert.ok(a.stress.slippage>=a.base.assumptions.slippage);});
+test('reject invalid data, never silently substitute a sample',()=>assert.throws(()=>evaluate('bad')));
+test('assumptions propagate without threshold optimization',()=>{const a=evaluate(sampleCsv(),{fee:.03,slippage:.02,confidence:.5,capital:500});assert.equal(a.base.assumptions.confidence,.5);assert.equal(a.base.assumptions.capital,500);assert.equal(a.stress.fee,.04);assert.equal(a.stress.slippage,.03);});

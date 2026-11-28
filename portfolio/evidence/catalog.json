@@ -3,6 +3,23 @@
   "disclaimer": "Expected outcomes are acceptance procedures, not verified manual outcomes. Prices and costs are hypothetical USD scenarios, not measured revenue, demand or profit. Client references are excluded from commercialization.",
   "products": [
     {
+      "id": "minute-lab",
+      "name": "HRP MinuteLab",
+      "stage": "Offline research prototype",
+      "problem": "One-minute directional predictions may not survive realistic trading costs.",
+      "buyer": "Research and software evaluation teams",
+      "demo": "minute-lab/",
+      "steps": [
+        "Open the demo; the synthetic research report runs automatically",
+        "Review out-of-sample trades, higher-cost stress and cash benchmark",
+        "Optionally import authorized quotes"
+      ],
+      "expected": "Automatically generated report includes a frozen chronological holdout, fee-adjusted paper returns, cost stress, drawdown and no-trade comparison.",
+      "evidence": "Original model tests passed at 8732a14; new automation tests pending.",
+      "gate": "Authorized data, independent evaluation, actual fee and fill modeling, customer validation and relevant compliance. No actual orders or live market feed.",
+      "model": null
+    },
+    {
       "id": "intelligence",
       "name": "HRP Intelligence",
       "stage": "Functional prototype",
