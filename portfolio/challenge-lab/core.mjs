@@ -1,0 +1,25 @@
+// Original HRP challenge tools. No external dependencies.
+export const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const cents=n=>{if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1e8)throw Error('Enter a valid nonnegative amount');return Math.round(n*100);};
+export const demoDeals=[{title:'Wireless keyboard',store:'Sample store A',price:24.99,regular:49.99,url:'https://example.com/keyboard'},{title:'USB-C hub',store:'Sample store B',price:19,regular:35,url:'https://example.com/hub'},{title:'Desk lamp',store:'Sample store C',price:18,regular:25,url:'https://example.com/lamp'}];
+export function deals(input,query='',order='discount'){
+ if(!Array.isArray(input)||input.length>500)throw Error('Expected an array of up to 500 listings');
+ const unique=new Map();for(const item of input){if(!item||typeof item.title!=='string'||typeof item.store!=='string'||typeof item.url!=='string'||!item.title.trim()||!item.store.trim()||item.title.length>200||item.store.length>100)throw Error('Invalid listing');const url=new URL(item.url);if(url.protocol!=='https:'||url.username||url.password)throw Error('Only HTTPS listing links without credentials');const p=cents(item.price),r=cents(item.regular);if(r<=0||p>r)throw Error('Price must not exceed positive regular price');url.hash='';unique.set(url.href,{title:item.title,store:item.store,price:p/100,regular:r/100,url:url.href,discount:100*(r-p)/r,savings:(r-p)/100});}
+ return [...unique.values()].filter(d=>(d.title+' '+d.store).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>order==='price'?a.price-b.price:order==='savings'?b.savings-a.savings:b.discount-a.discount);
+}
+export function budget(rows){if(!Array.isArray(rows)||rows.length>500)throw Error('Expected up to 500 entries');let income=0,expense=0;const groups={};for(const r of rows){if(!r||!['income','expense'].includes(r.type)||typeof r.label!=='string'||!r.label.trim()||r.label.length>100)throw Error('Invalid entry');const v=cents(r.amount);if(r.type==='income')income+=v;else{expense+=v;const k=r.label.trim();if(!Object.hasOwn(groups,k))Object.defineProperty(groups,k,{value:0,writable:true,enumerable:true});groups[k]+=v;}}return {income:income/100,expense:expense/100,remaining:(income-expense)/100,savingsRate:income?(income-expense)/income:null,groups:Object.entries(groups).map(([label,value])=>({label,amount:value/100})).sort((a,b)=>b.amount-a.amount)};}
+export function diffLines(before,after){
+ if(typeof before!=='string'||typeof after!=='string'||before.length+after.length>200000)throw Error('Input too large');
+ const a=before.split('\n'),b=after.split('\n');if(a.length+b.length>12000)throw Error('Too many lines');let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;let x=a.length,y=b.length;while(x>p&&y>p&&a[x-1]===b[y-1]){x--;y--;}
+ const n=x-p,m=y-p;if((n+1)*(m+1)>2000000)throw Error('Changed region exceeds bounded comparison size');
+ const width=m+1,dp=new Uint16Array((n+1)*width);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i*width+j]=a[p+i]===b[p+j]?1+dp[(i+1)*width+j+1]:Math.max(dp[(i+1)*width+j],dp[i*width+j+1]);
+ const out=a.slice(0,p).map(line=>({kind:'equal',line}));let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&a[p+i]===b[p+j]){out.push({kind:'equal',line:a[p+i]});i++;j++;}else if(i<n&&(j===m||dp[(i+1)*width+j]>=dp[i*width+j+1]))out.push({kind:'delete',line:a[p+i++]});else out.push({kind:'insert',line:b[p+j++]});}
+ return out.concat(a.slice(x).map(line=>({kind:'equal',line})));
+}
+export const W=24,H=16;
+export function world(seed=17){let s=seed>>>0;const rand=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};return {tiles:Array.from({length:W*H},(_,i)=>{const y=Math.floor(i/W),r=rand();return y<2||y>13?3:r<.18?2:r<.36?1:0;}),inventory:[0,10,8,4],selected:1};}
+export function editTile(state,x,y,mode){if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=W||y<0||y>=H)return false;const i=y*W+x,t=state.tiles[i];if(mode==='mine'&&t){state.inventory[t]++;state.tiles[i]=0;return true;}if(mode==='place'&&t===0&&[1,2,3].includes(state.selected)&&state.inventory[state.selected]>0){state.inventory[state.selected]--;state.tiles[i]=state.selected;return true;}return false;}
+export function validWorld(s){return s&&Array.isArray(s.tiles)&&s.tiles.length===W*H&&s.tiles.every(t=>Number.isInteger(t)&&t>=0&&t<=3)&&Array.isArray(s.inventory)&&s.inventory.length===4&&s.inventory.every(n=>Number.isInteger(n)&&n>=0&&n<=1000)&&[1,2,3].includes(s.selected);}
+export function runner(){return {t:0,y:0,vy:0,obstacles:[],next:1,score:0,best:0,dead:false};}
+export function stepRunner(s,dt,jump=false){if(s.dead||!Number.isFinite(dt)||dt<=0||dt>.05)return;if(jump&&s.y===0)s.vy=340;s.vy-=850*dt;s.y=Math.max(0,s.y+s.vy*dt);if(s.y===0)s.vy=0;s.t+=dt;const speed=190+Math.min(140,s.t*4);if(s.t>=s.next){s.obstacles.push({x:640,passed:false});s.next=s.t+1.4;}for(const o of s.obstacles){o.x-=speed*dt;if(o.x<110&&o.x+28>72&&s.y<32){s.dead=true;return;}if(!o.passed&&o.x+28<72){s.score++;o.passed=true;}}s.obstacles=s.obstacles.filter(o=>o.x>-40);}
