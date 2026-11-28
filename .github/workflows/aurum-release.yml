@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test engine.test.mjs release.test.mjs
-      - run: node --check game.mjs && node --check sw.js
+      - run: node --test engine.test.mjs release.test.mjs sound.test.mjs
+      - run: node --check game.mjs && node --check sw.js && node --check sound.mjs
       - run: node native/prepare.mjs
       - run: npm install --prefix qa --no-audit --no-fund
       - run: npx --prefix qa playwright install --with-deps chromium webkit

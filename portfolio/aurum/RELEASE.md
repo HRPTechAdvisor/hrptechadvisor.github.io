@@ -20,3 +20,6 @@ Run `cd qa && npm install && npx playwright install --with-deps chromium webkit 
 
 ## Signature game experience (V1000000000)
 Art-led game library, redesigned cards with rank and suit, pip-rendered dice, original reel symbols and a numbered European wheel with actual selected outcome highlighted. Gameplay mathematics and no-real-value limits are unchanged. Source integration validated; browser, physical-device and commercial artwork comparison require evidence. Version name is a consolidated milestone, not a count of separate releases.
+
+## Casino Floor edition
+Original synthesized card slide, dice rattle, mechanical reel and wheel sounds, opt-in audio, adjustable volume, local preference, quiet neutral settlement cue for every outcome, and no background audio or copied casino sounds. Result animations show only engine-generated results; reduced motion is honored. No real-money functionality, new prize rules, or fabricated wins. Sound policy unit tests and UI tests included; actual acoustic quality, iOS/Android sound behavior and visual comparison to Potawatomi casino machines remain unverified.

@@ -3,7 +3,7 @@
   "name": "AURUM Social",
   "short_name": "AURUM",
   "description": "Eight original virtual-credit games, no real money or prizes.",
-  "start_url": "./?v=1000000000",
+  "start_url": "./?v=1000000001",
   "scope": "./",
   "display": "standalone",
   "background_color": "#090b14",
