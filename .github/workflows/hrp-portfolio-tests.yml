@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test portfolio/apex/engine.test.mjs portfolio/studio/tools.test.mjs portfolio/evidence/economics.test.mjs
-      - run: node --check portfolio/apex/game.mjs && node --check portfolio/career/career.mjs && node --check portfolio/omnimind/workspace.mjs && node --check portfolio/studio/studio.mjs && node --check portfolio/evidence/evidence.mjs
+      - run: node --test portfolio/apex/engine.test.mjs portfolio/studio/tools.test.mjs portfolio/evidence/economics.test.mjs portfolio/minute-lab/model.test.mjs
+      - run: node --check portfolio/apex/game.mjs && node --check portfolio/career/career.mjs && node --check portfolio/omnimind/workspace.mjs && node --check portfolio/studio/studio.mjs && node --check portfolio/evidence/evidence.mjs && node --check portfolio/minute-lab/lab.mjs
