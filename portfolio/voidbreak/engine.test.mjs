@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {create,step,spawnEnemy,nova,choose,rank,W,H,STEP} from './engine.mjs';
+test('deterministic runs and bounded position',()=>{const a=create(12),b=create(12);for(let i=0;i<600;i++){step(a,STEP,{x:1,y:1});step(b,STEP,{x:1,y:1});}assert.deepEqual(a,b);assert.ok(a.p.x<=W-14&&a.p.y<=H-14);});
+test('nova destroys weak enemies, awards score once and recharges',()=>{const s=create(1);spawnEnemy(s,'scout');assert.equal(nova(s),true);assert.equal(s.kills,1);assert.ok(s.score>0);assert.equal(nova(s),false);step(s,STEP);assert.equal(s.enemies.length,0);assert.ok(s.p.nova>0);});
+test('upgrades pause gameplay, reject invalid choice and apply allowed choice',()=>{const s=create(1);s.xp=s.need;step(s,STEP);assert.equal(s.mode,'upgrade');const t=s.time;step(s,STEP);assert.equal(s.time,t);assert.equal(choose(s,'not-an-upgrade'),false);assert.equal(choose(s,s.choices[0].id),true);assert.equal(s.mode,'playing');});
+test('boss spawns once at wave five',()=>{const s=create(3);s.time=96;s.spawn=999;step(s,STEP);step(s,STEP);assert.equal(s.enemies.filter(e=>e.kind==='boss').length,1);});
+test('contact death is terminal',()=>{const s=create(3);s.p.hp=1;const e=spawnEnemy(s,'brute');e.x=s.p.x;e.y=s.p.y;step(s,STEP);assert.equal(s.mode,'over');assert.equal(s.p.hp,0);assert.equal(nova(s),false);});
+test('ships have distinct stats and rank is stable',()=>{assert.ok(create(1,'titan').p.hp>create(1,'phantom').p.hp);assert.equal(rank(15000),'S');assert.equal(rank(0),'D');});
