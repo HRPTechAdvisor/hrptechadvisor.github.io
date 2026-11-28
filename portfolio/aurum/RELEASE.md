@@ -23,3 +23,6 @@ Art-led game library, redesigned cards with rank and suit, pip-rendered dice, or
 
 ## Casino Floor edition
 Original synthesized card slide, dice rattle, mechanical reel and wheel sounds, opt-in audio, adjustable volume, local preference, quiet neutral settlement cue for every outcome, and no background audio or copied casino sounds. Result animations show only engine-generated results; reduced motion is honored. No real-money functionality, new prize rules, or fabricated wins. Sound policy unit tests and UI tests included; actual acoustic quality, iOS/Android sound behavior and visual comparison to Potawatomi casino machines remain unverified.
+
+## Studio collection — 20261128
+Implemented a shelf-based lobby with a distinct violet/gold identity, locally bundled public-domain playing-card sprite, CC0 table art, chips, gem illustrations and Kenney recorded foley with synthesized fallback. See ASSET-CREDITS.html. Eight playable titles retained; game math unchanged. This is a visual and audio candidate, not parity with the 1,500+ titles advertised by HelloMillions. Source-level integration only; browser rendering, audio quality and release approval require independent verification.
