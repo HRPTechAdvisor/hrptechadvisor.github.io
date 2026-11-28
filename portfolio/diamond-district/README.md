@@ -7,3 +7,6 @@ Four straight jewels forge a Firework (Chebyshev radius 1, including diagonals),
 
 ## Neon City cabinet edition
 Procedural multi-facet jewel artwork with unique gradients, metallic cabinet framing, layered neon skyline, animated gravity refills, score count-up, bounded particle bursts, expanding shockwaves, and reduced-motion support. No actual gambling, wagering, prizes or casino economy. Visuals are 2.5D SVG/CSS and Web Animations, not a full 3D GPU engine. Existing saved progress and power mechanics retained. New visual unit tests cover rendering inputs and fall distances; actual device frame-rate and animation QA still required.
+
+## Prism City V4
+Versioned script, stylesheet and module URLs bypass the older offline worker's cached assets. V4 uses network-first asset fetching with cached offline fallback. Full/low motion switch defaults to system accessibility preference and can be overridden. Animated swaps, rejected-swap return, staged clear and gravity movement now execute in sequence. Browser workflow runs on Ubuntu 24.04 (the earlier Ubuntu 26.04 runner was unsupported by pinned Playwright) and asserts actual running animations at phone size. Original art and engine retained; no proprietary Candy Crush source or assets copied. Physical Android verification and performance remain pending.
