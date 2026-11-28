@@ -1,0 +1,16 @@
+# AURUM Social — V3000 release candidate
+## Scope
+Free-play simulated casino; adults only by self-declaration. Eight local games. No payments, prizes, sweepstakes or redemption. No claim of certified randomness or regulatory approval. Original raster artwork was generated with procedural 3D geometry and lighting. It is not licensed photography, and visual parity with commercial products is unverified.
+## Build and test
+From this folder: node --test engine.test.mjs release.test.mjs; node --check game.mjs; node --check sw.js. Serve locally using a static HTTP server and test on Safari and Chromium. Test offline after the initial full load. Native scaffolding is in native/. Use Node 22+ and the Capacitor 8 setup instructions. In native/: npm install; npm run add:ios (macOS/Xcode), npm run add:android (Android Studio), npm run sync. Run the projects and generate real store artifacts with authorized signing credentials. No native package has been compiled or signed by this change. Verify actual dependency versions and lockfile; review dependencies and native security before distribution. The package identifier is provisional. Apple may reject a simple web wrapper under minimum functionality guidelines; native feature set and app-specific review evidence must be validated.
+## Release gates — do not mark complete without evidence
+- Real device tests: iPhone and iPad where supported, representative Android phones/tablets, rotation, small viewport, offline, storage blocked, accessibility, performance, cold launch, suspend/resume.
+- Test every game and state transition including empty credits, active blackjack hand, reset, session limit and reload. Independently verify all math and odds.
+- Produce and review final app icons, native splash screens, screenshots, store descriptions, age ratings (simulated gambling), privacy disclosures, app support URL and applicable policy compliance. Verify trademark and asset rights.
+- Sign and archive iOS app; build signed Android App Bundle; use TestFlight and Play testing tracks; satisfy applicable account-specific testing and submission requirements. Confirm all store metadata, real support contact, policy review and approval. No real-money feature without separate licensing/legal review and infrastructure.
+## Official references
+Apple: https://developer.apple.com/app-store/review/guidelines/
+Apple age ratings: https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions
+Google: https://support.google.com/googleplay/android-developer/answer/9877032
+Google testing: https://support.google.com/googleplay/android-developer/answer/14151465
+Capacitor: https://capacitorjs.com/docs/getting-started

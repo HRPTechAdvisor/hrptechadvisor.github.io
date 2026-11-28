@@ -14,3 +14,6 @@ Eight actual playable games, including Imperial Five, Baccarat, Three Dice and H
 - Eight existing virtual-credit games retained; no payment, sweepstakes or cash redemption.
 - Source-level check: eight game cards, unique IDs, all JavaScript ID references resolved. Browser rendering, device testing and full automated regression results have not been verified for V4.
 - Release gate: build and sign native iOS/Android packages, verify minimum app functionality and device performance, accessibility, age/content ratings, privacy and data safety disclosures, asset and trademark clearance, store listing and support details, and App Store / Google Play review. This repository is a web prototype, not a signed production release. No store approval or commercial clearance is implied.
+
+## V3000 consolidated candidate
+Original locally rendered raster game covers, updated lobby and game navigation, adult self-attestation, configurable session pause, motion preferences, privacy notice, offline web cache and Capacitor packaging scaffolding. See RELEASE.md for evidence and unresolved launch gates. No claim of 2,975 separate releases, live visual benchmarking or store approval.
