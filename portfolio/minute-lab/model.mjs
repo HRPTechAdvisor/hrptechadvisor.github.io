@@ -31,7 +31,7 @@ export function backtest(q,{fee=.02,slippage=.01,confidence=.58,capital=100}={})
   predictions.push({time:q[i].t,probability,side});
   if(!side||i+1<=lastExit){skipped++;continue;}
   const entry=side==='YES'?a.ask:1-a.bid,exit=side==='YES'?z.bid:1-z.ask;
-  if(entry<=0||entry>=1||exit<0||exit>1||balance<Math.min(1,entry+slippage)+fee){skipped++;continue;}
+  if(entry<=0||entry>=1||exit<0||exit>1||balance<Math.min(1,entry+slippage)+2*fee){skipped++;continue;}
   const buy=Math.min(1,entry+slippage),sell=Math.max(0,exit-slippage),net=sell-buy-2*fee;
   balance+=net;peak=Math.max(peak,balance);drawdown=Math.max(drawdown,peak-balance);lastExit=i+2;
   if(net>0)wins++;else if(net<0)losses++;

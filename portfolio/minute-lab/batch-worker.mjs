@@ -1,0 +1,1 @@
+import {runBatch} from './batch.mjs';self.onmessage=()=>{try{self.postMessage({ok:true,report:runBatch()});}catch(e){self.postMessage({ok:false,error:String(e.message)});}};
