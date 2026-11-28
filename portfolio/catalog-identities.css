@@ -1,0 +1,19 @@
+.product-card{position:relative;border-top:3px solid var(--card-accent);background:linear-gradient(145deg,#1c2030,#10131e)}.product-card .catalog-mark{width:54px;height:54px;display:grid;place-items:center;border:1px solid var(--card-accent);color:var(--card-accent);border-radius:12px;font-size:26px;font-weight:800;margin-bottom:14px}.product-card .eyebrow{color:var(--card-accent)}.product-card .links a:first-child{color:var(--card-accent);border-color:var(--card-accent);background:#141925}
+.product-card-0{--card-accent:#c49aff}
+.product-card-1{--card-accent:#9ad6ff}
+.product-card-2{--card-accent:#f6bb5e}
+.product-card-3{--card-accent:#f5a66c}
+.product-card-4{--card-accent:#ab98f0}
+.product-card-5{--card-accent:#79e1cb}
+.product-card-6{--card-accent:#a5d08c}
+.product-card-7{--card-accent:#8bd3ac}
+.product-card-8{--card-accent:#ffbc67}
+.product-card-9{--card-accent:#bbd5b1}
+.product-card-10{--card-accent:#8ec8f8}
+.product-card-11{--card-accent:#b9e986}
+.product-card-12{--card-accent:#f5a282}
+.product-card-13{--card-accent:#a5d2cf}
+.product-card-14{--card-accent:#76cfc4}
+.product-card-15{--card-accent:#9cb6ff}
+.product-card-16{--card-accent:#ff8768}
+.product-card-17{--card-accent:#d9ae93}
