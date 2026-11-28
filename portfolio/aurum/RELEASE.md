@@ -14,3 +14,6 @@ Apple age ratings: https://developer.apple.com/help/app-store-connect/reference/
 Google: https://support.google.com/googleplay/android-developer/answer/9877032
 Google testing: https://support.google.com/googleplay/android-developer/answer/14151465
 Capacitor: https://capacitorjs.com/docs/getting-started
+
+## Browser regression suite
+Run `cd qa && npm install && npx playwright install --with-deps chromium webkit && npm test` from the project folder. The suite targets both browser engines, all eight game rounds, navigation, search, layout overflow, adult confirmation, session pause/resume, persisted settings and Chromium offline gameplay. Native-device verification remains separate. Candidate icon sizes 180, 192, 512 and 1024 are provided in icons/; final native artwork and platform asset catalogs are not yet validated.
