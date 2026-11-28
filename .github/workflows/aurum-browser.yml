@@ -1,0 +1,30 @@
+name: AURUM free-play browser checks
+on:
+  push:
+    branches: [main]
+    paths: ['portfolio/aurum/**', '.github/workflows/aurum-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test portfolio/aurum/engine.test.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hrp-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/hrp-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/hrp-http.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:8765/portfolio/aurum/ > /dev/null && break
+            sleep 1
+          done
+          HRP_PLAYWRIGHT_ROOT="$RUNNER_TEMP/hrp-browser" node portfolio/aurum/browser-check.cjs
