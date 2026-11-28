@@ -9,3 +9,6 @@ Six original, independent browser prototypes inspired by common product categori
 | BlockForge | Original top-down terrain sandbox with mining/placement/inventory/save | Small game license; not Minecraft or 3D |
 | Household Ledger | Add/remove monthly income and expenses, save/export locally | Privacy-first budget tool |
 No prices, paying customers, prize eligibility or profitability established. Browser storage is not encrypted. Test with `node --test portfolio/challenge-lab/core.test.mjs`.
+
+## Release candidate improvements
+Responsive interface, local offer persistence and export, minimum discount filtering, budget category breakdown and JSON restore, downloadable line diff, sample PNG and before/after previews, block export and scrollable touch world, runner start/pause/visibility handling, scoped CSP. CI adds desktop and phone-size Chromium functional checks for all six products. Browser test dependencies are development-only. Browser checks are not physical-device QA or security certification. No real-money commerce, live feeds, 3D engine or AAA certification. The current public preview remains free.
