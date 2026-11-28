@@ -1,0 +1,35 @@
+name: Portfolio product identity checks
+on:
+  push:
+    branches: [main]
+    paths: ['portfolio/**', '.github/workflows/portfolio-identities.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hrp-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/hrp-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/hrp-http.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:8765/portfolio/ > /dev/null && break
+            sleep 1
+          done
+          HRP_PLAYWRIGHT_ROOT="$RUNNER_TEMP/hrp-browser" node portfolio/identity-browser-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-identity-browser-screenshots
+          path: identity-screenshots/
+          retention-days: 7
