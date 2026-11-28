@@ -8,3 +8,9 @@ Original SVG cover art, responsive desktop side navigation, mobile category tabs
 
 ## V3
 Eight actual playable games, including Imperial Five, Baccarat, Three Dice and High Card. Real photographic covers with linked photo credits and no-referrer requests to Wikimedia thumbnail host. If remote photos fail, cards retain title and gradient fallback; no third-party game art copied from HelloMillions. No real funds, live dealer, progressive prize pool or wagering service. Baccarat is single-deck and high-card return is 100% by design. No claim of licensed or certified casino games.
+
+## V4 mobile web redesign
+- Unified responsive layout, local inline SVG game illustrations, mobile navigation, safe-area insets, improved focus restoration and reduced-motion support.
+- Eight existing virtual-credit games retained; no payment, sweepstakes or cash redemption.
+- Source-level check: eight game cards, unique IDs, all JavaScript ID references resolved. Browser rendering, device testing and full automated regression results have not been verified for V4.
+- Release gate: build and sign native iOS/Android packages, verify minimum app functionality and device performance, accessibility, age/content ratings, privacy and data safety disclosures, asset and trademark clearance, store listing and support details, and App Store / Google Play review. This repository is a web prototype, not a signed production release. No store approval or commercial clearance is implied.
