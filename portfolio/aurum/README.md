@@ -5,3 +5,6 @@ Obtain jurisdiction-specific gaming/sweepstakes counsel before accepting any val
 
 ## Lobby v2
 Original SVG cover art, responsive desktop side navigation, mobile category tabs, searchable four-game library, real category filters, session history and explicit free-play disclosure. Inspired by the public category navigation and game-library approach of Stake.us and HelloMillions; no copied assets, proprietary game integrations, false provider claims, promotions or real-value wallet.
+
+## V3
+Eight actual playable games, including Imperial Five, Baccarat, Three Dice and High Card. Real photographic covers with linked photo credits and no-referrer requests to Wikimedia thumbnail host. If remote photos fail, cards retain title and gradient fallback; no third-party game art copied from HelloMillions. No real funds, live dealer, progressive prize pool or wagering service. Baccarat is single-deck and high-card return is 100% by design. No claim of licensed or certified casino games.
