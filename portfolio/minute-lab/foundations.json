@@ -1,0 +1,47 @@
+[
+  {
+    "source": "QuantConnect/Lean",
+    "branch": "master",
+    "license": "Apache-2.0",
+    "revision": "c1c7ef32ed2cbcf65c7b81ad73d7f70bce97a3fb",
+    "use": "Event-driven backtesting and brokerage modeling",
+    "evidence": "Provider documents live deployment and hedge-fund use, not independently audited strategy profit.",
+    "url": "https://www.quantconnect.com/"
+  },
+  {
+    "source": "microsoft/qlib",
+    "branch": "main",
+    "license": "MIT",
+    "revision": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+    "use": "Machine-learning quantitative research",
+    "evidence": "Published model benchmarks and research workflows, not verified real-money returns.",
+    "url": "https://github.com/microsoft/qlib"
+  },
+  {
+    "source": "nkaz001/hftbacktest",
+    "branch": "master",
+    "license": "MIT",
+    "revision": "5f3ec40b2afb764e0fea112f941ed85523ef4e88",
+    "use": "Queue and latency-aware order-book backtesting",
+    "evidence": "Real-world crypto examples; profitability not independently verified.",
+    "url": "https://github.com/nkaz001/hftbacktest"
+  },
+  {
+    "source": "hummingbot/hummingbot",
+    "branch": "master",
+    "license": "Apache-2.0",
+    "revision": "3351adad0a09f6a57a202219d3e52fe794672421",
+    "use": "Market-making engine",
+    "evidence": "Project reported $640k+ in gross liquidity-mining rewards to 2,000+ users in Q2 2021 roadmap; not net profits.",
+    "url": "https://hummingbot.org/blog/hummingbot-roadmap---q2-2021/"
+  },
+  {
+    "source": "microsoft/RD-Agent",
+    "branch": "main",
+    "license": "MIT",
+    "revision": "484776c211e4fbbeef03e0ec00d6bbee7362a4f4",
+    "use": "Automated research experimentation",
+    "evidence": "Research automation framework; no independent net-profit evidence.",
+    "url": "https://github.com/microsoft/RD-Agent"
+  }
+]
