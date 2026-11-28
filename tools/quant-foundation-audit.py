@@ -22,7 +22,10 @@ for entry in manifest:
         raise FileExistsError(path)
     path.mkdir()
     git(path, "init", "--bare", "-q")
-    git(path, "fetch", "--depth=1", "--filter=blob:none", "https://github.com/" + source + ".git", revision)
+    git(path, "remote", "add", "origin", "https://github.com/" + source + ".git")
+    git(path, "config", "remote.origin.promisor", "true")
+    git(path, "config", "remote.origin.partialclonefilter", "blob:none")
+    git(path, "fetch", "--depth=1", "--filter=blob:none", "origin", revision)
     actual = git(path, "rev-parse", "FETCH_HEAD").strip()
     if actual != revision:
         raise RuntimeError("Revision mismatch")
