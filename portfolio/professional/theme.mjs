@@ -1,0 +1,1 @@
+const b=document.getElementById('theme');let theme='light';try{theme=localStorage.getItem('hrp-professional-theme')||'light'}catch{}function apply(){document.documentElement.dataset.theme=theme;b.textContent=theme==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('hrp-professional-theme',theme)}catch{}}b.onclick=()=>{theme=theme==='dark'?'light':'dark';apply()};apply();
