@@ -27,3 +27,6 @@ Research-editorial redesign: cinematic image-led hero, restrained typography, as
 
 ## V2.8
 Implemented the first cinematic homepage reference with a full-width hero, five selected-work cards, four research tiles and compact project library. Additional existing demonstrations and the complete catalog remain accessible. Dark default with light toggle. Concept art labeled; no fabricated stars, dates, production metrics or affiliations. Earlier V2.7 source preserved at cdac61cbff59bd511308a61a3cd8e2ce9ea7857d. V1 unchanged. Visual parity and live browser behavior require verification.
+
+## V2.9
+Refined cinematic hero, consistent original line icons, polished product cards and methodology tiles, larger touch targets, functional Systems navigation, and resilient artwork loading. V2.8 preserved at 1fbbeb7540b0d31d9fbfcdc176923528286b8a0b. V1 unchanged. Browser verification pending.

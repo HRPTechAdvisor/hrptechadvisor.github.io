@@ -46,3 +46,5 @@ $('command-open').onclick=openCommand;$('mobile-search').onclick=openCommand;$('
 $('demo-path').onclick=()=>change(()=>{category='All projects';savedOnly=false;$('search').value='';$('release').selectedIndex=0;$('type').value='Interactive demo'});
 $('mobile-saved').onclick=()=>change(()=>{savedOnly=true;category='All projects';$('search').value='';$('release').selectedIndex=0;$('type').selectedIndex=0});
 $('filter-toggle').onclick=()=>{const open=$('filter-toggle').getAttribute('aria-expanded')!=='true';$('filter-toggle').setAttribute('aria-expanded',String(open));$('advanced-filters').classList.toggle('expanded',open)};
+
+const systemsNav=document.getElementById('systems-nav');if(systemsNav)systemsNav.addEventListener('click',()=>change(()=>{category='Systems & infrastructure';savedOnly=false;$('search').value='';$('release').selectedIndex=0;$('type').selectedIndex=0}));

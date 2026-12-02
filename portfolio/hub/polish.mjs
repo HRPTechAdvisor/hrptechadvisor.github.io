@@ -1,0 +1,1 @@
+const images=document.querySelectorAll('.concept-poster');for(const img of images){function failed(){img.classList.remove('ready');img.hidden=true}img.addEventListener('error',failed);if(img.complete&&!img.naturalWidth)failed()}
