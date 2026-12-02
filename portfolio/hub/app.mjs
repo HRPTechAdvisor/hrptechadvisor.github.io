@@ -1,4 +1,4 @@
-import {projects,filterProjects,paginate,relatedProjects} from './catalog.mjs';
+import {projects,filterProjects,paginate,relatedProjects} from './catalog.mjs?v=3.1';
 const $=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};

@@ -3,7 +3,7 @@ export const projects=[
     "id": "p1",
     "name": "Service Capacity Lab",
     "category": "Systems & infrastructure",
-    "desc": "Explore synthetic request queues, worker outages and latency percentiles.",
+    "desc": "Compare seeded workload scenarios, configure workers, inspect latency and export results.",
     "status": "Interactive demo",
     "links": [
       {
@@ -22,13 +22,13 @@ export const projects=[
       "Discrete-event simulation",
       "Performance"
     ],
-    "verification": "Core tests passed"
+    "verification": "Core tests previously passed; redesigned browser UI not verified"
   },
   {
     "id": "p2",
     "name": "Graph Routing Lab",
     "category": "Computer science",
-    "desc": "Explore weighted graphs and shortest-path routing with adjustable edge costs.",
+    "desc": "Analyze an editable ten-node network, compare weighted and unweighted paths and export graph results.",
     "status": "Interactive demo",
     "links": [
       {
@@ -47,13 +47,13 @@ export const projects=[
       "Graph algorithms",
       "Dijkstra"
     ],
-    "verification": "Core tests passed"
+    "verification": "Core tests previously passed; redesigned browser UI not verified"
   },
   {
     "id": "p3",
     "name": "Expression Virtual Machine",
     "category": "Computer science",
-    "desc": "Inspect arithmetic tokens, bytecode and stack execution traces.",
+    "desc": "Inspect arithmetic tokens, bytecode, execution stepping and JSON exports.",
     "status": "Interactive demo",
     "links": [
       {
@@ -72,7 +72,7 @@ export const projects=[
       "Parsing",
       "Bytecode"
     ],
-    "verification": "Core tests passed"
+    "verification": "Core tests previously passed; redesigned browser UI not verified"
   },
   {
     "id": "p4",
@@ -1556,6 +1556,131 @@ export const projects=[
       "Browser reference"
     ],
     "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p81",
+    "name": "Priority-queue routing",
+    "category": "Computer science",
+    "desc": "Strongly typed graph validation and checked cost arithmetic.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/dotnet"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "C#",
+      ".NET",
+      "Dijkstra"
+    ],
+    "verification": "CI configured; build not confirmed"
+  },
+  {
+    "id": "p82",
+    "name": "Native routing engine",
+    "category": "Computer science",
+    "desc": "Native priority-queue Dijkstra with integer overflow checks.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/cpp"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "C++",
+      "Algorithms",
+      "Performance"
+    ],
+    "verification": "CI configured; build not confirmed"
+  },
+  {
+    "id": "p83",
+    "name": "Concurrent rate limiter",
+    "category": "Systems & infrastructure",
+    "desc": "Mutex-protected token bucket with deterministic refill and concurrency tests.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/go"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "Go",
+      "Concurrency",
+      "Rate limiting"
+    ],
+    "verification": "CI configured; build not confirmed"
+  },
+  {
+    "id": "p84",
+    "name": "Binary frame codec",
+    "category": "Systems & infrastructure",
+    "desc": "Bounded length-prefixed protocol encoding and decoding with borrowed slices.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/rust"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "Rust",
+      "Memory safety",
+      "Networking"
+    ],
+    "verification": "CI configured; build not confirmed"
+  },
+  {
+    "id": "p85",
+    "name": "Experiment database",
+    "category": "Systems & infrastructure",
+    "desc": "Relational constraints, indexing and aggregate views with SQLite tests.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/sql"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "SQL",
+      "SQLite",
+      "Python"
+    ],
+    "verification": "3 SQL tests passed on Windows"
   }
 ];
 export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured',savedOnly=false,saved=[]}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const selected=new Set(saved);return items.filter(p=>(!savedOnly||selected.has(p.id))&&(category==='All projects'||p.category===category)&&(release==='All releases'||p.release===release)&&(type==='All types'||p.status===type)&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release,...(p.tags||[])].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
