@@ -1,0 +1,2 @@
+# Local cloud deployment
+Build: `docker build -t hrp-health:local .`. Run: `docker run --rm -p 127.0.0.1:8080:8080 hrp-health:local`. For a free local kind cluster, load the image with `kind load docker-image hrp-health:local`, apply `kubectl apply -f deployment.yaml`, and port-forward `kubectl port-forward service/hrp-health 8080:8080`. Deployment is not provisioned remotely. Liveness and readiness are simple HTTP checks, not dependency checks.

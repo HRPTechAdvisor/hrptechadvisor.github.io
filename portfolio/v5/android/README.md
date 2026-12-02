@@ -1,0 +1,2 @@
+# Android native reference
+Create an Android Studio Empty Views Activity project with package `com.hrptechadvisor.platformlab`, Kotlin, and minimum SDK 23 or later. Replace its MainActivity.kt with this file. No third-party library is required by the activity. The local notes screen uses SharedPreferences; no network or sensitive data storage. Gradle project, emulator verification and signing are not included.

@@ -1,0 +1,2 @@
+# Network replication
+Run `python -m unittest -v` here. Start independent loopback HTTP replicas with `python server.py --port 8001 --data node1.json`. The coordinator reports majority acknowledgement, not a durable consensus commit. A failed majority can leave partial appends. Use a single coordinator, fixed membership and ordered retries. No authentication, election, rollback or network partition safety; do not expose publicly.

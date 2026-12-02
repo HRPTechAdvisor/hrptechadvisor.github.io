@@ -1,0 +1,35 @@
+name: Platform V5 checks
+on:
+  push:
+    paths:
+      - 'portfolio/v5/**'
+      - '.github/workflows/hrp-platform-v5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  network:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+        working-directory: portfolio/v5/replication
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-multilib grub-common grub-pc-bin xorriso
+      - run: make iso
+        working-directory: portfolio/v5/kernel
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hrp-health:local portfolio/v5/cloud
+      - run: |
+          docker run -d --name hrp-test -p 127.0.0.1:8080:8080 hrp-health:local
+          trap 'docker rm -f hrp-test' EXIT
+          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:8080/health
