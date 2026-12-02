@@ -1,4 +1,4 @@
-const CACHE='hrp-voidbreak-v2';const ROOT=new URL('./',self.location.href).href;const FILES=['./','./index.html','./game.css?v=2','./engine.mjs','./game.mjs','./manifest.webmanifest','./icon.svg'];
+const CACHE='hrp-voidbreak-v3';const ROOT=new URL('./',self.location.href).href;const FILES=['./','./index.html','./game.css?v=3','./engine.mjs','./game.mjs?v=3','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hrp-voidbreak-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(ROOT))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match(ROOT)));return;}if(FILES.some(f=>new URL(f,ROOT).href===u.href))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
