@@ -12,3 +12,6 @@ Global product design refinement: task-based entry links, command search (Ctrl/C
 
 ## V2.3 visual redesign
 Editorial product-studio composition, original vector artwork, navy/indigo palette, large display typography, compact project controls and responsive feature imagery. Existing catalog behavior and V1 remain unchanged. Artwork is conceptual illustration, not screenshots or performance results. Browser verification pending.
+
+## V2.4
+Added a live synthetic capacity simulation using existing V3 code, original illustrated product tiles, native optional view transitions, responsive component queries, and larger touch controls. Preserved V2.3 as a separate snapshot. Reference techniques: MDN View Transition API; web.dev container queries and responsive design. No external runtime dependencies. Browser verification pending.
