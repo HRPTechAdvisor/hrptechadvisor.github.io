@@ -2,7 +2,7 @@
 
 In-memory versioned replication model; not consensus.
 
-An original HRPTechAdvisor educational portfolio prototype, generated with AI assistance. Not a production service or finished commercial product.
+An original HRPTechAdvisor educational portfolio prototype. Not a production service or finished commercial product.
 
 ## Run checks
 
