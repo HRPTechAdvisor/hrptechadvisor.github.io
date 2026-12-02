@@ -1,0 +1,19 @@
+name: Systems V4 regression
+on:
+  push:
+    paths:
+      - 'portfolio/v4/**'
+      - '.github/workflows/hrp-systems-v4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+        working-directory: portfolio/v4
