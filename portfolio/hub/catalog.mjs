@@ -21,7 +21,8 @@ export const projects=[
       "JavaScript",
       "Discrete-event simulation",
       "Performance"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p2",
@@ -45,7 +46,8 @@ export const projects=[
       "JavaScript",
       "Graph algorithms",
       "Dijkstra"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p3",
@@ -69,7 +71,8 @@ export const projects=[
       "JavaScript",
       "Parsing",
       "Bytecode"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p4",
@@ -93,7 +96,8 @@ export const projects=[
       "Python",
       "Binary storage",
       "CRC32"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p5",
@@ -117,7 +121,8 @@ export const projects=[
       "Python",
       "Quorum",
       "Fault tolerance"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p6",
@@ -141,7 +146,8 @@ export const projects=[
       "Python",
       "Logistic regression",
       "Model evaluation"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p7",
@@ -164,7 +170,8 @@ export const projects=[
     "tags": [
       "Python",
       "Virtual memory"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p8",
@@ -188,7 +195,8 @@ export const projects=[
       "C",
       "Assembly",
       "Multiboot"
-    ]
+    ],
+    "verification": "Build not verified"
   },
   {
     "id": "p9",
@@ -212,7 +220,8 @@ export const projects=[
       "Python",
       "HTTP",
       "Replication"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p10",
@@ -236,7 +245,8 @@ export const projects=[
       "Docker",
       "Kubernetes",
       "Python"
-    ]
+    ],
+    "verification": "Build not verified"
   },
   {
     "id": "p11",
@@ -260,7 +270,8 @@ export const projects=[
       "WebGL",
       "GLSL",
       "JavaScript"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p12",
@@ -283,7 +294,8 @@ export const projects=[
     "tags": [
       "Kotlin",
       "Android"
-    ]
+    ],
+    "verification": "Build not verified"
   },
   {
     "id": "p13",
@@ -307,7 +319,8 @@ export const projects=[
       "Swift",
       "SwiftUI",
       "iOS"
-    ]
+    ],
+    "verification": "Build not verified"
   },
   {
     "id": "p14",
@@ -323,7 +336,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p15",
@@ -339,7 +353,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p16",
@@ -355,7 +370,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p17",
@@ -371,14 +387,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": true,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p18",
     "name": "DealScope",
     "category": "Apps & interfaces",
     "desc": "Search, sort and deduplicate imported deals. Fictional samples; no live verification.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -387,14 +404,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p19",
     "name": "Turkey Dash",
     "category": "Games & graphics",
     "desc": "Original playable arcade runner with touch controls and local high score.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -403,14 +421,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p20",
     "name": "PixelPress",
     "category": "Apps & interfaces",
     "desc": "Static PNG lossless IDAT recompression and download.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -419,14 +438,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p21",
     "name": "Diff Studio",
     "category": "Apps & interfaces",
     "desc": "Compare two text versions with exact line insertions and deletions.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -435,14 +455,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p22",
     "name": "BlockForge",
     "category": "Games & graphics",
     "desc": "Original top-down sandbox with terrain editing, inventory and local save.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -451,14 +472,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p23",
     "name": "Household Ledger",
     "category": "Apps & interfaces",
     "desc": "Monthly income and expense planner with local storage and export.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Test product",
@@ -467,14 +489,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p24",
     "name": "HRP MinuteLab",
     "category": "AI & data",
     "desc": "Machine-learning classifier and chronological one-minute contract quote simulations. Synthetic or authorized data only; no actual orders or live performance claims.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Run research demo",
@@ -483,14 +506,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p25",
     "name": "HRP Intelligence",
     "category": "AI & data",
     "desc": "Search user-supplied notes by keyword and return relevant passages. No external AI model.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try interactive demo",
@@ -499,14 +523,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p26",
     "name": "HRP Analytics",
     "category": "AI & data",
     "desc": "Import CSV text and calculate numeric summaries. No database connector yet.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try interactive demo",
@@ -515,14 +540,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p27",
     "name": "HRP DevSuite",
     "category": "Apps & interfaces",
     "desc": "Validate and format JSON with root type and byte count. No network request runner yet.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try interactive demo",
@@ -531,14 +557,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p28",
     "name": "HRP Automation",
     "category": "Systems & infrastructure",
     "desc": "Compose and run ordered text transformation steps. No scheduled execution yet.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try interactive demo",
@@ -547,14 +574,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p29",
     "name": "HRP Rent",
     "category": "Apps & interfaces",
     "desc": "Calculate monthly costs and total move-in cash. No live rental listings.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try interactive demo",
@@ -563,14 +591,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p30",
     "name": "HRP Sentinel",
     "category": "Systems & infrastructure",
     "desc": "Calculate uptime, downtime, coverage, incident counts and SLA bounds. Import and export observation data locally.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Use reporting demo",
@@ -579,14 +608,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": true,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p31",
     "name": "ApplyPilot",
     "category": "Apps & interfaces",
     "desc": "Add, organize and track opportunities with browser storage and CSV export. Fictional examples available; the private production prototype remains separate.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Try career workflow",
@@ -595,7 +625,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": true,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p32",
@@ -611,7 +642,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": true,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p33",
@@ -627,7 +659,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p34",
@@ -647,7 +680,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p35",
@@ -663,7 +697,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p36",
@@ -679,14 +714,15 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not public"
   },
   {
     "id": "p37",
     "name": "OmniMind",
     "category": "AI & data",
     "desc": "Browser companion for searchable personal notes and limited device information. Private desktop monitor is separate; no external AI model.",
-    "status": "Interactive demo",
+    "status": "Interactive prototype",
     "links": [
       {
         "label": "Open workspace",
@@ -695,7 +731,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p38",
@@ -711,7 +748,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p39",
@@ -727,7 +765,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p40",
@@ -747,7 +786,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p41",
@@ -767,7 +807,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p42",
@@ -783,7 +824,8 @@ export const projects=[
     ],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p43",
@@ -794,7 +836,8 @@ export const projects=[
     "links": [],
     "release": "V2",
     "featured": false,
-    "tags": []
+    "tags": [],
+    "verification": "Not public"
   },
   {
     "id": "p44",
@@ -813,7 +856,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p45",
@@ -832,7 +876,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p46",
@@ -851,7 +896,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p47",
@@ -870,7 +916,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p48",
@@ -889,7 +936,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p49",
@@ -908,7 +956,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p50",
@@ -927,7 +976,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p51",
@@ -946,7 +996,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p52",
@@ -965,7 +1016,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p53",
@@ -984,7 +1036,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p54",
@@ -1003,7 +1056,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p55",
@@ -1022,7 +1076,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p56",
@@ -1041,7 +1096,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p57",
@@ -1060,7 +1116,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p58",
@@ -1079,7 +1136,8 @@ export const projects=[
     "tags": [
       "Python",
       "Unit tests"
-    ]
+    ],
+    "verification": "Core tests passed"
   },
   {
     "id": "p59",
@@ -1097,7 +1155,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p60",
@@ -1115,7 +1174,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p61",
@@ -1133,7 +1193,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p62",
@@ -1151,7 +1212,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not public"
   },
   {
     "id": "p63",
@@ -1169,7 +1231,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p64",
@@ -1187,7 +1250,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p65",
@@ -1205,7 +1269,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p66",
@@ -1223,7 +1288,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not public"
   },
   {
     "id": "p67",
@@ -1241,7 +1307,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p68",
@@ -1259,7 +1326,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p69",
@@ -1277,7 +1345,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p70",
@@ -1295,7 +1364,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p71",
@@ -1313,7 +1383,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p72",
@@ -1331,7 +1402,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p73",
@@ -1349,7 +1421,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p74",
@@ -1367,7 +1440,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not public"
   },
   {
     "id": "p75",
@@ -1385,7 +1459,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not public"
   },
   {
     "id": "p76",
@@ -1403,7 +1478,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p77",
@@ -1421,7 +1497,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not public"
   },
   {
     "id": "p78",
@@ -1439,7 +1516,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p79",
@@ -1457,7 +1535,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "GDScript"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   },
   {
     "id": "p80",
@@ -1475,7 +1554,8 @@ export const projects=[
     "featured": false,
     "tags": [
       "Browser reference"
-    ]
+    ],
+    "verification": "Not interaction-tested"
   }
 ];
 export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured',savedOnly=false,saved=[]}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const selected=new Set(saved);return items.filter(p=>(!savedOnly||selected.has(p.id))&&(category==='All projects'||p.category===category)&&(release==='All releases'||p.release===release)&&(type==='All types'||p.status===type)&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release,...(p.tags||[])].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
