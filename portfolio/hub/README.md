@@ -15,3 +15,6 @@ Editorial product-studio composition, original vector artwork, navy/indigo palet
 
 ## V2.4
 Added a live synthetic capacity simulation using existing V3 code, original illustrated product tiles, native optional view transitions, responsive component queries, and larger touch controls. Preserved V2.3 as a separate snapshot. Reference techniques: MDN View Transition API; web.dev container queries and responsive design. No external runtime dependencies. Browser verification pending.
+
+## V2.5
+Replaced the conceptual game showcase with six on-demand same-origin live application previews and direct source links; one embedded application runs at a time. Added a recruiter-focused engineering review path. V1 unchanged. Previous release preserved at its Git commit. Live application rendering and browser behavior remain unverified; no award or hiring outcome is implied.
