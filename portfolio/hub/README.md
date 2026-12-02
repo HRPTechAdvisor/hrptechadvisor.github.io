@@ -1,0 +1,5 @@
+# Portfolio hub
+
+Consolidated navigation for 80 catalog entries across 6 categories. Includes search, release/type filters, sorting, detail dialogs, grid/list toggle, local theme preference and shareable filter URLs. Original V1 and V2 entry pages are archived; V3–V5 and individual demos retain existing URLs. Static fallback displays all projects without JavaScript.
+
+Run `node --test portfolio/hub/catalog.test.mjs`. Browser layout and Pages deployment require separate verification. Catalog entries include related versions, not necessarily distinct products. Archive assets are resolved through base URLs; original exact source snapshots remain in Git history at f22176046798b8e6d85e43b2968dc938fdc9973a.
