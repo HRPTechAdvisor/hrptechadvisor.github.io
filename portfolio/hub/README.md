@@ -6,3 +6,6 @@ Run `node --test portfolio/hub/catalog.test.mjs`. Browser layout and Pages deplo
 
 ## V2.1
 Added category shortcuts, technology tags, paginated results, removable filters, local favorites, shareable project details, related work, persistent layout preferences and a redesigned hero. Original V1 homepage unchanged. Favorites are browser-local, not account-synced. Browser/CI verification pending.
+
+## V2.2
+Global product design refinement: task-based entry links, command search (Ctrl/Cmd+K), compact mobile bottom navigation, collapsible advanced filters, responsive spacing, and localized entry/navigation controls in English, Simplified Chinese, Japanese and Korean. Project descriptions and much of the interface remain English; this is partial localization, not full translation. No external UI library or font service added. Original V1 unchanged. Browser and accessibility audits pending.
