@@ -16,7 +16,12 @@ export const projects=[
       }
     ],
     "release": "V3",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "JavaScript",
+      "Discrete-event simulation",
+      "Performance"
+    ]
   },
   {
     "id": "p2",
@@ -35,7 +40,12 @@ export const projects=[
       }
     ],
     "release": "V3",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "JavaScript",
+      "Graph algorithms",
+      "Dijkstra"
+    ]
   },
   {
     "id": "p3",
@@ -54,7 +64,12 @@ export const projects=[
       }
     ],
     "release": "V3",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "JavaScript",
+      "Parsing",
+      "Bytecode"
+    ]
   },
   {
     "id": "p4",
@@ -73,7 +88,12 @@ export const projects=[
       }
     ],
     "release": "V4",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "Python",
+      "Binary storage",
+      "CRC32"
+    ]
   },
   {
     "id": "p5",
@@ -92,7 +112,12 @@ export const projects=[
       }
     ],
     "release": "V4",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "Python",
+      "Quorum",
+      "Fault tolerance"
+    ]
   },
   {
     "id": "p6",
@@ -111,7 +136,12 @@ export const projects=[
       }
     ],
     "release": "V4",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "Python",
+      "Logistic regression",
+      "Model evaluation"
+    ]
   },
   {
     "id": "p7",
@@ -130,7 +160,11 @@ export const projects=[
       }
     ],
     "release": "V4",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "Python",
+      "Virtual memory"
+    ]
   },
   {
     "id": "p8",
@@ -149,7 +183,12 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "C",
+      "Assembly",
+      "Multiboot"
+    ]
   },
   {
     "id": "p9",
@@ -168,7 +207,12 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "HTTP",
+      "Replication"
+    ]
   },
   {
     "id": "p10",
@@ -187,7 +231,12 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Docker",
+      "Kubernetes",
+      "Python"
+    ]
   },
   {
     "id": "p11",
@@ -206,7 +255,12 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": true
+    "featured": true,
+    "tags": [
+      "WebGL",
+      "GLSL",
+      "JavaScript"
+    ]
   },
   {
     "id": "p12",
@@ -225,7 +279,11 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Kotlin",
+      "Android"
+    ]
   },
   {
     "id": "p13",
@@ -244,7 +302,12 @@ export const projects=[
       }
     ],
     "release": "V5",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Swift",
+      "SwiftUI",
+      "iOS"
+    ]
   },
   {
     "id": "p14",
@@ -259,7 +322,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p15",
@@ -274,7 +338,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p16",
@@ -289,7 +354,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p17",
@@ -304,7 +370,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": true
+    "featured": true,
+    "tags": []
   },
   {
     "id": "p18",
@@ -319,7 +386,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p19",
@@ -334,7 +402,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p20",
@@ -349,7 +418,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p21",
@@ -364,7 +434,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p22",
@@ -379,7 +450,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p23",
@@ -394,7 +466,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p24",
@@ -409,7 +482,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p25",
@@ -424,7 +498,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p26",
@@ -439,7 +514,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p27",
@@ -454,7 +530,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p28",
@@ -469,7 +546,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p29",
@@ -484,7 +562,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p30",
@@ -499,7 +578,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": true
+    "featured": true,
+    "tags": []
   },
   {
     "id": "p31",
@@ -514,7 +594,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": true
+    "featured": true,
+    "tags": []
   },
   {
     "id": "p32",
@@ -529,7 +610,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": true
+    "featured": true,
+    "tags": []
   },
   {
     "id": "p33",
@@ -544,7 +626,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p34",
@@ -563,7 +646,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p35",
@@ -578,7 +662,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p36",
@@ -593,7 +678,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p37",
@@ -608,7 +694,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p38",
@@ -623,7 +710,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p39",
@@ -638,7 +726,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p40",
@@ -657,7 +746,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p41",
@@ -676,7 +766,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p42",
@@ -691,7 +782,8 @@ export const projects=[
       }
     ],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p43",
@@ -701,7 +793,8 @@ export const projects=[
     "status": "Private project / preview",
     "links": [],
     "release": "V2",
-    "featured": false
+    "featured": false,
+    "tags": []
   },
   {
     "id": "p44",
@@ -716,7 +809,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p45",
@@ -731,7 +828,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p46",
@@ -746,7 +847,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p47",
@@ -761,7 +866,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p48",
@@ -776,7 +885,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p49",
@@ -791,7 +904,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p50",
@@ -806,7 +923,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p51",
@@ -821,7 +942,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p52",
@@ -836,7 +961,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p53",
@@ -851,7 +980,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p54",
@@ -866,7 +999,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p55",
@@ -881,7 +1018,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p56",
@@ -896,7 +1037,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p57",
@@ -911,7 +1056,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p58",
@@ -926,7 +1075,11 @@ export const projects=[
       }
     ],
     "release": "Engineering library",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests"
+    ]
   },
   {
     "id": "p59",
@@ -941,7 +1094,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p60",
@@ -956,7 +1112,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p61",
@@ -971,7 +1130,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p62",
@@ -986,7 +1148,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p63",
@@ -1001,7 +1166,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p64",
@@ -1016,7 +1184,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p65",
@@ -1031,7 +1202,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p66",
@@ -1046,7 +1220,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p67",
@@ -1061,7 +1238,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p68",
@@ -1076,7 +1256,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p69",
@@ -1091,7 +1274,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p70",
@@ -1106,7 +1292,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p71",
@@ -1121,7 +1310,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p72",
@@ -1136,7 +1328,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p73",
@@ -1151,7 +1346,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p74",
@@ -1166,7 +1364,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p75",
@@ -1181,7 +1382,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p76",
@@ -1196,7 +1400,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p77",
@@ -1211,7 +1418,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p78",
@@ -1226,7 +1436,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   },
   {
     "id": "p79",
@@ -1241,7 +1454,10 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "GDScript"
+    ]
   },
   {
     "id": "p80",
@@ -1256,7 +1472,12 @@ export const projects=[
       }
     ],
     "release": "Legacy collection",
-    "featured": false
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ]
   }
 ];
-export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured'}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const found=items.filter(p=>(category==='All projects'||p.category===category)&&(release==='All releases'||p.release===release)&&(type==='All types'||p.status===type)&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release].join(' ').toLowerCase().includes(w)));return found.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
+export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured',savedOnly=false,saved=[]}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const selected=new Set(saved);return items.filter(p=>(!savedOnly||selected.has(p.id))&&(category==='All projects'||p.category===category)&&(release==='All releases'||p.release===release)&&(type==='All types'||p.status===type)&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release,...(p.tags||[])].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
+export function paginate(items,page=1,size=12){const count=Math.max(1,Math.ceil(items.length/size));const current=Math.min(count,Math.max(1,Math.floor(Number(page)||1)));return {items:items.slice((current-1)*size,current*size),current,count,total:items.length}}
+export function relatedProjects(items,project,limit=4){return items.filter(p=>p.id!==project.id&&p.category===project.category).sort((a,b)=>Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name)).slice(0,limit)}
