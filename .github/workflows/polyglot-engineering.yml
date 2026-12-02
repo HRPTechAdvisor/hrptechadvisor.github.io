@@ -1,0 +1,48 @@
+name: Polyglot engineering verification
+on:
+  push:
+    paths:
+      - 'portfolio/polyglot/**'
+      - '.github/workflows/polyglot-engineering.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project portfolio/polyglot/dotnet/RouteLab.csproj
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++20 -Wall -Wextra -Werror portfolio/polyglot/cpp/route.cpp -o /tmp/hrp-route && /tmp/hrp-route
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: false
+      - run: go test -race ./...
+        working-directory: portfolio/polyglot/go
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable test
+        working-directory: portfolio/polyglot/rust
+  sql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python portfolio/polyglot/sql/test_schema.py
