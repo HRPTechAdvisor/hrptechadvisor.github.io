@@ -1,0 +1,29 @@
+name: HRP Engineering Lab checks
+on:
+  push:
+    paths:
+      - 'portfolio/engineering/**'
+      - '.github/workflows/hrp-engineering-lab.yml'
+  pull_request:
+    paths:
+      - 'portfolio/engineering/**'
+      - '.github/workflows/hrp-engineering-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run independent project checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in portfolio/engineering/HRP-*; do
+            echo "Testing $project"
+            (cd "$project" && python -m compileall -q src tests && python -m unittest discover -s tests -v)
+          done
