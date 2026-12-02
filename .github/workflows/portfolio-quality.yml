@@ -5,15 +5,22 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test portfolio/hub/catalog.test.mjs portfolio/v3/core.test.mjs
+      - run: |
+          git ls-files '*.test.mjs' | grep -v '/qa/' | xargs node --test
+      - run: |
+          git ls-files '*.js' '*.mjs' '*.cjs' | while IFS= read -r f; do node --check "$f" || exit 1; done
+      - run: python portfolio/polyglot/sql/test_schema.py -v
       - run: python -m unittest discover -s portfolio/v4 -v
       - run: python -m unittest discover -s portfolio/v5/replication -v
       - run: |
