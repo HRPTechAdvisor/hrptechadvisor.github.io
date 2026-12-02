@@ -24,3 +24,6 @@ New functional enterprise-style dashboards under portfolio/labs. Existing V3 ver
 
 ## V2.7
 Research-editorial redesign: cinematic image-led hero, restrained typography, asymmetric selected-work grid, engineering methodology section, compact navigation and existing live application links. No university or company affiliation claimed. V2.6 is preserved at commit 6ed895805102a301f0c4ed9c48d9fc176b391800. V1 untouched. Browser verification pending.
+
+## V2.8
+Implemented the first cinematic homepage reference with a full-width hero, five selected-work cards, four research tiles and compact project library. Additional existing demonstrations and the complete catalog remain accessible. Dark default with light toggle. Concept art labeled; no fabricated stars, dates, production metrics or affiliations. Earlier V2.7 source preserved at cdac61cbff59bd511308a61a3cd8e2ce9ea7857d. V1 unchanged. Visual parity and live browser behavior require verification.
