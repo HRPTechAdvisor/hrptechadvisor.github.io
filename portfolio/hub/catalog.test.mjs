@@ -8,3 +8,5 @@ test('technology tags are searchable',()=>assert.ok(filterProjects(projects,{q:'
 test('saved-only mode uses explicit IDs',()=>{assert.deepEqual(filterProjects(projects,{savedOnly:true,saved:['p2']}).map(p=>p.id),['p2']);assert.equal(filterProjects(projects,{savedOnly:true}).length,0)});
 test('pagination clamps and retains all entries',()=>{const a=paginate(projects,999);assert.equal(a.current,a.count);assert.ok(a.items.length<=12);assert.equal(Array.from({length:a.count},(_,i)=>paginate(projects,i+1).items).flat().length,projects.length)});
 test('related projects share category and exclude current',()=>{const p=projects[0];const related=relatedProjects(projects,p);assert.ok(related.length>0&&related.length<=4);assert.ok(related.every(x=>x.id!==p.id&&x.category===p.category))});
+
+test('consolidated project families preserve routing variants and unique ids',()=>{const p=projects.find(x=>x.id==='p2');assert.ok(p.variants.some(v=>v.id==='p81'));assert.ok(p.variants.some(v=>v.id==='p82'));assert.equal(projects.some(x=>x.id==='p81'),false);assert.ok(filterProjects(projects,{q:'C++'}).some(x=>x.id==='p2'));});
