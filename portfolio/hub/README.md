@@ -9,3 +9,6 @@ Added category shortcuts, technology tags, paginated results, removable filters,
 
 ## V2.2
 Global product design refinement: task-based entry links, command search (Ctrl/Cmd+K), compact mobile bottom navigation, collapsible advanced filters, responsive spacing, and localized entry/navigation controls in English, Simplified Chinese, Japanese and Korean. Project descriptions and much of the interface remain English; this is partial localization, not full translation. No external UI library or font service added. Original V1 unchanged. Browser and accessibility audits pending.
+
+## V2.3 visual redesign
+Editorial product-studio composition, original vector artwork, navy/indigo palette, large display typography, compact project controls and responsive feature imagery. Existing catalog behavior and V1 remain unchanged. Artwork is conceptual illustration, not screenshots or performance results. Browser verification pending.
