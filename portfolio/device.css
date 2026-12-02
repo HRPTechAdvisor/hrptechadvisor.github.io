@@ -1,0 +1,13 @@
+/* Device-neutral enhancements; do not infer capability from a device name. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,svg{max-width:100%}
+button,input,select,textarea{font-size:16px}
+a,button,input,select,summary{touch-action:manipulation}
+a:focus,button:focus,input:focus,select:focus,summary:focus{outline:2px solid currentColor;outline-offset:3px}
+.device-help{font-size:13px;overflow-wrap:anywhere}
+@media(pointer:coarse){button,select,input,summary{min-height:44px}.reference-edition .actions a{min-height:44px;display:inline-flex;align-items:center}.reference-edition #categories button{min-height:44px}}
+@media(max-width:420px){.reference-edition .bar{flex-wrap:wrap;gap:6px}.reference-edition .brand{min-width:0;max-width:100%;overflow-wrap:anywhere}.reference-edition .brand-type{white-space:normal}.reference-edition .cinematic-hero,.reference-edition .cinematic-copy{min-width:0;max-width:100%}.reference-edition .cinematic-copy h1{font-size:clamp(24px,10vw,44px)}.reference-edition .actions{flex-wrap:wrap}.reference-edition .actions a,.reference-edition .actions button{max-width:100%;white-space:normal}.reference-edition .shell{padding-left:10px;padding-right:10px}.reference-edition #projects .meta{flex-wrap:wrap}.reference-edition .resultbar,.reference-edition .sectionhead{flex-wrap:wrap}.reference-edition .mobile-nav{padding-bottom:env(safe-area-inset-bottom,0px)}.facts{grid-template-columns:minmax(0,1fr)}nav,main,footer{padding-left:12px;padding-right:12px}}
+@media(min-width:1600px) and (pointer:fine){.reference-edition .shell{max-width:1600px}}
+@media(min-width:1280px) and (hover:none) and (pointer:coarse){body{font-size:20px}button,a,select{min-height:44px}.reference-edition .shell{max-width:1600px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){a,button,summary{forced-color-adjust:auto}a:focus,button:focus{outline:3px solid Highlight}}

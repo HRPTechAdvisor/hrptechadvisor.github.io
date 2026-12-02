@@ -1,0 +1,3 @@
+# Device compatibility
+The responsive site is intended for modern browsers on phones, tablets, desktops and capable TVs. The basic text edition uses static HTML, simple CSS and no JavaScript; it contains the 20 curated project families and links. Device policy, network filters, TLS support, browser capability and external application requirements cannot be overridden. Native iOS/macOS/Android/TV applications are not delivered by this change. A feature phone without a web browser cannot access a website.
+Test viewport emulation separately from physical-device certification. Verify keyboard/remote controls, touch, zoom, text-only access, offline/error handling and actual application-specific requirements. No claim of government-device authorization.
