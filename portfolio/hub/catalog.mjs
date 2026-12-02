@@ -394,6 +394,393 @@ export const projects=[
     ]
   },
   {
+    "id": "p20",
+    "name": "PixelPress",
+    "category": "Apps & interfaces",
+    "desc": "Static PNG lossless IDAT recompression and download.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Test product",
+        "url": "/portfolio/challenge-lab/?tool=png"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p21",
+    "name": "Diff Studio",
+    "category": "Apps & interfaces",
+    "desc": "Compare two text versions with exact line insertions and deletions.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Test product",
+        "url": "/portfolio/challenge-lab/?tool=diff"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p24",
+    "name": "HRP MinuteLab",
+    "category": "AI & data",
+    "desc": "Machine-learning classifier and chronological one-minute contract quote simulations. Synthetic or authorized data only; no actual orders or live performance claims.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Run research demo",
+        "url": "/portfolio/minute-lab/"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p26",
+    "name": "HRP Analytics",
+    "category": "AI & data",
+    "desc": "Import CSV text and calculate numeric summaries. No database connector yet.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Try interactive demo",
+        "url": "/portfolio/studio/?tool=analytics"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p28",
+    "name": "HRP Automation",
+    "category": "Systems & infrastructure",
+    "desc": "Compose and run ordered text transformation steps. No scheduled execution yet.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Try interactive demo",
+        "url": "/portfolio/studio/?tool=automation"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p30",
+    "name": "HRP Sentinel",
+    "category": "Systems & infrastructure",
+    "desc": "Calculate uptime, downtime, coverage, incident counts and SLA bounds. Import and export observation data locally.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Use reporting demo",
+        "url": "/portfolio/sentinel/index.html"
+      }
+    ],
+    "release": "V2",
+    "featured": true,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p31",
+    "name": "ApplyPilot",
+    "category": "Apps & interfaces",
+    "desc": "Add, organize and track opportunities with browser storage and CSV export. Fictional examples available; the private production prototype remains separate.",
+    "status": "Interactive prototype",
+    "links": [
+      {
+        "label": "Try career workflow",
+        "url": "/portfolio/career/index.html"
+      }
+    ],
+    "release": "V2",
+    "featured": true,
+    "tags": [],
+    "verification": "Not interaction-tested",
+    "variants": [
+      {
+        "id": "p36",
+        "name": "AI Job Agent",
+        "desc": "Job discovery and career automation project. Related browser workflow demo is available; not a live search agent.",
+        "release": "V2",
+        "status": "Private project / preview",
+        "links": [
+          {
+            "label": "Try workflow demo",
+            "url": "/portfolio/career/index.html"
+          }
+        ]
+      },
+      {
+        "id": "p18",
+        "name": "DealScope",
+        "desc": "Search, sort and deduplicate imported deals. Fictional samples; no live verification.",
+        "release": "V2",
+        "status": "Interactive prototype",
+        "links": [
+          {
+            "label": "Test product",
+            "url": "/portfolio/challenge-lab/?tool=deals"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p35",
+    "name": "Activity Service",
+    "category": "Systems & infrastructure",
+    "desc": "Reliability-oriented Python API. No live hosted service is offered.",
+    "status": "Project reference",
+    "links": [
+      {
+        "label": "View public project",
+        "url": "https://github.com/HRPTechAdvisor/ambi-style-activity-service"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p50",
+    "name": "HRP-NetworkStack",
+    "category": "Systems & infrastructure",
+    "desc": "Binary message framing; not a full TCP/IP stack",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Source and tests",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/engineering/HRP-NetworkStack"
+      }
+    ],
+    "release": "Engineering library",
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests",
+      "Rust",
+      "Memory safety",
+      "Networking"
+    ],
+    "verification": "Core tests passed",
+    "variants": [
+      {
+        "id": "p84",
+        "name": "Binary frame codec",
+        "desc": "Bounded length-prefixed protocol encoding and decoding with borrowed slices.",
+        "release": "Polyglot laboratory",
+        "status": "Source & tests",
+        "links": [
+          {
+            "label": "Inspect source",
+            "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/rust"
+          },
+          {
+            "label": "Engineering overview",
+            "url": "/portfolio/polyglot/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p56",
+    "name": "HRP-API-Gateway",
+    "category": "Systems & infrastructure",
+    "desc": "In-process routing and token-bucket rate limiting",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Source and tests",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/engineering/HRP-API-Gateway"
+      }
+    ],
+    "release": "Engineering library",
+    "featured": false,
+    "tags": [
+      "Python",
+      "Unit tests",
+      "Go",
+      "Concurrency",
+      "Rate limiting"
+    ],
+    "verification": "Core tests passed",
+    "variants": [
+      {
+        "id": "p83",
+        "name": "Concurrent rate limiter",
+        "desc": "Mutex-protected token bucket with deterministic refill and concurrency tests.",
+        "release": "Polyglot laboratory",
+        "status": "Source & tests",
+        "links": [
+          {
+            "label": "Inspect source",
+            "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/go"
+          },
+          {
+            "label": "Engineering overview",
+            "url": "/portfolio/polyglot/"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p85",
+    "name": "Experiment database",
+    "category": "Systems & infrastructure",
+    "desc": "Relational constraints, indexing and aggregate views with SQLite tests.",
+    "status": "Source & tests",
+    "links": [
+      {
+        "label": "Inspect source",
+        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/sql"
+      },
+      {
+        "label": "Engineering overview",
+        "url": "/portfolio/polyglot/"
+      }
+    ],
+    "release": "Polyglot laboratory",
+    "featured": true,
+    "tags": [
+      "SQL",
+      "SQLite",
+      "Python"
+    ],
+    "verification": "3 SQL tests passed on Windows"
+  }
+];
+export const archivedProjects=[
+  {
+    "id": "p42",
+    "name": "Markdown Practice",
+    "category": "Web & creative",
+    "desc": "Public documentation practice repository.",
+    "status": "Project reference",
+    "links": [
+      {
+        "label": "View project",
+        "url": "https://github.com/HRPTechAdvisor/Mark-Down-Practice"
+      }
+    ],
+    "release": "V2",
+    "featured": false,
+    "tags": [],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p59",
+    "name": "HighSail Game Studio",
+    "category": "Games & graphics",
+    "desc": "Select a game to see its existing public preview.",
+    "status": "Reference demo",
+    "links": [
+      {
+        "label": "Open directory",
+        "url": "/portfolio/versions/2026-12-01/studio/"
+      }
+    ],
+    "release": "Legacy collection",
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p62",
+    "name": "BitFrost Coin",
+    "category": "AI & data",
+    "desc": "Commercial/financial source remains private. No token issuance or investment functionality.",
+    "status": "Protected concept",
+    "links": [
+      {
+        "label": "View concept",
+        "url": "/portfolio/versions/2026-12-01/bitfrost/"
+      }
+    ],
+    "release": "Legacy collection",
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ],
+    "verification": "Not public"
+  },
+  {
+    "id": "p72",
+    "name": "Lab Projects",
+    "category": "Computer science",
+    "desc": "Public reference examples; academic submissions remain private.",
+    "status": "Reference demo",
+    "links": [
+      {
+        "label": "Open directory",
+        "url": "/portfolio/versions/2026-12-01/labs/"
+      }
+    ],
+    "release": "Legacy collection",
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ],
+    "verification": "Not interaction-tested"
+  },
+  {
+    "id": "p74",
+    "name": "Stock Prediction App",
+    "category": "AI & data",
+    "desc": "Financial implementation remains private; no investment predictions published.",
+    "status": "Protected concept",
+    "links": [
+      {
+        "label": "View concept",
+        "url": "/portfolio/versions/2026-12-01/stock/"
+      }
+    ],
+    "release": "Legacy collection",
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ],
+    "verification": "Not public"
+  },
+  {
+    "id": "p75",
+    "name": "Portal Eco Coin (PEC)",
+    "category": "AI & data",
+    "desc": "Commercial/financial source remains private; no token issuance.",
+    "status": "Protected concept",
+    "links": [
+      {
+        "label": "View concept",
+        "url": "/portfolio/versions/2026-12-01/pec/"
+      }
+    ],
+    "release": "Legacy collection",
+    "featured": false,
+    "tags": [
+      "Browser reference"
+    ],
+    "verification": "Not public"
+  },
+  {
     "id": "p11",
     "name": "WebGL rendering lab",
     "category": "Games & graphics",
@@ -569,40 +956,6 @@ export const projects=[
     "verification": "Not interaction-tested"
   },
   {
-    "id": "p20",
-    "name": "PixelPress",
-    "category": "Apps & interfaces",
-    "desc": "Static PNG lossless IDAT recompression and download.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Test product",
-        "url": "/portfolio/challenge-lab/?tool=png"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p21",
-    "name": "Diff Studio",
-    "category": "Apps & interfaces",
-    "desc": "Compare two text versions with exact line insertions and deletions.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Test product",
-        "url": "/portfolio/challenge-lab/?tool=diff"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
     "id": "p22",
     "name": "BlockForge",
     "category": "Games & graphics",
@@ -637,23 +990,6 @@ export const projects=[
     "verification": "Not interaction-tested"
   },
   {
-    "id": "p24",
-    "name": "HRP MinuteLab",
-    "category": "AI & data",
-    "desc": "Machine-learning classifier and chronological one-minute contract quote simulations. Synthetic or authorized data only; no actual orders or live performance claims.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Run research demo",
-        "url": "/portfolio/minute-lab/"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
     "id": "p25",
     "name": "HRP Intelligence",
     "category": "AI & data",
@@ -671,23 +1007,6 @@ export const projects=[
     "verification": "Not interaction-tested"
   },
   {
-    "id": "p26",
-    "name": "HRP Analytics",
-    "category": "AI & data",
-    "desc": "Import CSV text and calculate numeric summaries. No database connector yet.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Try interactive demo",
-        "url": "/portfolio/studio/?tool=analytics"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
     "id": "p27",
     "name": "HRP DevSuite",
     "category": "Apps & interfaces",
@@ -697,23 +1016,6 @@ export const projects=[
       {
         "label": "Try interactive demo",
         "url": "/portfolio/studio/?tool=devsuite"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p28",
-    "name": "HRP Automation",
-    "category": "Systems & infrastructure",
-    "desc": "Compose and run ordered text transformation steps. No scheduled execution yet.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Try interactive demo",
-        "url": "/portfolio/studio/?tool=automation"
       }
     ],
     "release": "V2",
@@ -777,68 +1079,6 @@ export const projects=[
     ]
   },
   {
-    "id": "p30",
-    "name": "HRP Sentinel",
-    "category": "Systems & infrastructure",
-    "desc": "Calculate uptime, downtime, coverage, incident counts and SLA bounds. Import and export observation data locally.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Use reporting demo",
-        "url": "/portfolio/sentinel/index.html"
-      }
-    ],
-    "release": "V2",
-    "featured": true,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p31",
-    "name": "ApplyPilot",
-    "category": "Apps & interfaces",
-    "desc": "Add, organize and track opportunities with browser storage and CSV export. Fictional examples available; the private production prototype remains separate.",
-    "status": "Interactive prototype",
-    "links": [
-      {
-        "label": "Try career workflow",
-        "url": "/portfolio/career/index.html"
-      }
-    ],
-    "release": "V2",
-    "featured": true,
-    "tags": [],
-    "verification": "Not interaction-tested",
-    "variants": [
-      {
-        "id": "p36",
-        "name": "AI Job Agent",
-        "desc": "Job discovery and career automation project. Related browser workflow demo is available; not a live search agent.",
-        "release": "V2",
-        "status": "Private project / preview",
-        "links": [
-          {
-            "label": "Try workflow demo",
-            "url": "/portfolio/career/index.html"
-          }
-        ]
-      },
-      {
-        "id": "p18",
-        "name": "DealScope",
-        "desc": "Search, sort and deduplicate imported deals. Fictional samples; no live verification.",
-        "release": "V2",
-        "status": "Interactive prototype",
-        "links": [
-          {
-            "label": "Test product",
-            "url": "/portfolio/challenge-lab/?tool=deals"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "p32",
     "name": "Neon Apex",
     "category": "Games & graphics",
@@ -886,23 +1126,6 @@ export const projects=[
       {
         "label": "Corresponding source & credits",
         "url": "https://github.com/HRPTechAdvisor/NeonRacing"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p35",
-    "name": "Activity Service",
-    "category": "Systems & infrastructure",
-    "desc": "Reliability-oriented Python API. No live hosted service is offered.",
-    "status": "Project reference",
-    "links": [
-      {
-        "label": "View public project",
-        "url": "https://github.com/HRPTechAdvisor/ambi-style-activity-service"
       }
     ],
     "release": "V2",
@@ -1077,48 +1300,6 @@ export const projects=[
     "verification": "Core tests passed"
   },
   {
-    "id": "p50",
-    "name": "HRP-NetworkStack",
-    "category": "Systems & infrastructure",
-    "desc": "Binary message framing; not a full TCP/IP stack",
-    "status": "Source & tests",
-    "links": [
-      {
-        "label": "Source and tests",
-        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/engineering/HRP-NetworkStack"
-      }
-    ],
-    "release": "Engineering library",
-    "featured": false,
-    "tags": [
-      "Python",
-      "Unit tests",
-      "Rust",
-      "Memory safety",
-      "Networking"
-    ],
-    "verification": "Core tests passed",
-    "variants": [
-      {
-        "id": "p84",
-        "name": "Binary frame codec",
-        "desc": "Bounded length-prefixed protocol encoding and decoding with borrowed slices.",
-        "release": "Polyglot laboratory",
-        "status": "Source & tests",
-        "links": [
-          {
-            "label": "Inspect source",
-            "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/rust"
-          },
-          {
-            "label": "Engineering overview",
-            "url": "/portfolio/polyglot/"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "p54",
     "name": "HRP-GameEngine",
     "category": "Games & graphics",
@@ -1157,48 +1338,6 @@ export const projects=[
       "Unit tests"
     ],
     "verification": "Core tests passed"
-  },
-  {
-    "id": "p56",
-    "name": "HRP-API-Gateway",
-    "category": "Systems & infrastructure",
-    "desc": "In-process routing and token-bucket rate limiting",
-    "status": "Source & tests",
-    "links": [
-      {
-        "label": "Source and tests",
-        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/engineering/HRP-API-Gateway"
-      }
-    ],
-    "release": "Engineering library",
-    "featured": false,
-    "tags": [
-      "Python",
-      "Unit tests",
-      "Go",
-      "Concurrency",
-      "Rate limiting"
-    ],
-    "verification": "Core tests passed",
-    "variants": [
-      {
-        "id": "p83",
-        "name": "Concurrent rate limiter",
-        "desc": "Mutex-protected token bucket with deterministic refill and concurrency tests.",
-        "release": "Polyglot laboratory",
-        "status": "Source & tests",
-        "links": [
-          {
-            "label": "Inspect source",
-            "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/go"
-          },
-          {
-            "label": "Engineering overview",
-            "url": "/portfolio/polyglot/"
-          }
-        ]
-      }
-    ]
   },
   {
     "id": "p57",
@@ -1463,148 +1602,9 @@ export const projects=[
       "Browser reference"
     ],
     "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p85",
-    "name": "Experiment database",
-    "category": "Systems & infrastructure",
-    "desc": "Relational constraints, indexing and aggregate views with SQLite tests.",
-    "status": "Source & tests",
-    "links": [
-      {
-        "label": "Inspect source",
-        "url": "https://github.com/HRPTechAdvisor/hrptechadvisor.github.io/tree/main/portfolio/polyglot/sql"
-      },
-      {
-        "label": "Engineering overview",
-        "url": "/portfolio/polyglot/"
-      }
-    ],
-    "release": "Polyglot laboratory",
-    "featured": true,
-    "tags": [
-      "SQL",
-      "SQLite",
-      "Python"
-    ],
-    "verification": "3 SQL tests passed on Windows"
-  }
-];
-export const archivedProjects=[
-  {
-    "id": "p42",
-    "name": "Markdown Practice",
-    "category": "Web & creative",
-    "desc": "Public documentation practice repository.",
-    "status": "Project reference",
-    "links": [
-      {
-        "label": "View project",
-        "url": "https://github.com/HRPTechAdvisor/Mark-Down-Practice"
-      }
-    ],
-    "release": "V2",
-    "featured": false,
-    "tags": [],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p59",
-    "name": "HighSail Game Studio",
-    "category": "Games & graphics",
-    "desc": "Select a game to see its existing public preview.",
-    "status": "Reference demo",
-    "links": [
-      {
-        "label": "Open directory",
-        "url": "/portfolio/versions/2026-12-01/studio/"
-      }
-    ],
-    "release": "Legacy collection",
-    "featured": false,
-    "tags": [
-      "Browser reference"
-    ],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p62",
-    "name": "BitFrost Coin",
-    "category": "AI & data",
-    "desc": "Commercial/financial source remains private. No token issuance or investment functionality.",
-    "status": "Protected concept",
-    "links": [
-      {
-        "label": "View concept",
-        "url": "/portfolio/versions/2026-12-01/bitfrost/"
-      }
-    ],
-    "release": "Legacy collection",
-    "featured": false,
-    "tags": [
-      "Browser reference"
-    ],
-    "verification": "Not public"
-  },
-  {
-    "id": "p72",
-    "name": "Lab Projects",
-    "category": "Computer science",
-    "desc": "Public reference examples; academic submissions remain private.",
-    "status": "Reference demo",
-    "links": [
-      {
-        "label": "Open directory",
-        "url": "/portfolio/versions/2026-12-01/labs/"
-      }
-    ],
-    "release": "Legacy collection",
-    "featured": false,
-    "tags": [
-      "Browser reference"
-    ],
-    "verification": "Not interaction-tested"
-  },
-  {
-    "id": "p74",
-    "name": "Stock Prediction App",
-    "category": "AI & data",
-    "desc": "Financial implementation remains private; no investment predictions published.",
-    "status": "Protected concept",
-    "links": [
-      {
-        "label": "View concept",
-        "url": "/portfolio/versions/2026-12-01/stock/"
-      }
-    ],
-    "release": "Legacy collection",
-    "featured": false,
-    "tags": [
-      "Browser reference"
-    ],
-    "verification": "Not public"
-  },
-  {
-    "id": "p75",
-    "name": "Portal Eco Coin (PEC)",
-    "category": "AI & data",
-    "desc": "Commercial/financial source remains private; no token issuance.",
-    "status": "Protected concept",
-    "links": [
-      {
-        "label": "View concept",
-        "url": "/portfolio/versions/2026-12-01/pec/"
-      }
-    ],
-    "release": "Legacy collection",
-    "featured": false,
-    "tags": [
-      "Browser reference"
-    ],
-    "verification": "Not public"
   }
 ];
 export const projectAliases={"p44":"p2","p81":"p2","p82":"p2","p49":"p3","p68":"p3","p47":"p4","p5":"p9","p51":"p9","p53":"p10","p69":"p12","p43":"p29","p66":"p29","p77":"p29","p36":"p31","p18":"p31","p41":"p40","p73":"p40","p84":"p50","p83":"p56","p65":"p63","p52":"p6"};
-export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured',savedOnly=false,saved=[]}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const selected=new Set(saved);return items.filter(p=>(!savedOnly||selected.has(p.id))&&(category==='All projects'||p.category===category)&&(release==='All releases'||p.release===release)&&(type==='All types'||p.status===type)&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release,...(p.tags||[]),...(p.variants||[]).flatMap(v=>[v.name,v.desc,v.release])].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
+export function filterProjects(items,{q='',category='All projects',release='All releases',type='All types',sort='featured',savedOnly=false,saved=[]}={}){const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const selected=new Set(saved);return items.filter(p=>(!savedOnly||selected.has(p.id))&&(category==='All projects'||p.category===category)&&([p,...(p.variants||[])].some(v=>(release==='All releases'||v.release===release)&&(type==='All types'||v.status===type)))&&words.every(w=>[p.name,p.desc,p.category,p.status,p.release,...(p.tags||[]),...(p.variants||[]).flatMap(v=>[v.name,v.desc,v.release])].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='release'?a.release.localeCompare(b.release)||a.name.localeCompare(b.name):Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name))}
 export function paginate(items,page=1,size=12){const count=Math.max(1,Math.ceil(items.length/size));const current=Math.min(count,Math.max(1,Math.floor(Number(page)||1)));return {items:items.slice((current-1)*size,current*size),current,count,total:items.length}}
 export function relatedProjects(items,project,limit=4){return items.filter(p=>p.id!==project.id&&p.category===project.category).sort((a,b)=>Number(b.featured)-Number(a.featured)||a.name.localeCompare(b.name)).slice(0,limit)}
