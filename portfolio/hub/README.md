@@ -18,3 +18,6 @@ Added a live synthetic capacity simulation using existing V3 code, original illu
 
 ## V2.5
 Replaced the conceptual game showcase with six on-demand same-origin live application previews and direct source links; one embedded application runs at a time. Added a recruiter-focused engineering review path. V1 unchanged. Previous release preserved at its Git commit. Live application rendering and browser behavior remain unverified; no award or hiring outcome is implied.
+
+## V2.6
+New functional enterprise-style dashboards under portfolio/labs. Existing V3 versions remain intact. Portfolio image slots use optional optimized WebP concept art and fall back to existing artwork when files are unavailable. Concept images are explicitly labeled and do not depict verified product features or production metrics. Binary artwork upload remains separate. Browser verification pending.

@@ -8,7 +8,7 @@ export const projects=[
     "links": [
       {
         "label": "Open simulation",
-        "url": "/portfolio/v3/systems/"
+        "url": "/portfolio/labs/capacity/"
       },
       {
         "label": "Source",
@@ -32,7 +32,7 @@ export const projects=[
     "links": [
       {
         "label": "Open graph",
-        "url": "/portfolio/v3/algorithms/"
+        "url": "/portfolio/labs/routing/"
       },
       {
         "label": "Source",
@@ -56,7 +56,7 @@ export const projects=[
     "links": [
       {
         "label": "Open compiler",
-        "url": "/portfolio/v3/compiler/"
+        "url": "/portfolio/labs/vm/"
       },
       {
         "label": "Source",
