@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GDScript Projects | HRPTechAdvisor</title><link rel="stylesheet" href="/portfolio/portfolio.css"><link rel="stylesheet" href="/portfolio/versions/2026-12-01/lab.css"></head><body><main><nav><a href="/portfolio/versions/2026-12-01/">Release index</a><a href="/portfolio/">Portfolio V2</a><a href="/">Original portfolio</a></nav><header><p class="eyebrow">LEGACY COLLECTION / 2026-12-01</p><h1>GDScript Projects</h1><p class="lead">Game scripting example</p><p>Standalone Godot 4 movement script; not a recovered original project.</p><p class="notice">New independent reference version; original source has not been replaced.</p></header><section class="lab"><pre>extends CharacterBody2D
+
+@export var speed: float = 240.0
+
+func _physics_process(_delta: float) -> void:
+    velocity = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") * speed
+    move_and_slide()</pre><a href="movement.gd" download>Download GDScript</a></section></main></body></html>
