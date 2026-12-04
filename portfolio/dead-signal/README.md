@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v4.7. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v4.9. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -43,3 +43,5 @@ Shadow Protocol: wall-aware lighting, approximate contact shadows, mission dossi
 Restoration: interactive generators, progressive lighting, navigation and cinematic lens improvements. Verified browser release.
 
 Bulkhead: interactive industrial shortcuts with collision, lighting and route changes. Verified web release.
+
+After Action: interactive bulkheads, destructible crates, directional damage feedback, mission telemetry, and animated industrial ventilation. Verified browser release.
