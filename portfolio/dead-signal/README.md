@@ -1,0 +1,7 @@
+# Dead Signal — Extraction Protocol
+
+Public playable development edition, v1.3. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+
+Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
+
+Copyright © 2026 HRPTechAdvisor. All rights reserved. Public access to play does not grant permission to redistribute or resell the game.
