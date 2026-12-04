@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v3.2. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v3.3. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -27,3 +27,5 @@ Beyond Aster: two standalone bonus missions, vaults, classified dossiers, upgrad
 Overseer: dedicated animated boss, telegraphed attacks, 1024px material surface atlas, verified five-sector browser build. Native packaging is tracked separately.
 
 Field Survey: fog-of-war map and scanner-based threat tracking. Verified browser release.
+
+Countermeasure: defensive pulse, hostile disruption and optional salvage containers. Verified browser release.
