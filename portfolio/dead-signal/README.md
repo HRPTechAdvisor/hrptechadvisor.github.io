@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v2.0. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v2.1. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -19,3 +19,5 @@ First Contact: cinematic opening, visible-contact reveal, extraction and epilogu
 Industrial Decay: material wear, wetness variation, improved gait and rendering pixel budget.
 
 Survival Systems: reserve inventory, supply caches, decoys, charging machinery and touch controls.
+
+The Containment Choice: optional final encounter, sentinel pursuit, two endings and local achievements.
