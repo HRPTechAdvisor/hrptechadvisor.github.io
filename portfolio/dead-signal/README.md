@@ -53,3 +53,5 @@ Predator Protocol v5.1: directional perception, suspicion and local search behav
 Specialist Equipment v5.2: five field kits, unlockable recon and endurance skills. Verified browser release.
 
 Deep Complex v5.5: expanded facility sizes, daily contracts, field archives, industrial machinery. Verified browser release.
+
+Navigation Protocol v5.6: route-aware objective selection and in-world scanner chevrons. Verified browser release.
