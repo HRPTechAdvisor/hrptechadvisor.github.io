@@ -47,3 +47,5 @@ Bulkhead: interactive industrial shortcuts with collision, lighting and route ch
 After Action: interactive bulkheads, destructible crates, directional damage feedback, mission telemetry, and animated industrial ventilation. Verified browser release.
 
 Emergency Evacuation: route-scaled escape timer, emergency lighting and fifth operation modifier. Verified browser release.
+
+Predator Protocol v5.1: directional perception, suspicion and local search behavior. Verified browser release.
