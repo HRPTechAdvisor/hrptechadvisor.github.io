@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v1.8. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v1.9. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -15,3 +15,5 @@ Containment Breach: expanded refinery and core chambers, improved enemy hunting 
 Beneath the Noise: verified adaptive machinery ambience, chamber detail and color grading.
 
 First Contact: cinematic opening, visible-contact reveal, extraction and epilogue sequences, attack poses and layered soundscape.
+
+Industrial Decay: material wear, wetness variation, improved gait and rendering pixel budget.
