@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v3.4. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v4.0. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -31,3 +31,5 @@ Field Survey: fog-of-war map and scanner-based threat tracking. Verified browser
 Countermeasure: defensive pulse, hostile disruption and optional salvage containers. Verified browser release.
 
 Field handling: analog mobile joystick, low-battery flashlight response and quality-scaled material detail. Verified web release.
+
+Field Operations: seeded generated 21x21 sites, five threat tiers, three modifiers and persistent local progression.
