@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v1.5. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v1.6. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -9,3 +9,5 @@ Copyright © 2026 HRPTechAdvisor. All rights reserved. Public access to play doe
 Project Echo: three narrative chapters, ten recovered transmissions, chapter debriefs, and enhanced industrial geometry.
 
 Voices in the Dark: optional device-local radio narration, chapter title sequences, and expanded creature and environment geometry. Captions always available.
+
+Containment Breach: expanded refinery and core chambers, improved enemy hunting pose, occlusion-aware damage, and browser-rendered CI smoke tests.
