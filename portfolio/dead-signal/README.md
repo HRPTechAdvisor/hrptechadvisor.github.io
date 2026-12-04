@@ -55,3 +55,5 @@ Specialist Equipment v5.2: five field kits, unlockable recon and endurance skill
 Deep Complex v5.5: expanded facility sizes, daily contracts, field archives, industrial machinery. Verified browser release.
 
 Navigation Protocol v5.6: route-aware objective selection and in-world scanner chevrons. Verified browser release.
+
+Hostile Signatures v5.7: selectable enemy profiles and distinct character models. Verified browser release.
