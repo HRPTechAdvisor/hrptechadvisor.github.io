@@ -59,3 +59,5 @@ Navigation Protocol v5.6: route-aware objective selection and in-world scanner c
 Hostile Signatures v5.7: selectable enemy profiles and distinct character models. Verified browser release.
 
 Combat Evolution v5.9: selectable enemy profiles, telegraphed strikes and defensive interruption. Verified browser release.
+
+Career Debrief v6.1: salvage missions, operation history, mobile controls and rendering optimization. Verified browser release.
