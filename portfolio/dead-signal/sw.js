@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='dead-signal-beyond-aster-5.1-'+self.registration.scope;
+const CACHE='dead-signal-beyond-aster-5.2-'+self.registration.scope;
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('dead-signal-beyond-aster-')&&key.endsWith(self.registration.scope)&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));

@@ -49,3 +49,5 @@ After Action: interactive bulkheads, destructible crates, directional damage fee
 Emergency Evacuation: route-scaled escape timer, emergency lighting and fifth operation modifier. Verified browser release.
 
 Predator Protocol v5.1: directional perception, suspicion and local search behavior. Verified browser release.
+
+Specialist Equipment v5.2: five field kits, unlockable recon and endurance skills. Verified browser release.
