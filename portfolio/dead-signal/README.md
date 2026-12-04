@@ -57,3 +57,5 @@ Deep Complex v5.5: expanded facility sizes, daily contracts, field archives, ind
 Navigation Protocol v5.6: route-aware objective selection and in-world scanner chevrons. Verified browser release.
 
 Hostile Signatures v5.7: selectable enemy profiles and distinct character models. Verified browser release.
+
+Combat Evolution v5.9: selectable enemy profiles, telegraphed strikes and defensive interruption. Verified browser release.
