@@ -1,6 +1,6 @@
 # Dead Signal — Extraction Protocol
 
-Public playable development edition, v2.1. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
+Public playable development edition, v3.0 RC1. The main development repository remains private. Open the game in a WebGL-compatible browser. Local checkpoints and settings are stored on the device. No account or network service is required.
 
 Desktop: WASD, mouse, E to interact, Q to scan, F for flashlight, Shift to sprint, Escape to pause. Mobile: use the on-screen controls.
 
@@ -21,3 +21,5 @@ Industrial Decay: material wear, wetness variation, improved gait and rendering 
 Survival Systems: reserve inventory, supply caches, decoys, charging machinery and touch controls.
 
 The Containment Choice: optional final encounter, sentinel pursuit, two endings and local achievements.
+
+Beyond Aster: two standalone bonus missions, vaults, classified dossiers, upgrades, gamepad input and career records. The installable edition is a separate candidate awaiting verification.
