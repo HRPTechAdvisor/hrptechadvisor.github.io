@@ -61,3 +61,5 @@ Hostile Signatures v5.7: selectable enemy profiles and distinct character models
 Combat Evolution v5.9: selectable enemy profiles, telegraphed strikes and defensive interruption. Verified browser release.
 
 Career Debrief v6.1: salvage missions, operation history, mobile controls and rendering optimization. Verified browser release.
+
+Signal Interference v6.2: interactive jammers and tactical scanner denial. Verified browser release.
