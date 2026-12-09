@@ -8,12 +8,12 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5,0)
 panel.Position = UDim2.new(0.5,0,0,94)
-panel.Size = UDim2.new(0.9,0,0,66)
+panel.Size = UDim2.new(0.9,0,0,88)
 panel.BackgroundColor3 = Color3.fromRGB(24,34,49)
 panel.Visible = false
 panel.Parent = gui
 local constraint = Instance.new("UISizeConstraint")
-constraint.MaxSize = Vector2.new(340,66)
+constraint.MaxSize = Vector2.new(340,88)
 constraint.Parent = panel
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0,8)
@@ -32,6 +32,7 @@ local function label(y,h,size)
 end
 local status = label(3,36,15)
 local detail = label(39,23,13)
+local progress = label(62,22,12)
 local generation = 0
 local function updateDetail()
     local best = player:GetAttribute("CitySprintBestSeconds")
@@ -41,7 +42,13 @@ local function updateDetail()
         local remaining = math.max(0, math.ceil(deadline-workspace:GetServerTimeNow()))
         detail.Text = string.format("%d:%02d remaining | %s", math.floor(remaining/60),remaining%60,record)
     else
-        detail.Text = type(best) == "number" and "Session "..record or "City Sprint | "..record
+        detail.Text = "City Sprint | "..record
+    end
+    local count = player:GetAttribute("CitySprintCompletedCount") or 0
+    local last = player:GetAttribute("CitySprintLastSeconds")
+    progress.Text = string.format("Session runs: %d", count)
+    if type(last) == "number" then
+        progress.Text ..= string.format(" | Last %.2fs", last)
     end
 end
 local function refresh()
@@ -62,7 +69,9 @@ local function refresh()
     end
 end
 player:GetAttributeChangedSignal("CitySprintStatus"):Connect(refresh)
-player:GetAttributeChangedSignal("CitySprintBestSeconds"):Connect(refresh)
+player:GetAttributeChangedSignal("CitySprintBestSeconds"):Connect(updateDetail)
+player:GetAttributeChangedSignal("CitySprintCompletedCount"):Connect(updateDetail)
+player:GetAttributeChangedSignal("CitySprintLastSeconds"):Connect(updateDetail)
 refresh()
 
 player:GetAttributeChangedSignal("CitySprintDeadline"):Connect(updateDetail)
