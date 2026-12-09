@@ -76,13 +76,19 @@ for index, position in ipairs(points) do
         local now = os.clock()
         if index == 1 then
             if active[player] then return end
-            active[player] = {started=now,next=2,last=now}
+            active[player] = {started=now,next=2,last=now,character=player.Character}
             player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
             status(player,"Sprint started: find checkpoint 2")
             return
         end
         local run = active[player]
-        if not run or run.next ~= index or now-run.last < 0.5 then return end
+        if not run then return end
+        if run.character ~= player.Character then
+            active[player] = nil
+            status(player,"Sprint expired: character changed")
+            return
+        end
+        if run.next ~= index or now-run.last < 0.5 then return end
         if now-run.started > 120 then
             active[player] = nil
             status(player,"Sprint expired")
@@ -110,7 +116,7 @@ RunService.Heartbeat:Connect(function(dt)
     for player, run in pairs(active) do
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if not humanoid or humanoid.Health <= 0 then
+        if character ~= run.character or not humanoid or humanoid.Health <= 0 then
             active[player] = nil
             status(player,"Sprint expired: character unavailable")
         elseif os.clock()-run.started > 120 then
