@@ -236,6 +236,48 @@ for id=8,10 do
  prompt.Triggered:Connect(function(player) spawnCar(player,carId) end)
 end
 
+-- Courier jobs: server-owned route and payout, no client-supplied rewards.
+local depot=part("Courier Depot",Vector3.new(-12,.3,8),Vector3.new(7,.5,7),Color3.fromRGB(230,170,55))
+local destinations={Vector3.new(18,.3,-65),Vector3.new(-18,.3,-30),Vector3.new(18,.3,65)}
+local function jobPrompt(pad,action,object)
+ local prompt=Instance.new("ProximityPrompt")
+ prompt.ActionText=action;prompt.ObjectText=object;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
+ return prompt
+end
+jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
+ local s=states[p]
+ if not s or not s.ready or s.closing or not nearby(p,depot.Position,12) then return end
+ local now=os.clock()
+ if s.delivery and now<s.delivery.deadline then return end
+ if now<(s.nextDelivery or 0) then return end
+ local id=math.random(1,#destinations)
+ s.delivery={id=id,start=now,deadline=now+120,character=p.Character}
+ p:SetAttribute("DeliveryStatus","Deliver to stop "..id)
+end)
+for id,pos in ipairs(destinations) do
+ local pad=part("Courier Stop "..id,pos,Vector3.new(6,.5,6),Color3.fromRGB(70,190,220))
+ jobPrompt(pad,"Deliver parcel","Courier Stop "..id).Triggered:Connect(function(p)
+ local s=states[p]
+ local job=s and s.delivery
+ local now=os.clock()
+ if not s or not s.ready or s.closing or not job or job.id~=id or job.character~=p.Character or now>job.deadline or not nearby(p,pos,12) then return end
+ if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
+ s.delivery=nil;s.nextDelivery=now+5
+ s.cash=math.min(1e12,s.cash+250)
+ p:SetAttribute("DeliveryStatus","Delivered! +$250")
+ end)
+end
+task.spawn(function()
+ while task.wait(1) do
+ for p,s in pairs(states) do
+ local job=s.delivery
+ if job and (os.clock()>job.deadline or p.Character~=job.character) then
+ s.delivery=nil;s.nextDelivery=os.clock()+5;p:SetAttribute("DeliveryStatus","Delivery expired")
+ end
+ end
+ end
+end)
+
 remote.OnServerInvoke=function(p,action,id)
  local s=states[p]
  if not s or not s.ready or s.closing then return nil end
