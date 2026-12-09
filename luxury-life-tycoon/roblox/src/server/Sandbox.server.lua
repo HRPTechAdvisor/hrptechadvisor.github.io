@@ -4,7 +4,35 @@ local folder = Instance.new("Folder")
 folder.Name = "VoxelWorkshop"
 folder.Parent = workspace
 local states = {}
-local nodes = {}
+local store = game:GetService("DataStoreService"):GetDataStore("LLTWorkshopInventory_v1")
+local closing = false
+local function load(player)
+ if states[player] then return end
+ local s={wood=0,stone=0,brick=0,blocks={},last=-10,ready=false,saving=false}
+ states[player]=s
+ player:SetAttribute("Sandbox_Status","Loading")
+ local ok,data=pcall(function() return store:GetAsync("u"..player.UserId) end)
+ if states[player]~=s or player.Parent~=Players then return end
+ if not ok then player:SetAttribute("Sandbox_Status","Unavailable");return end
+ if type(data)=="table" then
+  for _,k in ipairs({"wood","stone","brick"}) do
+   local v=data[k]
+   if type(v)=="number" and v==v then s[k]=math.clamp(math.floor(v),0,100) end
+  end
+ end
+ s.ready=true
+ for _,k in ipairs({"wood","stone","brick"}) do player:SetAttribute("Sandbox_"..k,s[k]) end
+ player:SetAttribute("Sandbox_Status","Ready")
+end
+local function save(player,s)
+ if not s or not s.ready then return end
+ while s.saving do task.wait(.1) end
+ s.saving=true
+ local snapshot={wood=s.wood,stone=s.stone,brick=s.brick}
+ local ok,err=pcall(function() store:SetAsync("u"..player.UserId,snapshot) end)
+ s.saving=false
+ if not ok then warn("Workshop save failed",player.UserId,err) end
+end
 local function part(name, position, size, color)
  local p = Instance.new("Part")
  p.Name=name; p.Anchored=true; p.Position=position; p.Size=size; p.Color=color; p.Parent=folder
@@ -17,9 +45,9 @@ local function near(player, p)
  return root and h and h.Health>0 and (root.Position-p.Position).Magnitude<=12
 end
 local function state(player)
- if player.Parent~=Players then return nil end
- if not states[player] then states[player]={wood=0,stone=0,brick=0,blocks={},last=-10} end
- return states[player]
+ local s=states[player]
+ if closing or player.Parent~=Players or not s or not s.ready or s.leaving then return nil end
+ return s
 end
 local function sync(player,s)
  for _,k in ipairs({"wood","stone","brick"}) do player:SetAttribute("Sandbox_"..k,s[k]) end
@@ -74,9 +102,22 @@ for x=-4,4 do
  end)
  end
 end
-Players.PlayerAdded:Connect(function(p) local s=state(p);if s then sync(p,s) end end)
-for _,p in ipairs(Players:GetPlayers()) do local s=state(p);if s then sync(p,s) end end
+Players.PlayerAdded:Connect(load)
+for _,p in ipairs(Players:GetPlayers()) do task.spawn(load,p) end
+task.spawn(function() while not closing do task.wait(90);if not closing then for p,s in pairs(states) do if not s.leaving then task.spawn(save,p,s) end end end end end)
 Players.PlayerRemoving:Connect(function(p)
+ local s=states[p];if s then s.leaving=true end
  for key,stack in pairs(occupied) do if stack.owner==p then for _,b in ipairs(stack.parts) do b:Destroy() end;occupied[key]=nil end end
+ save(p,s)
  states[p]=nil
+end)
+game:BindToClose(function()
+ closing=true
+ local pending=0
+ for p,s in pairs(states) do
+  pending+=1
+  task.spawn(function() save(p,s);pending-=1 end)
+ end
+ local deadline=os.clock()+25
+ while pending>0 and os.clock()<deadline do task.wait(.1) end
 end)
