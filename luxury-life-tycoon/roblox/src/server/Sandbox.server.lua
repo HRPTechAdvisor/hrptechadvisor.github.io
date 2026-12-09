@@ -6,14 +6,23 @@ folder.Parent = workspace
 local states = {}
 local store = game:GetService("DataStoreService"):GetDataStore("LLTWorkshopInventory_v1")
 local closing = false
+local sessionId=game:GetService("HttpService"):GenerateGUID(false)
+local leaseSeconds=180
 local function load(player)
  if states[player] then return end
  local s={wood=0,stone=0,brick=0,blocks={},last=-10,ready=false,saving=false}
  states[player]=s
  player:SetAttribute("Sandbox_Status","Loading")
- local ok,data=pcall(function() return store:GetAsync("u"..player.UserId) end)
- if states[player]~=s or player.Parent~=Players then return end
- if not ok then player:SetAttribute("Sandbox_Status","Unavailable");return end
+ local ok,data=pcall(function() return store:UpdateAsync("u"..player.UserId,function(old)
+  old=type(old)=="table" and old or {}
+  if old.session and old.session~=sessionId and (tonumber(old.expires) or 0)>os.time() then return nil end
+  old.session=sessionId;old.expires=os.time()+leaseSeconds;return old
+ end) end)
+ if states[player]~=s or player.Parent~=Players then
+  if ok and type(data)=="table" and data.session==sessionId then pcall(function() store:UpdateAsync("u"..player.UserId,function(old) if type(old)=="table" and old.session==sessionId then old.session=nil;old.expires=nil;return old end end) end) end
+  return
+ end
+ if not ok or type(data)~="table" or data.session~=sessionId then player:SetAttribute("Sandbox_Status","Unavailable");return end
  if type(data)=="table" then
   for _,k in ipairs({"wood","stone","brick"}) do
    local v=data[k]
@@ -29,9 +38,15 @@ local function save(player,s)
  while s.saving do task.wait(.1) end
  s.saving=true
  local snapshot={wood=s.wood,stone=s.stone,brick=s.brick}
- local ok,err=pcall(function() store:SetAsync("u"..player.UserId,snapshot) end)
+ local ok,result=pcall(function() return store:UpdateAsync("u"..player.UserId,function(old)
+  if type(old)~="table" or old.session~=sessionId then return nil end
+  snapshot.session=sessionId;snapshot.expires=os.time()+leaseSeconds
+  if s.leaving or closing then snapshot.session=nil;snapshot.expires=nil end
+  return snapshot
+ end) end)
  s.saving=false
- if not ok then warn("Workshop save failed",player.UserId,err) end
+ if not ok then warn("Workshop save failed",player.UserId,result)
+ elseif result==nil then s.ready=false;player:SetAttribute("Sandbox_Status","Session lost") end
 end
 local function part(name, position, size, color)
  local p = Instance.new("Part")
