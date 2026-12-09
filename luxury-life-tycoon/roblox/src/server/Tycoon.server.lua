@@ -61,6 +61,58 @@ for i,item in ipairs(catalog) do
  local sign=Instance.new("BillboardGui");sign.Size=UDim2.fromOffset(180,45);sign.StudsOffset=Vector3.new(0,10,0);sign.AlwaysOnTop=true;sign.Parent=p
  local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.TextColor3=Color3.new(1,1,1);label.TextScaled=true;label.Text=item[1];label.Parent=sign
 end
+-- Owner-gated residential interiors: original geometry, server-authorized entry.
+local interiors={}
+local function interiorPart(parent,name,pos,size,color)
+ local p=Instance.new("Part");p.Name=name;p.Anchored=true;p.Position=pos;p.Size=size;p.Color=color;p.Parent=parent
+ return p
+end
+for id=5,7 do
+ local propertyId=id
+ local model=Instance.new("Model");model.Name=catalog[id][1].." Interior";model.Parent=workspace
+ local center=Vector3.new((id-6)*90,120,0)
+ local width=({24,34,46})[id-4]
+ local depth=28
+ local function furniture(name,x,y,z,w,h,d,color)
+ return interiorPart(model,name,center+Vector3.new(x,y,z),Vector3.new(w,h,d),color)
+ end
+ furniture("Floor",0,-.5,0,width,1,depth,Color3.fromRGB(220,205,180))
+ furniture("Back wall",0,5,-depth/2,width,10,1,Color3.fromRGB(238,235,225))
+ for _,side in ipairs({-1,1}) do
+ furniture("Side wall",side*width/2,5,0,1,10,depth,Color3.fromRGB(238,235,225))
+ end
+ furniture("Front wall",0,5,depth/2,width,10,1,Color3.fromRGB(238,235,225))
+ furniture("Ceiling",0,10,0,width,1,depth,Color3.fromRGB(245,245,240))
+ furniture("Sofa", -width/4,1,-5,8,2,3,Color3.fromRGB(45,65,85))
+ furniture("Sofa back",-width/4,2.5,-6.2,8,2,1,Color3.fromRGB(45,65,85))
+ furniture("Coffee table",-width/4,1,0,5,1,3,Color3.fromRGB(110,75,45))
+ furniture("Bed",width/4,1,-6,7,2,8,Color3.fromRGB(235,235,230))
+ furniture("Headboard",width/4,2.5,-10,7,4,1,Color3.fromRGB(90,65,45))
+ local lamp=furniture("Ceiling light",0,9.2,0,3,.4,3,Color3.fromRGB(255,245,210))
+ local light=Instance.new("PointLight");light.Range=45;light.Brightness=3;light.Parent=lamp
+ local exit=furniture("Exit pad",0,.15,10,5,.3,4,Color3.fromRGB(60,140,210))
+ local out=Instance.new("ProximityPrompt");out.ActionText="Return to city";out.ObjectText="Exit";out.MaxActivationDistance=8;out.Parent=exit
+ interiors[id]={center=center,exit=exit}
+ local entry=part("Enter "..catalog[id][1],locations[id]+Vector3.new(0,-1.8,-6),Vector3.new(5,.4,4),Color3.fromRGB(80,130,210))
+ local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Enter owned home";prompt.ObjectText=catalog[id][1];prompt.MaxActivationDistance=8;prompt.Parent=entry
+ prompt.Triggered:Connect(function(player)
+ local state=states[player]
+ if not state or not state.ready or state.closing or not state.owned[tostring(propertyId)] or not nearby(player,entry.Position,10) then return end
+ local character=player.Character
+ local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
+ state.interior=propertyId
+ character:PivotTo(CFrame.new(center+Vector3.new(0,3,6)))
+ end)
+ out.Triggered:Connect(function(player)
+ local state=states[player]
+ if not state or state.interior~=propertyId or not nearby(player,exit.Position,10) or not player.Character then return end
+ state.interior=nil
+ player.Character:PivotTo(CFrame.new(locations[propertyId]+Vector3.new(0,3,0)))
+ end)
+end
+-- Shared showroom interiors are owner-gated, not separate per-player instances.
+
 local function add(p)
  if states[p] then return end
  local s={cash=100,owned={},last=-10,request=-10,ready=false}
