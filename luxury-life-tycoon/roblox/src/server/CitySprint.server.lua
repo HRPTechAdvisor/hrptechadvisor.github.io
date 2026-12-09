@@ -6,6 +6,9 @@ folder.Name = "CitySprint"
 folder.Parent = workspace
 local active = {}
 local records = {}
+local nextStart = {}
+local START_COOLDOWN = 5
+local MAX_CHECKPOINT_SPEED = 40
 local DataStoreService = game:GetService("DataStoreService")
 local store = not RunService:IsStudio() and DataStoreService:GetDataStore("CitySprintRecords_v1") or nil
 local pending = 0
@@ -75,8 +78,9 @@ for index, position in ipairs(points) do
         if not near(player,position) then return end
         local now = os.clock()
         if index == 1 then
-            if active[player] then return end
-            active[player] = {started=now,next=2,last=now,character=player.Character}
+            if active[player] or now < (nextStart[player] or 0) then return end
+            nextStart[player] = now + START_COOLDOWN
+            active[player] = {started=now,next=2,last=now,lastPosition=player.Character.HumanoidRootPart.Position,character=player.Character}
             player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
             status(player,"Sprint started: find checkpoint 2")
             return
@@ -88,16 +92,21 @@ for index, position in ipairs(points) do
             status(player,"Sprint expired: character changed")
             return
         end
-        if run.next ~= index or now-run.last < 0.5 then return end
+        if run.next ~= index then return end
+        local observedPosition = player.Character.HumanoidRootPart.Position
+        local minimumTravel = math.max(0.5, (observedPosition - run.lastPosition).Magnitude / MAX_CHECKPOINT_SPEED)
+        if now-run.last < minimumTravel then return end
         if now-run.started > 120 then
             active[player] = nil
             status(player,"Sprint expired")
             return
         end
         run.last = now
+        run.lastPosition = observedPosition
         run.next += 1
         if index == #points then
             local elapsed = math.floor((now-run.started)*100)/100
+            nextStart[player] = now + START_COOLDOWN
             local previous = records[player]
             mergeRecord(player, elapsed)
             if not previous or elapsed < previous then saveRecord(player.UserId, elapsed) end
@@ -128,4 +137,5 @@ end)
 Players.PlayerRemoving:Connect(function(player)
     active[player] = nil
     records[player] = nil
+    nextStart[player] = nil
 end)
