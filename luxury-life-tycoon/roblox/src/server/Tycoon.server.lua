@@ -5,6 +5,11 @@ local remote=Instance.new("RemoteFunction")
 remote.Name="TycoonAction"
 remote.Parent=ReplicatedStorage
 local states={}
+local locations={}
+local function nearby(p,pos,radius)
+ local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+ return root and (root.Position-pos).Magnitude<=radius
+end
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
 local store=DataStoreService:GetDataStore("LuxuryLife_v1")
@@ -37,6 +42,22 @@ for i,item in ipairs(catalog) do
  local x=i%2==0 and 35 or -35
  local z=math.floor((i-1)/2)*35-70
  local p=part(item[1],Vector3.new(x,8,z),Vector3.new(22,16,22),Color3.fromRGB(190,170,110))
+ local entrance=Vector3.new(x+(x>0 and -14 or 14),2,z)
+ locations[i]=entrance
+ local pad=part("Purchase "..item[1],entrance-Vector3.new(0,1.8,0),Vector3.new(6,.4,6),Color3.fromRGB(50,180,120))
+ local prompt=Instance.new("ProximityPrompt")
+ prompt.ActionText="Purchase $"..item[2];prompt.ObjectText=item[1];prompt.MaxActivationDistance=10;prompt.Parent=pad
+ prompt.Triggered:Connect(function(player)
+ local s=states[player]
+ if s and s.ready and not s.closing and nearby(player,entrance,12) and not s.owned[tostring(i)] and s.cash>=item[2] then
+ s.cash-=item[2];s.owned[tostring(i)]=true
+ end
+ end)
+ for floor=4,12,4 do
+ for offset=-7,7,7 do
+ part("Window",Vector3.new(x+offset,floor,z-11.1),Vector3.new(3,2.5,.2),Color3.fromRGB(65,115,155))
+ end
+ end
  local sign=Instance.new("BillboardGui");sign.Size=UDim2.fromOffset(180,45);sign.StudsOffset=Vector3.new(0,10,0);sign.AlwaysOnTop=true;sign.Parent=p
  local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.TextColor3=Color3.new(1,1,1);label.TextScaled=true;label.Text=item[1];label.Parent=sign
 end
@@ -101,7 +122,7 @@ remote.OnServerInvoke=function(p,action,id)
  if action=="work" and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
  elseif action=="buy" and typeof(id)=="number" and id%1==0 then
  local item=catalog[id]
- if item and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
+ if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
  end
  return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
 end
