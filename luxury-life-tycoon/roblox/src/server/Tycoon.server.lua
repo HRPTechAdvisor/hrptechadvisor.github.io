@@ -7,8 +7,10 @@ remote.Parent=ReplicatedStorage
 local states={}
 local locations={}
 local function nearby(p,pos,radius)
- local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
- return root and (root.Position-pos).Magnitude<=radius
+ local character=p.Character
+ local root=character and character:FindFirstChild("HumanoidRootPart")
+ local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+ return root and humanoid and humanoid.Health>0 and (root.Position-pos).Magnitude<=radius
 end
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
@@ -17,6 +19,7 @@ local session=HttpService:GenerateGUID(false)
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
+ if s.localOnly then return true end
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),session=session,lease=os.time()+180}
  if release then snapshot.session=nil;snapshot.lease=0 end
@@ -27,7 +30,13 @@ local function save(p,release)
  end)
  end)
  s.saving=false
- if not ok or not result then warn("Tycoon save failed",p.UserId) end
+ if not ok or not result then
+ warn("Tycoon save failed",p.UserId)
+ if ok and not result and not release then
+ s.closing=true
+ if p.Parent==Players then p:Kick("Save session expired. Please rejoin.") end
+ end
+ end
  return ok and result~=nil
 end
 local function part(name,pos,size,color)
@@ -37,6 +46,9 @@ local function part(name,pos,size,color)
 end
 part("City Ground",Vector3.new(0,-1,0),Vector3.new(300,2,300),Color3.fromRGB(65,105,75))
 part("Main Boulevard",Vector3.new(0,.1,0),Vector3.new(20,.2,280),Color3.fromRGB(45,48,55))
+local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),Color3.fromRGB(65,160,220))
+local workSign=Instance.new("BillboardGui");workSign.Size=UDim2.fromOffset(220,50);workSign.StudsOffset=Vector3.new(0,4,0);workSign.AlwaysOnTop=true;workSign.Parent=workPad
+local workLabel=Instance.new("TextLabel");workLabel.Size=UDim2.fromScale(1,1);workLabel.BackgroundTransparency=1;workLabel.TextColor3=Color3.new(1,1,1);workLabel.TextScaled=true;workLabel.Text="Employment Center: Work +$50";workLabel.Parent=workSign
 local spawn=Instance.new("SpawnLocation");spawn.Anchored=true;spawn.Position=Vector3.new(0,2,0);spawn.Parent=workspace
 for i,item in ipairs(catalog) do
  local x=i%2==0 and 35 or -35
@@ -117,6 +129,8 @@ local function add(p)
  if states[p] then return end
  local s={cash=100,owned={},last=-10,request=-10,ready=false}
  states[p]=s
+ -- Studio-only local saves allow safe offline playtests without API access.
+ if game:GetService("RunService"):IsStudio() then s.ready=true;s.localOnly=true;return end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
@@ -227,7 +241,7 @@ remote.OnServerInvoke=function(p,action,id)
  if not s or not s.ready or s.closing then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
- if action=="work" and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
+ if action=="work" and nearby(p,Vector3.new(0,2,0),18) and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
  elseif action=="buy" and typeof(id)=="number" and id%1==0 then
  local item=catalog[id]
  if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
