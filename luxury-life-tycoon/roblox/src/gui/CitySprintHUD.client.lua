@@ -33,6 +33,17 @@ end
 local status = label(3,36,15)
 local detail = label(39,23,13)
 local generation = 0
+local function updateDetail()
+    local best = player:GetAttribute("CitySprintBestSeconds")
+    local deadline = player:GetAttribute("CitySprintDeadline")
+    local record = type(best) == "number" and string.format("Best %.2fs",best) or "4 checkpoints"
+    if type(deadline) == "number" then
+        local remaining = math.max(0, math.ceil(deadline-workspace:GetServerTimeNow()))
+        detail.Text = string.format("%d:%02d remaining | %s", math.floor(remaining/60),remaining%60,record)
+    else
+        detail.Text = type(best) == "number" and "Session "..record or "City Sprint | "..record
+    end
+end
 local function refresh()
     generation += 1
     local token = generation
@@ -42,8 +53,7 @@ local function refresh()
         return
     end
     status.Text = value
-    local best = player:GetAttribute("CitySprintBestSeconds")
-    detail.Text = type(best) == "number" and string.format("Session best: %.2fs",best) or "City Sprint | 4 checkpoints"
+    updateDetail()
     panel.Visible = true
     if string.find(value,"Finished",1,true) or string.find(value,"expired",1,true) then
         task.delay(8,function()
@@ -54,3 +64,11 @@ end
 player:GetAttributeChangedSignal("CitySprintStatus"):Connect(refresh)
 player:GetAttributeChangedSignal("CitySprintBestSeconds"):Connect(refresh)
 refresh()
+
+player:GetAttributeChangedSignal("CitySprintDeadline"):Connect(updateDetail)
+task.spawn(function()
+    while gui.Parent do
+        if panel.Visible then updateDetail() end
+        task.wait(0.25)
+    end
+end)
