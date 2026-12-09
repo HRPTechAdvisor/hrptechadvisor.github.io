@@ -6,6 +6,44 @@ folder.Name = "CitySprint"
 folder.Parent = workspace
 local active = {}
 local records = {}
+local DataStoreService = game:GetService("DataStoreService")
+local store = not RunService:IsStudio() and DataStoreService:GetDataStore("CitySprintRecords_v1") or nil
+local pending = 0
+local function valid(value)
+    return type(value) == "number" and value >= 0 and value <= 120
+end
+local function mergeRecord(player, value)
+    if not valid(value) or player.Parent ~= Players then return end
+    records[player] = math.min(records[player] or math.huge, value)
+    player:SetAttribute("CitySprintBestSeconds", records[player])
+end
+local function loadRecord(player)
+    if not store then return end
+    local ok, value = pcall(function() return store:GetAsync(tostring(player.UserId)) end)
+    if ok then mergeRecord(player, value) else warn("City Sprint record load failed") end
+end
+Players.PlayerAdded:Connect(loadRecord)
+for _, player in ipairs(Players:GetPlayers()) do task.spawn(loadRecord, player) end
+local function saveRecord(userId, value)
+    if not store then return end
+    pending += 1
+    task.spawn(function()
+        for attempt = 1, 3 do
+            local ok = pcall(function()
+                store:UpdateAsync(tostring(userId), function(old)
+                    return valid(old) and math.min(old, value) or value
+                end)
+            end)
+            if ok then break end
+            if attempt == 3 then warn("City Sprint record save failed") else task.wait(attempt) end
+        end
+        pending -= 1
+    end)
+end
+game:BindToClose(function()
+    local deadline = os.clock() + 25
+    while pending > 0 and os.clock() < deadline do task.wait(0.1) end
+end)
 local points = {Vector3.new(0,1,0), Vector3.new(0,1,30), Vector3.new(30,1,30), Vector3.new(30,1,0)}
 local function status(player, value)
     if not active[player] then player:SetAttribute("CitySprintDeadline", nil) end
@@ -54,8 +92,9 @@ for index, position in ipairs(points) do
         run.next += 1
         if index == #points then
             local elapsed = math.floor((now-run.started)*100)/100
-            records[player] = math.min(records[player] or math.huge,elapsed)
-            player:SetAttribute("CitySprintBestSeconds",records[player])
+            local previous = records[player]
+            mergeRecord(player, elapsed)
+            if not previous or elapsed < previous then saveRecord(player.UserId, elapsed) end
             active[player] = nil
             status(player,"Finished in "..elapsed.." seconds")
         else
