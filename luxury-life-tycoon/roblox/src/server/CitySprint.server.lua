@@ -52,6 +52,11 @@ local function status(player, value)
     if not active[player] then player:SetAttribute("CitySprintDeadline", nil) end
     player:SetAttribute("CitySprintStatus", value)
 end
+local function cancelRun(player, reason)
+    active[player] = nil
+    nextStart[player] = os.clock() + START_COOLDOWN
+    status(player, reason)
+end
 local function near(player, position)
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -88,17 +93,15 @@ for index, position in ipairs(points) do
         local run = active[player]
         if not run then return end
         if run.character ~= player.Character then
-            active[player] = nil
-            status(player,"Sprint expired: character changed")
+            cancelRun(player,"Sprint expired: character changed")
             return
         end
         if run.next ~= index then return end
         local observedPosition = player.Character.HumanoidRootPart.Position
         local minimumTravel = math.max(0.5, (observedPosition - run.lastPosition).Magnitude / MAX_CHECKPOINT_SPEED)
         if now-run.last < minimumTravel then return end
-        if now-run.started > 120 then
-            active[player] = nil
-            status(player,"Sprint expired")
+        if now-run.started >= 120 then
+            cancelRun(player,"Sprint expired")
             return
         end
         run.last = now
@@ -106,6 +109,8 @@ for index, position in ipairs(points) do
         run.next += 1
         if index == #points then
             local elapsed = math.floor((now-run.started)*100)/100
+            player:SetAttribute("CitySprintCompletedCount", (player:GetAttribute("CitySprintCompletedCount") or 0) + 1)
+            player:SetAttribute("CitySprintLastSeconds", elapsed)
             nextStart[player] = now + START_COOLDOWN
             local previous = records[player]
             mergeRecord(player, elapsed)
@@ -126,11 +131,9 @@ RunService.Heartbeat:Connect(function(dt)
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         if character ~= run.character or not humanoid or humanoid.Health <= 0 then
-            active[player] = nil
-            status(player,"Sprint expired: character unavailable")
-        elseif os.clock()-run.started > 120 then
-            active[player] = nil
-            status(player,"Sprint expired")
+            cancelRun(player,"Sprint expired: character unavailable")
+        elseif os.clock()-run.started >= 120 then
+            cancelRun(player,"Sprint expired")
         end
     end
 end)
