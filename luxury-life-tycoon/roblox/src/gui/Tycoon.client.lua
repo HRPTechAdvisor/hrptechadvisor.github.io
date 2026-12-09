@@ -1,23 +1,40 @@
+local Players=game:GetService("Players")
 local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonAction")
-local gui=Instance.new("ScreenGui");gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
-local panel=Instance.new("Frame");panel.Size=UDim2.new(.46,0,.78,0);panel.Position=UDim2.fromScale(.02,.08);panel.BackgroundColor3=Color3.fromRGB(24,34,49);panel.Parent=gui
-local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,4);layout.Parent=panel
-local title=Instance.new("TextLabel");title.Size=UDim2.new(1,0,0,42);title.BackgroundTransparency=1;title.TextColor3=Color3.new(1,1,1);title.TextScaled=true;title.Parent=panel
-local function button(parent,label)
- local b=Instance.new("TextButton");b.Size=UDim2.new(1,-8,0,40);b.Text=label;b.TextScaled=true;b.BackgroundColor3=Color3.fromRGB(234,196,107);b.Parent=parent;return b
+local player=Players.LocalPlayer
+local gui=Instance.new("ScreenGui")
+gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
+local function label(parent,name,size,pos)
+ local t=Instance.new("TextLabel");t.Name=name;t.Size=size;t.Position=pos;t.BackgroundTransparency=1;t.TextColor3=Color3.fromRGB(245,245,245);t.Font=Enum.Font.GothamMedium;t.TextSize=16;t.Parent=parent;return t
 end
-local work=button(panel,"Work +$50")
-local list=Instance.new("ScrollingFrame");list.Size=UDim2.new(1,0,1,-94);list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.CanvasSize=UDim2.new();list.Parent=panel
-local ll=Instance.new("UIListLayout");ll.Parent=list
-local buttons={}
-local function refresh(action,id)
- local ok,s=pcall(function() return remote:InvokeServer(action,id) end)
- if not ok or not s then return end
- title.Text="Cash: $"..s.cash
+local function button(parent,name,size,pos)
+ local b=Instance.new("TextButton");b.Size=size;b.Position=pos;b.Text=name;b.Font=Enum.Font.GothamBold;b.TextSize=16;b.BackgroundColor3=Color3.fromRGB(230,190,100);b.TextColor3=Color3.fromRGB(24,34,49);b.Parent=parent
+ local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,8);c.Parent=b;return b
+end
+local hud=Instance.new("Frame");hud.Size=UDim2.fromOffset(240,78);hud.Position=UDim2.fromOffset(12,8);hud.BackgroundColor3=Color3.fromRGB(24,34,49);hud.Parent=gui
+local cash=label(hud,"Cash",UDim2.new(1,-12,0,30),UDim2.fromOffset(6,4))
+local income=label(hud,"Income",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,34))
+cash.Text="Loading account...";income.Text="Explore the city"
+local toggle=button(gui,"Portfolio",UDim2.fromOffset(110,44),UDim2.new(1,-122,0,8))
+local panel=Instance.new("Frame");panel.AnchorPoint=Vector2.new(1,0);panel.Position=UDim2.new(1,-12,0,60);panel.Size=UDim2.new(.8,0,.65,0);panel.BackgroundColor3=Color3.fromRGB(24,34,49);panel.Visible=false;panel.Parent=gui
+local limit=Instance.new("UISizeConstraint");limit.MaxSize=Vector2.new(380,500);limit.Parent=panel
+local title=label(panel,"Title",UDim2.new(1,0,0,44),UDim2.new());title.Text="Your portfolio"
+local list=Instance.new("ScrollingFrame");list.Position=UDim2.fromOffset(8,48);list.Size=UDim2.new(1,-16,1,-56);list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.CanvasSize=UDim2.new();list.BackgroundTransparency=1;list.ScrollBarThickness=5;list.Parent=panel
+local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.Parent=list
+local rows={}
+toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
+local function refresh()
+ local ok,s=pcall(function() return remote:InvokeServer("status") end)
+ if not ok or not s then income.Text="Connecting...";return end
+ local total=0
+ cash.Text="Cash: $"..math.floor(s.cash)
  for i,item in ipairs(s.catalog) do
- if not buttons[i] then local b=button(list,item[1]);buttons[i]=b;b.Activated:Connect(function() refresh("buy",i) end) end
- buttons[i].Text=item[1]..(s.owned[tostring(i)] and " — Owned" or " — $"..item[2])
+ local owned=s.owned[tostring(i)]==true
+ if owned then total+=item[3] end
+ if not rows[i] then
+ local row=label(list,"Asset"..i,UDim2.new(1,-8,0,54),UDim2.new());row.TextWrapped=true;row.BackgroundTransparency=.15;row.BackgroundColor3=Color3.fromRGB(45,57,73);row.LayoutOrder=i;rows[i]=row
  end
+ rows[i].Text=item[1].." | "..(owned and "Owned" or "$"..item[2]).."\n"..(owned and ("Income $"..item[3].."/s") or "Visit location to purchase")
+ end
+ income.Text="Passive income: $"..total.."/s"
 end
-work.Activated:Connect(function() refresh("work") end)
-while true do refresh("status");task.wait(1) end
+while gui.Parent do refresh();task.wait(1.5) end
