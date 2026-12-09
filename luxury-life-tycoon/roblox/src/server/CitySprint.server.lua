@@ -8,6 +8,7 @@ local active = {}
 local records = {}
 local points = {Vector3.new(0,1,0), Vector3.new(0,1,30), Vector3.new(30,1,30), Vector3.new(30,1,0)}
 local function status(player, value)
+    if not active[player] then player:SetAttribute("CitySprintDeadline", nil) end
     player:SetAttribute("CitySprintStatus", value)
 end
 local function near(player, position)
@@ -38,6 +39,7 @@ for index, position in ipairs(points) do
         if index == 1 then
             if active[player] then return end
             active[player] = {started=now,next=2,last=now}
+            player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
             status(player,"Sprint started: find checkpoint 2")
             return
         end
@@ -67,7 +69,12 @@ RunService.Heartbeat:Connect(function(dt)
     if accumulator < 1 then return end
     accumulator = 0
     for player, run in pairs(active) do
-        if os.clock()-run.started > 120 then
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if not humanoid or humanoid.Health <= 0 then
+            active[player] = nil
+            status(player,"Sprint expired: character unavailable")
+        elseif os.clock()-run.started > 120 then
             active[player] = nil
             status(player,"Sprint expired")
         end
