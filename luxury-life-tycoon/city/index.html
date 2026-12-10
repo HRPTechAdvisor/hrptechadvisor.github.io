@@ -16,7 +16,7 @@ const traffic=[];for(let i=0;i<12;i++){const g=new T.Group();scene.add(g);box(0,
 const walkers=[];for(let i=0;i<16;i++){const g=new T.Group();scene.add(g);box(0,1.25,0,.65,.9,.4,[0x9675c2,0x47a89a,0xd18a4d][i%3],g);box(0,1.95,0,.48,.48,.48,0xd6ac87,g);const legs=[box(-.18,.45,0,.25,.85,.28,0x26354c,g),box(.18,.45,0,.25,.85,.28,0x26354c,g)];walkers.push({g,legs,t:i*19,lane:(i%5-2)*60+9})}
 
 const sandboxKey='llt-sandbox-v1',inventory={wood:0,stone:0,brick:0},placed=[],nodes=[];
-const sandbox=document.createElement('div');sandbox.style.cssText='position:absolute;right:12px;bottom:100px;background:#142033ed;padding:8px;border-radius:10px;display:grid;gap:4px;width:140px;font-size:12px';document.body.append(sandbox);
+const sandbox=document.createElement('div');sandbox.style.cssText='position:absolute;right:12px;bottom:100px;background:#142033ed;padding:8px;border-radius:10px;display:grid;gap:4px;width:140px;font-size:12px;max-height:45vh;overflow-y:auto;touch-action:pan-y';document.body.append(sandbox);
 const info=document.createElement('div');sandbox.append(info);
 function tool(label,fn){const b=document.createElement('button');b.textContent=label;b.style.height='34px';b.onclick=fn;sandbox.append(b);return b}
 function saveSandbox(){try{localStorage.setItem(sandboxKey,JSON.stringify({inventory,placed:placed.map(o=>[o.position.x,o.position.y,o.position.z])}))}catch{}}
@@ -24,11 +24,14 @@ function refreshSandbox(){info.textContent='Wood '+inventory.wood+' | Stone '+in
 function makeBlock(x,y,z){const m=textureBox(box(x,y,z,2,2,2,0xb7a58a),'default_stone.png',1,1);placed.push(m)}
 try{const s=JSON.parse(localStorage.getItem(sandboxKey)||'null');if(s){for(const k of Object.keys(inventory))inventory[k]=Math.max(0,Math.min(9999,Math.floor(Number(s.inventory?.[k])||0)));for(const a of (Array.isArray(s.placed)?s.placed:[]).slice(0,200))if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)&&Math.abs(a[0])<=18&&Math.abs(a[2])<=18&&a[1]>=1&&a[1]<=11)makeBlock(...a)}}catch{}
 for(let i=0;i<12;i++){const kind=i%2?'wood':'stone',x=-24+(i%6)*9.6,z=i<6?-22:22;const m=textureBox(box(x,1,z,2,2,2,kind==='wood'?0x996633:0x888888),kind==='wood'?'default_wood.png':'default_stone.png',1,1);nodes.push({m,kind,ready:0})}
-tool('Gather nearby',()=>{const n=nodes.find(n=>n.m.visible&&Math.hypot(n.m.position.x-p.position.x,n.m.position.z-p.position.z)<5);if(!n){info.textContent='Approach a resource block';return}inventory[n.kind]+=2;n.m.visible=false;n.ready=performance.now()+15000;refreshSandbox();saveSandbox()});
-tool('Craft 2 bricks',()=>{if(inventory.wood<1||inventory.stone<2){info.textContent='Need 1 wood + 2 stone';return}inventory.wood--;inventory.stone-=2;inventory.brick+=2;refreshSandbox();saveSandbox()});
+tool('Gather nearby',()=>{const n=nodes.find(n=>n.m.visible&&Math.hypot(n.m.position.x-p.position.x,n.m.position.z-p.position.z)<5);if(!n){info.textContent='Approach a resource block';return}if(inventory[n.kind]>9997){info.textContent='Inventory full';return}inventory[n.kind]+=2;n.m.visible=false;n.ready=performance.now()+15000;refreshSandbox();saveSandbox()});
+tool('Sell 5 stone',()=>{if(inventory.stone<5){info.textContent='Need 5 stone to sell';return}inventory.stone-=5;cash+=50;refreshSandbox();saveSandbox();update();persist()});
+tool('Sell 5 wood',()=>{if(inventory.wood<5){info.textContent='Need 5 wood to sell';return}inventory.wood-=5;cash+=40;refreshSandbox();saveSandbox();update();persist()});
+tool('Buy 2 bricks ($60)',()=>{if(cash<60||inventory.brick>9997){info.textContent='Need $60 and inventory space';return}cash-=60;inventory.brick+=2;refreshSandbox();saveSandbox();update();persist()});
+tool('Craft 2 bricks',()=>{if(inventory.wood<1||inventory.stone<2){info.textContent='Need 1 wood + 2 stone';return}if(inventory.brick>9997){info.textContent='Brick inventory full';return}inventory.wood--;inventory.stone-=2;inventory.brick+=2;refreshSandbox();saveSandbox()});
 function targetBlock(){return [Math.round((p.position.x+Math.sin(p.rotation.y)*4)/2)*2,Math.round((p.position.z+Math.cos(p.rotation.y)*4)/2)*2]}
 tool('Build block',()=>{const [x,z]=targetBlock();if(Math.abs(x)>18||Math.abs(z)>18||Math.abs(x)<8||Math.abs(z)<8){info.textContent='Build in central park corners';return}const stack=placed.filter(m=>m.position.x===x&&m.position.z===z);if(inventory.brick<1||stack.length>=6||placed.length>=200)return;inventory.brick--;makeBlock(x,1+stack.length*2,z);refreshSandbox();saveSandbox()});
-tool('Remove block',()=>{const [x,z]=targetBlock();const m=placed.filter(m=>m.position.x===x&&m.position.z===z).sort((a,b)=>b.position.y-a.position.y)[0];if(!m)return;scene.remove(m);placed.splice(placed.indexOf(m),1);m.geometry.dispose();m.material.map?.dispose();m.material.dispose();inventory.brick++;refreshSandbox();saveSandbox()});
+tool('Remove block',()=>{const [x,z]=targetBlock();const m=placed.filter(m=>m.position.x===x&&m.position.z===z).sort((a,b)=>b.position.y-a.position.y)[0];if(!m||inventory.brick>=9999)return;scene.remove(m);placed.splice(placed.indexOf(m),1);m.geometry.dispose();m.material.map?.dispose();m.material.dispose();inventory.brick++;refreshSandbox();saveSandbox()});
 refreshSandbox();
 function sandboxTick(){for(const n of nodes)if(!n.m.visible&&performance.now()>=n.ready)n.m.visible=true}
 let worldTime=0;
