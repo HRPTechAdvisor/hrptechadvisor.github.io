@@ -10,7 +10,11 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
-#include "Engine/SkyAtmosphere.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -80,7 +84,7 @@ void ALLTCharacter::Interact()
     if(!Best) { Message=TEXT("Move closer to a tree, stone or storefront."); return; }
     if(Best->ActorHasTag("Wood")) { Wood+=3; Best->Destroy(); Message=TEXT("+3 wood"); }
     else if(Best->ActorHasTag("Stone")) { Stone+=3; Best->Destroy(); Message=TEXT("+3 stone"); }
-    else if(Cash>=250) { Cash-=250; ++Businesses; Best->Tags.Remove(FName("Business")); Best->Tags.Add(FName("Owned")); Message=TEXT("Store acquired: +$25 every 5 seconds"); }
+    else if(Cash>=250) { Cash-=250; ++Businesses; Best->Tags.Remove(FName("Business")); Best->Tags.Add(FName("Owned")); if(auto* Label=Best->FindComponentByClass<UTextRenderComponent>()) Label->SetText(FText::FromString(TEXT("Owned"))); Message=TEXT("Store acquired: +$25 every 5 seconds"); }
     else Message=TEXT("Store costs $250.");
 }
 void ALLTCharacter::Craft()
@@ -123,6 +127,19 @@ AStaticMeshActor* ALLTGameMode::Box(FVector P,FVector Size,FName Tag)
     Actor->SetActorScale3D(Size/100.f);
     Component->SetCollisionProfileName(TEXT("BlockAll"));
     Actor->Tags.Add(Tag);
+    if(Tag == FName("Wood") || Tag == FName("Stone") || Tag == FName("Business"))
+    {
+        auto* Label = NewObject<UTextRenderComponent>(Actor);
+        Label->SetupAttachment(Component);
+        Label->SetAbsolute(false, false, true);
+        Label->SetRelativeLocation(FVector(0,0,65));
+        Label->SetHorizontalAlignment(EHTA_Center);
+        Label->SetWorldSize(48.f);
+        Label->SetTextRenderColor(Tag == FName("Wood") ? FColor::Green : Tag == FName("Stone") ? FColor::Cyan : FColor::Yellow);
+        Label->SetText(FText::FromName(Tag));
+        Actor->AddInstanceComponent(Label);
+        Label->RegisterComponent();
+    }
     return Actor;
 }
 void ALLTGameMode::StartPlay()
@@ -152,7 +169,7 @@ void ALLTGameMode::GenerateCity()
     if(Sun) { Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable); Sun->GetLightComponent()->SetIntensity(6.f); }
     GetWorld()->SpawnActor<ASkyAtmosphere>();
     auto* Sky=GetWorld()->SpawnActor<ASkyLight>();
-    if(Sky) Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);
+    if(Sky) { Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable); Sky->GetLightComponent()->RecaptureSky(); }
 }
 void ALLTHUD::DrawHUD()
 {
