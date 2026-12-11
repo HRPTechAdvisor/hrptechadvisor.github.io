@@ -149,10 +149,13 @@ local function add(p)
  if p.Parent==Players then p:Kick("Unable to load your save safely. Please rejoin.") end
  states[p]=nil;return
  end
- s.cash=math.clamp(math.floor(tonumber(data.cash) or 100),0,1e12)
+ local loadedCash=tonumber(data.cash)
+ if not loadedCash or loadedCash~=loadedCash or math.abs(loadedCash)==math.huge then loadedCash=100 end
+ s.cash=math.clamp(math.floor(loadedCash),0,1e12)
  if type(data.owned)=="table" then
  for id,value in pairs(data.owned) do
- if type(id)=="string" and value==true and catalog[tonumber(id)] then s.owned[id]=true end
+ local index=type(id)=="string" and tonumber(id) or nil
+ if index and value==true and catalog[index] and id==tostring(index) then s.owned[id]=true end
  end
  end
  s.leaseDeadline=data.lease
@@ -290,8 +293,8 @@ remote.OnServerInvoke=function(p,action,id)
  if not active(s) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
- if action=="work" and nearby(p,Vector3.new(0,2,0),18) and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
- elseif action=="buy" and typeof(id)=="number" and id%1==0 then
+ if action=="work" and nearby(p,workPad.Position,12) and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
+ elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
  local item=catalog[id]
  if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
  end
