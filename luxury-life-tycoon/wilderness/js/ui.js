@@ -37,7 +37,7 @@ export class UI {
     this.hoverSlot = null; this.lastSel = -1; this.sig = '';
     const panel = $('panel');
     const close = $('inventoryClose');
-    close.addEventListener('pointerdown', e => { e.stopPropagation(); });
+    close.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.close(); });
     close.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (this.isOpen) this.close(); });
     window.addEventListener('resize', () => { if (this.isOpen) this.fitPanel(); });
     panel.addEventListener('mousedown', (e) => this.onDown(e));
@@ -108,7 +108,14 @@ export class UI {
   close() {
     if (!this.scr) return;
     const g = this.game, p = g.player;
-    for (const s of this.scr.craft) if (s) { const left = p.addItem(s.id, s.n, s.d); if (left > 0) g.spawnItem(s.id, left, p.x, p.eyeY - 0.3, p.z, s.d, this.dirVel()); }
+    const previous = this.scr;
+    this.scr = null;
+    this.lastToggle = performance.now();
+    $('screen').style.display = 'none';
+    $('tip').style.display = 'none';
+    this.dirtyInv = true;
+    if (g.touchEl) g.touchEl.style.display = 'block';
+    for (const s of (previous.craft || [])) if (s) { const left = p.addItem(s.id, s.n, s.d); if (left > 0) g.spawnItem(s.id, left, p.x, p.eyeY - 0.3, p.z, s.d, this.dirVel()); }
     if (this.cursor) { const s = this.cursor, left = p.addItem(s.id, s.n, s.d); if (left > 0) g.spawnItem(s.id, left, p.x, p.eyeY - 0.3, p.z, s.d, this.dirVel()); this.cursor = null; }
     this.lastToggle = performance.now(); this.scr = null; this.renderCursor(); $('screen').style.display = 'none'; $('tip').style.display = 'none'; this.dirtyInv = true;
     g.requestPointer();
