@@ -40,7 +40,19 @@ export function initTouch(game, player, ui, hooks) {
   hold('tbPlace', () => { T.right = true; T.rightPressed = true; }, () => { T.right = false; });
   const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); });
   tap('tbSneak', () => { T.sneak = !T.sneak; $('tbSneak').classList.toggle('on', T.sneak); });
-  tap('tbInv', () => ui.openInventory());
+  const invButton = $('tbInv');
+  const openInv = (e) => {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (ui.isOpen || game.paused || player.dead) return;
+    T.fwd = T.strafe = 0; T.left = T.right = T.rightPressed = T.jump = false;
+    clearTimeout(holdTimer);
+    ui.openInventory();
+  };
+  invButton.addEventListener('touchstart', openInv, { passive: false });
+  invButton.addEventListener('pointerdown', openInv);
+  invButton.addEventListener('click', openInv);
+  invButton.addEventListener('contextmenu', e => e.preventDefault());
   tap('tbMenu', () => hooks.pause());
   tap('tbDrop', () => { const s = player.held(); if (!s) return; const cp = Math.cos(player.pitch); game.spawnItem(s.id, 1, player.x, player.eyeY - 0.3, player.z, s.d, [-Math.sin(player.yaw) * cp * 5, Math.sin(player.pitch) * 5 + 1.5, -Math.cos(player.yaw) * cp * 5]); s.n--; if (s.n <= 0) player.inv[player.sel] = null; ui.dirtyInv = true; });
   // ---- tappable hotbar (sits above the touch layer)
