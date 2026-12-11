@@ -103,7 +103,7 @@ export class UI {
     this.game.sound.play('click'); this.show();
   }
   show() {
-    this.lastToggle = performance.now(); $('screen').style.display = 'flex'; this.game.releasePointer(); this.cursor = null; this.render(); this.game.paused = false;
+    this.lastToggle = performance.now(); $('screen').style.display = 'flex'; $('inventoryClose').hidden = false; this.game.releasePointer(); this.cursor = null; this.render(); this.game.paused = false;
   }
   close() {
     if (!this.scr) return;
@@ -111,13 +111,13 @@ export class UI {
     const previous = this.scr;
     this.scr = null;
     this.lastToggle = performance.now();
-    $('screen').style.display = 'none';
+    $('screen').style.display = 'none'; $('inventoryClose').hidden = true;
     $('tip').style.display = 'none';
     this.dirtyInv = true;
     if (g.touchEl) g.touchEl.style.display = 'block';
     for (const s of (previous.craft || [])) if (s) { const left = p.addItem(s.id, s.n, s.d); if (left > 0) g.spawnItem(s.id, left, p.x, p.eyeY - 0.3, p.z, s.d, this.dirVel()); }
     if (this.cursor) { const s = this.cursor, left = p.addItem(s.id, s.n, s.d); if (left > 0) g.spawnItem(s.id, left, p.x, p.eyeY - 0.3, p.z, s.d, this.dirVel()); this.cursor = null; }
-    this.lastToggle = performance.now(); this.scr = null; this.renderCursor(); $('screen').style.display = 'none'; $('tip').style.display = 'none'; this.dirtyInv = true;
+    this.lastToggle = performance.now(); this.scr = null; this.renderCursor(); $('screen').style.display = 'none'; $('inventoryClose').hidden = true; $('tip').style.display = 'none'; this.dirtyInv = true;
     g.requestPointer();
   }
   dropContainer(x, y, z, b) {
