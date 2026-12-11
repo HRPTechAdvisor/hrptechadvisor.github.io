@@ -36,6 +36,10 @@ export class UI {
     for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'slot'; this.hb.appendChild(d); this.hbEls.push(d); }
     this.hoverSlot = null; this.lastSel = -1; this.sig = '';
     const panel = $('panel');
+    const close = $('inventoryClose');
+    close.addEventListener('pointerdown', e => { e.stopPropagation(); });
+    close.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (this.isOpen) this.close(); });
+    window.addEventListener('resize', () => { if (this.isOpen) this.fitPanel(); });
     panel.addEventListener('mousedown', (e) => this.onDown(e));
     panel.addEventListener('mouseover', (e) => this.onOver(e));
     panel.addEventListener('mouseout', () => { $('tip').style.display = 'none'; this.hoverSlot = null; });
@@ -198,11 +202,12 @@ export class UI {
     for (let i = 0; i < 9; i++) h += this.slotEl('inv', i, inv[i]);
     h += '</div></div></div>';
     $('panel').innerHTML = h; this.renderCursor();
-    { const pn = $('panel'); pn.style.zoom = 1; const k = Math.min(1, (innerWidth - 12) / (pn.offsetWidth + 8), (innerHeight - 12) / (pn.offsetHeight + 8)); pn.style.zoom = k < 1 ? k : 1; }
+    this.fitPanel();
     const bs = $('bsearch'); if (bs) bs.oninput = (e) => { this.bookQuery = e.target.value; $('bookgrid').innerHTML = this.bookHTMLList(); };
     const ps = $('psearch'); if (ps) ps.oninput = (e) => { this.palQuery = e.target.value; $('palgrid').innerHTML = this.palHTML(); };
     this.tickScreen();
   }
+  fitPanel() { const pn = $('panel'); pn.style.zoom = 1; const k = Math.min(1, Math.max(1, innerWidth - 16) / (pn.offsetWidth + 8), Math.max(1, innerHeight - 66) / (pn.offsetHeight + 8)); pn.style.zoom = k; }
   tickScreen() {
     const sc = this.scr; if (!sc || sc.type !== 'furnace') return; const c = sc.cont;
     const fl = $('flame'), ar = $('farrow'); if (fl) fl.style.setProperty('--p', (c.burn > 0 ? Math.min(100, c.burn / c.burnMax * 100) : 0) + '%'); if (ar) ar.style.setProperty('--p', (c.prog / 5 * 100) + '%');
