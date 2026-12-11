@@ -6,6 +6,10 @@ remote.Name="TycoonAction"
 remote.Parent=ReplicatedStorage
 local states={}
 local locations={}
+-- Every economic entry point must reject expired leases, even between watchdog ticks.
+local function active(s)
+ return s and s.ready and not s.closing and (s.localOnly or os.time()<(s.leaseDeadline or 0))
+end
 local function nearby(p,pos,radius)
  local character=p.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
@@ -26,7 +30,7 @@ local function save(p,release)
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
- if type(old)~="table" or old.session~=session then return nil end
+ if type(old)~="table" or old.session~=session or (tonumber(old.lease) or 0)<=os.time() then return nil end
  return snapshot
  end)
  end)
@@ -63,7 +67,7 @@ for i,item in ipairs(catalog) do
  prompt.ActionText="Purchase $"..item[2];prompt.ObjectText=item[1];prompt.MaxActivationDistance=10;prompt.Parent=pad
  prompt.Triggered:Connect(function(player)
  local s=states[player]
- if s and s.ready and not s.closing and nearby(player,entrance,12) and not s.owned[tostring(i)] and s.cash>=item[2] then
+ if active(s) and nearby(player,entrance,12) and not s.owned[tostring(i)] and s.cash>=item[2] then
  s.cash-=item[2];s.owned[tostring(i)]=true
  end
  end)
@@ -111,7 +115,7 @@ for id=5,7 do
  local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Enter owned home";prompt.ObjectText=catalog[id][1];prompt.MaxActivationDistance=8;prompt.Parent=entry
  prompt.Triggered:Connect(function(player)
  local state=states[player]
- if not state or not state.ready or state.closing or not state.owned[tostring(propertyId)] or not nearby(player,entry.Position,10) then return end
+ if not active(state) or not state.owned[tostring(propertyId)] or not nearby(player,entry.Position,10) then return end
  local character=player.Character
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
@@ -193,7 +197,7 @@ end
 Players.PlayerRemoving:Connect(removeCar)
 local function spawnCar(player,id)
  local s=states[player]
- if not s or not s.ready or s.closing or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
+ if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
  if id<8 or id>10 then return end
  if s.lastCar and os.clock()-s.lastCar<5 then return end
  s.lastCar=os.clock()
@@ -249,7 +253,7 @@ local function jobPrompt(pad,action,object)
 end
 jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  local s=states[p]
- if not s or not s.ready or s.closing or not nearby(p,depot.Position,12) then return end
+ if not active(s) or not nearby(p,depot.Position,12) then return end
  local now=os.clock()
  if s.delivery and now<s.delivery.deadline then return end
  if now<(s.nextDelivery or 0) then return end
@@ -263,7 +267,7 @@ for id,pos in ipairs(destinations) do
  local s=states[p]
  local job=s and s.delivery
  local now=os.clock()
- if not s or not s.ready or s.closing or not job or job.id~=id or job.character~=p.Character or now>job.deadline or not nearby(p,pos,12) then return end
+ if not active(s) or not job or job.id~=id or job.character~=p.Character or now>job.deadline or not nearby(p,pos,12) then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  s.delivery=nil;s.nextDelivery=now+5
  s.cash=math.min(1e12,s.cash+250)
@@ -283,7 +287,7 @@ end)
 
 remote.OnServerInvoke=function(p,action,id)
  local s=states[p]
- if not s or not s.ready or s.closing then return nil end
+ if not active(s) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
  if action=="work" and nearby(p,Vector3.new(0,2,0),18) and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
@@ -299,7 +303,7 @@ while task.wait(1) do
  s.closing=true
  p:Kick("Save connection expired. Please rejoin to protect your progress.")
  end
- if s.ready and not s.closing then
+ if active(s) then
  for id in pairs(s.owned) do s.cash=math.min(1e12,s.cash+catalog[tonumber(id)][3]) end
  end
  end
