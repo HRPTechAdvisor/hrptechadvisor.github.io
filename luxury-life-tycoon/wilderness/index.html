@@ -120,7 +120,7 @@ body.touch #hotbar{bottom:6px}
 #pause .box,#death .box{text-align:center;min-width:360px}
 #death{background:rgba(120,0,0,.6);z-index:30}
 #death h1{font:900 54px "Arial Black",sans-serif;margin:0 0 10px;text-shadow:3px 3px 0 #300}
-#inventoryClose{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:110;min-height:44px;padding:8px 16px;background:#343434;color:white;border:2px solid #ddd;border-radius:6px;font:bold 16px sans-serif;touch-action:none;cursor:pointer}#screen{padding:52px 6px 6px;overflow:auto}#panel{flex-shrink:0}#pause .box,#death .box{min-width:0;max-width:94vw;max-height:94dvh;overflow:auto}#menu .box{max-height:80dvh;overflow:auto}</style>
+#inventoryClose{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:110;min-height:44px;padding:8px 16px;background:#343434;color:white;border:2px solid #ddd;border-radius:6px;font:bold 16px sans-serif;touch-action:none;cursor:pointer}#screen{padding:52px 6px 6px;overflow:auto}#panel{flex-shrink:0}#pause .box,#death .box{min-width:0;max-width:94vw;max-height:94dvh;overflow:auto}#menu .box{max-height:80dvh;overflow:auto}#inventoryClose{z-index:2147483647!important;background:#16803c!important;color:#fff!important;top:8px!important;right:12px!important;min-height:48px!important;pointer-events:auto!important}#inventoryClose[hidden]{display:none!important}#screen{background:rgba(0,0,0,.25)}#panel{background:#c6c6c6;color:#222}</style>
 </head>
 <body>
 <canvas id="gl" tabindex="0"></canvas>
@@ -140,7 +140,7 @@ body.touch #hotbar{bottom:6px}
 <div id="touch"><div id="lookzone"></div><div id="joyzone"></div><div id="joybase"><div id="joyknob"></div></div>
   <div class="tb" id="tbJump">&#9650;</div><div class="tb" id="tbBreak">&#9874;</div><div class="tb" id="tbPlace">&#9635;</div>
   <div class="tb sm" id="tbSneak">&#9660;</div><div class="tb sm" id="tbInv">&#9776;</div><div class="tb sm" id="tbDrop">Q</div><div class="tb sm" id="tbMenu">II</div></div>
-<div class="overlay" id="screen"><button id="inventoryClose" type="button" aria-label="Close inventory">× Close</button><div id="panel"></div></div>
+<div class="overlay" id="screen"><div id="panel"></div></div><button id="inventoryClose" type="button" aria-label="Close inventory" hidden>× BACK TO GAME</button>
 <div id="cursor"></div><div id="tip"></div>
 <div class="overlay" id="pause"><div class="box"><h2 style="font:900 28px 'Courier New',monospace;margin:0 0 12px">Game Paused</h2>
   <div class="btn" id="bResume">Back to Game</div>
@@ -167,6 +167,6 @@ body.touch #hotbar{bottom:6px}
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=inventory2"></script>
+<script type="module" src="./js/main.js?v=inventory3"></script>
 </body>
 </html>
