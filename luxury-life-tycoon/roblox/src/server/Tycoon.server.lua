@@ -256,10 +256,16 @@ RunService.Heartbeat:Connect(function(dt)
  local cf=seat.CFrame*CFrame.Angles(0,-seat.SteerFloat*step*1.6,0)
  local delta=cf.LookVector*seat.ThrottleFloat*car.speed*math.min(dt,.05)
  if delta.Magnitude>0 or seat.SteerFloat~=0 then
- local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={car.model,player.Character}
+ local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={car.model,player.Character};params.RespectCanCollide=true
  local hit=delta.Magnitude>0 and workspace:Blockcast(cf,Vector3.new(5,2,8),delta,params) or nil
+ -- Blockcast does not detect initial overlaps or pure rotation; check the final footprint too.
+ local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude;overlap.FilterDescendantsInstances={car.model,player.Character};overlap.RespectCanCollide=true
+ local blocked=false
+ for _,obstacle in ipairs(workspace:GetPartBoundsInBox((cf+delta)*CFrame.new(0,.25,0),Vector3.new(6,1.5,10),overlap)) do
+ if obstacle.CanCollide then blocked=true;break end
+ end
  local nextPos=cf.Position+delta
- if not hit and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
+ if not hit and not blocked and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
  end
  end
