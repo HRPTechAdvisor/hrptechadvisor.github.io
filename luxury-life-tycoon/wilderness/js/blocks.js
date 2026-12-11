@@ -662,3 +662,18 @@ export function itemIcon(id) {
 export function iconURL(id) {
   const c = itemIcon(id); if (!c._url) c._url = c.toDataURL(); return c._url;
 }
+
+// Frontier fantasy texture pass: preserve transparency and biome tint markers.
+for(const name of tileNames){
+ const t=TILE[name];for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+ const [r,g,b,a]=getPx(t,x,y);if(!a)continue;
+ let c=[r,g,b];const n=rnd(x,y,t+900), seam=(x+2*y)%11===0;
+ if(a===TINT_A){c=[r*.72,g*.93,b*1.08];}
+ else if(/stone|cobble|gravel|bedrock|ore/.test(name)){c=[r*.72,g*.83,b*1.04];if(seam&&n>.35)c=[c[0]*.72,c[1]*.72,c[2]*.8];if(name==='diamond_ore'&&g>r*1.3)c=[160,100+50*n,245];}
+ else if(/log|planks|chest|crafting/.test(name)){c=[r*1.12,g*.79,b*.68];if((x+y)%13===0&&n>.5)c=[190,130,77];}
+ else if(name==='water')c=[24+n*18,125+n*25,139+n*25];
+ else if(name==='lava')c=[245,75+n*70,115+n*80];
+ else if(/sand/.test(name))c=[r*.98,g*.82,b*.8];
+ else if(name==='dirt')c=[r*.83,g*.85,b*1.02];
+ setPx(t,x,y,...c.map(cl),a);
+ }}
