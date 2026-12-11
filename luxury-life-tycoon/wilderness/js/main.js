@@ -5,7 +5,7 @@ import { BIOME_NAMES } from './worldgen.js';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
 import { Sound } from './audio.js';
 import { Player } from './player.js';
-import { UI } from './ui.js?v=inventory2';
+import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
