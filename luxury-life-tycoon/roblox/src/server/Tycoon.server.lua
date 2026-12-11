@@ -19,18 +19,18 @@ end
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
 local store=DataStoreService:GetDataStore("LuxuryLife_v1")
-local session=HttpService:GenerateGUID(false)
+-- Unique lease token per player join, including rapid rejoins to this server.
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
  if not s.localOnly and os.time()>=(s.leaseDeadline or 0) then return false end
  if s.localOnly then return true end
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=session,lease=os.time()+180}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180}
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
- if type(old)~="table" or old.session~=session or (tonumber(old.lease) or 0)<=os.time() then return nil end
+ if type(old)~="table" or old.session~=s.session or (tonumber(old.lease) or 0)<=os.time() then return nil end
  return snapshot
  end)
  end)
@@ -133,15 +133,15 @@ end
 
 local function add(p)
  if states[p] then return end
- local s={cash=100,owned={},last=-10,request=-10,ready=false}
+ local s={cash=100,owned={},last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
  if game:GetService("RunService"):IsStudio() then s.ready=true;s.localOnly=true;return end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
- if old.session and old.session~=session and (tonumber(old.lease) or 0)>os.time() then return nil end
- old.session=session;old.lease=os.time()+180
+ if old.session and old.session~=s.session and (tonumber(old.lease) or 0)>os.time() then return nil end
+ old.session=s.session;old.lease=os.time()+180
  return old
  end)
  end)
@@ -157,7 +157,7 @@ local function add(p)
  end
  s.leaseDeadline=data.lease
  s.ready=true
- if p.Parent~=Players then save(p,true);states[p]=nil end
+ if p.Parent~=Players then save(p,true);if states[p]==s then states[p]=nil end end
 end
 Players.PlayerAdded:Connect(add)
 Players.PlayerRemoving:Connect(function(p)
@@ -165,7 +165,7 @@ Players.PlayerRemoving:Connect(function(p)
  if not s or not s.ready then return end
  s.closing=true
  while s.saving do task.wait(.1) end
- save(p,true);states[p]=nil
+ save(p,true);if states[p]==s then states[p]=nil end
 end)
 for _,p in ipairs(Players:GetPlayers()) do task.spawn(add,p) end
 task.spawn(function()
