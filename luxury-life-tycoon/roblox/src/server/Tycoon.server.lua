@@ -53,6 +53,20 @@ end
 part("City Ground",Vector3.new(0,-1,0),Vector3.new(300,2,300),Color3.fromRGB(65,105,75))
 part("Main Boulevard",Vector3.new(0,.1,0),Vector3.new(20,.2,280),Color3.fromRGB(45,48,55))
 local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),Color3.fromRGB(65,160,220))
+-- Native proximity interaction supports touch, keyboard and gamepad without a custom UI.
+local function performWork(player)
+ local s=states[player]
+ if not active(s) or not nearby(player,workPad.Position,12) or os.clock()-s.last<1 then return end
+ s.last=os.clock()
+ s.cash=math.min(1e12,s.cash+50)
+end
+local workPrompt=Instance.new("ProximityPrompt")
+workPrompt.ActionText="Work +$50"
+workPrompt.ObjectText="Employment Center"
+workPrompt.MaxActivationDistance=9
+workPrompt.HoldDuration=.35
+workPrompt.Parent=workPad
+workPrompt.Triggered:Connect(performWork)
 local workSign=Instance.new("BillboardGui");workSign.Size=UDim2.fromOffset(220,50);workSign.StudsOffset=Vector3.new(0,4,0);workSign.AlwaysOnTop=true;workSign.Parent=workPad
 local workLabel=Instance.new("TextLabel");workLabel.Size=UDim2.fromScale(1,1);workLabel.BackgroundTransparency=1;workLabel.TextColor3=Color3.new(1,1,1);workLabel.TextScaled=true;workLabel.Text="Employment Center: Work +$50";workLabel.Parent=workSign
 local spawn=Instance.new("SpawnLocation");spawn.Anchored=true;spawn.Position=Vector3.new(0,2,0);spawn.Parent=workspace
@@ -304,7 +318,7 @@ remote.OnServerInvoke=function(p,action,id)
  if not active(s) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
- if action=="work" and nearby(p,workPad.Position,12) and os.clock()-s.last>=1 then s.last=os.clock();s.cash=math.min(1e12,s.cash+50)
+ if action=="work" then performWork(p)
  elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
  local item=catalog[id]
  if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
