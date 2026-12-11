@@ -127,8 +127,15 @@ game.onCraft = (id) => {
   if (id === B.CRAFTING) game.achieve('bench'); else if (id === B.TORCH) game.achieve('torch'); else if (id === B.FURNACE) game.achieve('furnace'); else if (id === B.BOW) game.achieve('bow');
   else if (id >= B.TOOL_BASE && id < B.TOOL_BASE + 4) game.achieve('pick'); else if (id === B.toolId(0, 2) || id === B.toolId(0, 3)) game.achieve('ironpick');
 };
-game.onKill = (kind) => { if (kind !== 'pig' && kind !== 'cow' && kind !== 'sheep') {game.achieve('monster'); expeditionCharge=Math.min(5,expeditionCharge+1); updateExpedition();} };
+game.onKill = (kind) => { if (kind !== 'pig' && kind !== 'cow' && kind !== 'sheep') {game.achieve('monster'); if(!player.creative){frontier.kills++;frontierXP(15);} expeditionCharge=Math.min(5,expeditionCharge+1); updateExpedition();} };
 let expeditionCharge=0;
+let frontier={xp:0,regions:[],kills:0,crafted:0,rest:0};
+const frontierPanel=document.createElement('div');frontierPanel.style.cssText='position:fixed;left:10px;top:56px;z-index:14;background:#102832d9;border:1px solid #a98b63;border-radius:10px;padding:8px 10px;color:#d5f4eb;font:12px system-ui;pointer-events:none;display:none';document.body.append(frontierPanel);
+const campButton=document.createElement('button');campButton.textContent='Field rest';campButton.style.cssText='position:fixed;left:10px;top:126px;z-index:18;background:#203e49;color:#d5f4eb;border:1px solid #a98b63;border-radius:8px;padding:8px;display:none;touch-action:manipulation';document.body.append(campButton);
+function frontierXP(n){const old=Math.floor(frontier.xp/100);frontier.xp+=n;if(Math.floor(frontier.xp/100)>old)ui.toast('Expedition rank '+(1+Math.floor(frontier.xp/100))+' achieved');}
+campButton.onclick=()=>{if(game.state!=='play'||game.paused||ui.isOpen||player.dead)return;if(frontier.rest>0){ui.toast('Rest recharging');return;}if(player.creative||player.hunger<4||player.health>=20){ui.toast('Rest requires hunger reserves and missing vitality');return;}if(game.mobs.some(m=>!m.dead&&!m.sp.passive&&Math.hypot(m.x-player.x,m.z-player.z)<12)){ui.toast('Find a safe location first');return;}player.health=Math.min(20,player.health+5);player.hunger=Math.max(0,player.hunger-3);frontier.rest=90;ui.toast('Field rest restored vitality');};
+const oldCraft=game.onCraft;game.onCraft=(id)=>{oldCraft(id);if(!player.creative){frontier.crafted++;frontierXP(3);}};
+setInterval(()=>{const active=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead;frontierPanel.style.display=campButton.style.display=active?'block':'none';if(!active)return;frontier.rest=Math.max(0,frontier.rest-1);const cx=Math.floor(player.x/64),cz=Math.floor(player.z/64),key=cx+','+cz;if(!player.creative&&!frontier.regions.includes(key)){frontier.regions.push(key);frontierXP(20);ui.toast('New frontier sector discovered');}frontierPanel.textContent='Rank '+(1+Math.floor(frontier.xp/100))+' · '+frontier.xp+' XP | Sectors '+frontier.regions.length+' | Crafted '+frontier.crafted;campButton.textContent=frontier.rest?'Rest '+frontier.rest+'s':'Field rest';},1000);
 const expedition=document.createElement('button');expedition.style.cssText='position:fixed;left:10px;top:12px;z-index:18;padding:10px;background:#163b43;color:#bfffea;border:1px solid #75cfc5;border-radius:9px;display:none;touch-action:manipulation';
 document.body.append(expedition);
 function updateExpedition(){expedition.textContent='Ward pulse '+expeditionCharge+'/5';}
@@ -278,7 +285,7 @@ function saveGame() {
     const data = {
       seed: game.world.seed, mode: settings.mode, diff: settings.diff, tod: game.env.tod, edits, containers: ui.serialize(),
       player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
-      adv: [...game.adv], played: basePlayed + game.time,
+      frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
     };
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const idx = loadIndex().filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) }); saveIndex(idx);
@@ -292,6 +299,7 @@ let currentName = 'World', basePlayed = 0;
 function startGame(cont, id) {
   let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
   if (cont && !save) return;
+  frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
   const seedStr = $('mSeed').value.trim();
   let seed = save ? save.seed : (seedStr ? (/^-?\d+$/.test(seedStr) ? parseInt(seedStr, 10) : [...seedStr].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7)) : Math.floor(Math.random() * 1e9));
   if (save) { settings.mode = save.mode; settings.diff = save.diff; currentId = id; basePlayed = save.played || 0; const m = loadIndex().find((w) => w.id === id); currentName = m ? m.name : 'World'; }
@@ -342,7 +350,7 @@ function startGame(cont, id) {
     world.maxGen = 1; world.maxMesh = 2;
     $('loading').style.display = 'none'; $('hud').style.display = 'block'; game.state = 'play'; if (touchMode) initTouch(game, player, ui, { pause: () => showPause(true), settings }); last = performance.now();
     ui.dirtyInv = true; game.requestPointer();
-    if (!save) ui.toast(player.creative ? 'Welcome to VoxelCraft (Creative)' : 'Survive. Punch a tree to begin.');
+    if (!save) ui.toast(player.creative ? 'Welcome to Wilderness (Creative)' : 'Survive. Punch a tree to begin.');
     if (!save && !player.creative) ui.toast('Press E for inventory & crafting');
   };
   requestAnimationFrame(prime);
@@ -484,7 +492,7 @@ function frame(now) {
   $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${bn}`;
   if ($('debug').style.display === 'block') {
     const li = w.getLight(Math.floor(player.x), Math.floor(player.y), Math.floor(player.z));
-    $('debug').textContent = `VoxelCraft  ${fps.toFixed(0)} fps  seed ${w.seed}\nXYZ ${player.x.toFixed(2)} ${player.y.toFixed(2)} ${player.z.toFixed(2)}\nChunk ${Math.floor(player.x / 16)},${Math.floor(player.z / 16)}  loaded ${w.chunks.size}\nBiome ${bn}  light sky ${li >> 4} blk ${li & 15}\nMobs ${game.mobs.length}  items ${game.items.length}\nDraw calls ${renderer.info.render.calls}  tris ${(renderer.info.render.triangles / 1000).toFixed(0)}k\nTarget ${t ? (B.BLOCKS[t.block].name + ' ' + t.x + ',' + t.y + ',' + t.z) : (player.mobTarget ? player.mobTarget.kind : '-')}`;
+    $('debug').textContent = `Wilderness  ${fps.toFixed(0)} fps  seed ${w.seed}\nXYZ ${player.x.toFixed(2)} ${player.y.toFixed(2)} ${player.z.toFixed(2)}\nChunk ${Math.floor(player.x / 16)},${Math.floor(player.z / 16)}  loaded ${w.chunks.size}\nBiome ${bn}  light sky ${li >> 4} blk ${li & 15}\nMobs ${game.mobs.length}  items ${game.items.length}\nDraw calls ${renderer.info.render.calls}  tris ${(renderer.info.render.triangles / 1000).toFixed(0)}k\nTarget ${t ? (B.BLOCKS[t.block].name + ' ' + t.x + ',' + t.y + ',' + t.z) : (player.mobTarget ? player.mobTarget.kind : '-')}`;
   }
 }
 requestAnimationFrame(frame);
