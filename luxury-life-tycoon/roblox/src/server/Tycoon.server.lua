@@ -237,12 +237,13 @@ RunService.Heartbeat:Connect(function(dt)
  for player,car in pairs(cars) do
  local seat=car.seat
  local occupant=seat.Occupant
- if occupant and Players:GetPlayerFromCharacter(occupant.Parent)==player then
- local cf=seat.CFrame*CFrame.Angles(0,-seat.SteerFloat*dt*1.6,0)
+ if occupant and active(states[player]) and occupant.Health>0 and Players:GetPlayerFromCharacter(occupant.Parent)==player then
+ local step=math.min(dt,.05)
+ local cf=seat.CFrame*CFrame.Angles(0,-seat.SteerFloat*step*1.6,0)
  local delta=cf.LookVector*seat.ThrottleFloat*car.speed*math.min(dt,.05)
- if delta.Magnitude>0 then
+ if delta.Magnitude>0 or seat.SteerFloat~=0 then
  local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={car.model,player.Character}
- local hit=workspace:Blockcast(cf,Vector3.new(5,2,8),delta,params)
+ local hit=delta.Magnitude>0 and workspace:Blockcast(cf,Vector3.new(5,2,8),delta,params) or nil
  local nextPos=cf.Position+delta
  if not hit and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
