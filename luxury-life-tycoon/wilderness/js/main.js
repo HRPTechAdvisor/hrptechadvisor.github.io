@@ -6,7 +6,7 @@ import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setI
 import { Sound } from './audio.js';
 import { Player } from './player.js';
 import { UI } from './ui.js?v=inventory3';
-import { Mob } from './mobs.js';
+import { Mob } from './mobs.js?v=native1';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
 import { initTouch } from './touch.js?v=inventory4';
@@ -127,7 +127,14 @@ game.onCraft = (id) => {
   if (id === B.CRAFTING) game.achieve('bench'); else if (id === B.TORCH) game.achieve('torch'); else if (id === B.FURNACE) game.achieve('furnace'); else if (id === B.BOW) game.achieve('bow');
   else if (id >= B.TOOL_BASE && id < B.TOOL_BASE + 4) game.achieve('pick'); else if (id === B.toolId(0, 2) || id === B.toolId(0, 3)) game.achieve('ironpick');
 };
-game.onKill = (kind) => { if (kind !== 'pig' && kind !== 'cow' && kind !== 'sheep') game.achieve('monster'); };
+game.onKill = (kind) => { if (kind !== 'pig' && kind !== 'cow' && kind !== 'sheep') {game.achieve('monster'); expeditionCharge=Math.min(5,expeditionCharge+1); updateExpedition();} };
+let expeditionCharge=0;
+const expedition=document.createElement('button');expedition.style.cssText='position:fixed;left:10px;top:12px;z-index:18;padding:10px;background:#163b43;color:#bfffea;border:1px solid #75cfc5;border-radius:9px;display:none;touch-action:manipulation';
+document.body.append(expedition);
+function updateExpedition(){expedition.textContent='Ward pulse '+expeditionCharge+'/5';}
+updateExpedition();
+expedition.onclick=()=>{if(game.state!=='play'||game.paused||ui.isOpen||player.dead)return;if(expeditionCharge<3){ui.toast('Defeat hostile creatures to charge your ward');return;}expeditionCharge-=3;for(const m of game.mobs){if(!m.dead&&!m.sp.passive&&Math.hypot(m.x-player.x,m.z-player.z)<7)m.hurt(6,player.x,player.z,false);}particles.burst(player.x,player.y+1,player.z,[100,230,220],30,4);updateExpedition();ui.toast('Ward pulse released');};
+setInterval(()=>{expedition.style.display=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead?'block':'none';},250);
 game.onEquip = () => game.achieve('suit');
 
 // ---------------------------------------------------------------- input
