@@ -19,6 +19,7 @@ local session=HttpService:GenerateGUID(false)
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
+ if not s.localOnly and os.time()>=(s.leaseDeadline or 0) then return false end
  if s.localOnly then return true end
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),session=session,lease=os.time()+180}
@@ -30,6 +31,7 @@ local function save(p,release)
  end)
  end)
  s.saving=false
+ if ok and result and not release then s.leaseDeadline=snapshot.lease end
  if not ok or not result then
  warn("Tycoon save failed",p.UserId)
  if ok and not result and not release then
@@ -149,6 +151,7 @@ local function add(p)
  if type(id)=="string" and value==true and catalog[tonumber(id)] then s.owned[id]=true end
  end
  end
+ s.leaseDeadline=data.lease
  s.ready=true
  if p.Parent~=Players then save(p,true);states[p]=nil end
 end
@@ -291,7 +294,11 @@ remote.OnServerInvoke=function(p,action,id)
  return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
 end
 while task.wait(1) do
- for _,s in pairs(states) do
+ for p,s in pairs(states) do
+ if s.ready and not s.localOnly and not s.closing and os.time()>=(s.leaseDeadline or 0) then
+ s.closing=true
+ p:Kick("Save connection expired. Please rejoin to protect your progress.")
+ end
  if s.ready and not s.closing then
  for id in pairs(s.owned) do s.cash=math.min(1e12,s.cash+catalog[tonumber(id)][3]) end
  end
