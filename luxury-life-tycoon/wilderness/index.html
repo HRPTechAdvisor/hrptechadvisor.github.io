@@ -120,7 +120,7 @@ body.touch #hotbar{bottom:6px}
 #pause .box,#death .box{text-align:center;min-width:360px}
 #death{background:rgba(120,0,0,.6);z-index:30}
 #death h1{font:900 54px "Arial Black",sans-serif;margin:0 0 10px;text-shadow:3px 3px 0 #300}
-#inventoryClose{position:absolute;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:110;min-height:44px;padding:8px 16px;background:#343434;color:white;border:2px solid #ddd;border-radius:6px;font:bold 16px sans-serif;touch-action:manipulation;cursor:pointer}#screen{padding:52px 6px 6px;overflow:auto}#panel{flex-shrink:0}#pause .box,#death .box{min-width:0;max-width:94vw;max-height:94dvh;overflow:auto}#menu .box{max-height:80dvh;overflow:auto}</style>
+#inventoryClose{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:110;min-height:44px;padding:8px 16px;background:#343434;color:white;border:2px solid #ddd;border-radius:6px;font:bold 16px sans-serif;touch-action:none;cursor:pointer}#screen{padding:52px 6px 6px;overflow:auto}#panel{flex-shrink:0}#pause .box,#death .box{min-width:0;max-width:94vw;max-height:94dvh;overflow:auto}#menu .box{max-height:80dvh;overflow:auto}</style>
 </head>
 <body>
 <canvas id="gl" tabindex="0"></canvas>
@@ -167,6 +167,6 @@ body.touch #hotbar{bottom:6px}
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js"></script>
+<script type="module" src="./js/main.js?v=inventory2"></script>
 </body>
 </html>
