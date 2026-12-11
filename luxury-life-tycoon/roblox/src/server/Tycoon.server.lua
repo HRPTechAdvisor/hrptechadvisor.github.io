@@ -131,7 +131,9 @@ for id=5,7 do
 end
 -- Shared showroom interiors are owner-gated, not separate per-player instances.
 
+local shuttingDown=false
 local function add(p)
+ if shuttingDown then p:Kick("Server restarting. Please rejoin.");return end
  if states[p] then return end
  local s={cash=100,owned={},last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
@@ -160,7 +162,10 @@ local function add(p)
  end
  s.leaseDeadline=data.lease
  s.ready=true
- if p.Parent~=Players then save(p,true);if states[p]==s then states[p]=nil end end
+ if p.Parent~=Players or shuttingDown then
+ s.closing=true
+ save(p,true);if states[p]==s then states[p]=nil end
+ end
 end
 Players.PlayerAdded:Connect(add)
 Players.PlayerRemoving:Connect(function(p)
@@ -177,18 +182,23 @@ task.spawn(function()
  end
 end)
 game:BindToClose(function()
+ shuttingDown=true
  local pending=0
  for p,s in pairs(states) do
  if s.ready and not s.closing then
  s.closing=true;pending+=1
  task.spawn(function()
  while s.saving do task.wait(.1) end
- save(p,true);pending-=1
+ save(p,true);if states[p]==s then states[p]=nil end;pending-=1
  end)
  end
  end
  local deadline=os.clock()+25
- while pending>0 and os.clock()<deadline do task.wait(.1) end
+ while os.clock()<deadline do
+ -- PlayerRemoving and in-flight loads also own shutdown work.
+ if pending==0 and next(states)==nil then break end
+ task.wait(.1)
+ end
 end)
 -- Original drivable block cars, controlled by their owner's seated humanoid.
 local RunService=game:GetService("RunService")
