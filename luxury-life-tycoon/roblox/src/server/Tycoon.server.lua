@@ -26,7 +26,7 @@ local function save(p,release)
  if not s.localOnly and os.time()>=(s.leaseDeadline or 0) then return false end
  if s.localOnly then return true end
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0}
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
@@ -149,10 +149,10 @@ local shuttingDown=false
 local function add(p)
  if shuttingDown then p:Kick("Server restarting. Please rejoin.");return end
  if states[p] then return end
- local s={cash=100,owned={},last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
+ local s={cash=100,owned={},deliveries=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
- if game:GetService("RunService"):IsStudio() then s.ready=true;s.localOnly=true;return end
+ if game:GetService("RunService"):IsStudio() then s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
@@ -174,6 +174,9 @@ local function add(p)
  if index and value==true and catalog[index] and id==tostring(index) then s.owned[id]=true end
  end
  end
+ local count=tonumber(data.deliveries)
+ if count and count==count and math.abs(count)~=math.huge then s.deliveries=math.clamp(math.floor(count),0,1000000000) end
+ p:SetAttribute("LifetimeDeliveries",s.deliveries)
  s.leaseDeadline=data.lease
  s.ready=true
  if p.Parent~=Players or shuttingDown then
@@ -319,8 +322,11 @@ for id,pos in ipairs(destinations) do
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
- s.cash=math.min(1e12,s.cash+250)
- p:SetAttribute("DeliveryStatus","Delivered! +$250")
+ s.deliveries=math.min(1000000000,(s.deliveries or 0)+1)
+ local bonus=s.deliveries%5==0 and s.deliveries<1000000000 and 500 or 0
+ s.cash=math.min(1e12,s.cash+250+bonus)
+ p:SetAttribute("LifetimeDeliveries",s.deliveries)
+ p:SetAttribute("DeliveryStatus",bonus>0 and "Delivered! +$750 (loyalty bonus)" or "Delivered! +$250")
  end)
 end
 task.spawn(function()
