@@ -27,15 +27,19 @@ local function save(p,release)
  if s.localOnly then return true end
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0}
+ -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
+ local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  if type(old)~="table" or old.session~=s.session or (tonumber(old.lease) or 0)<=os.time() then return nil end
- return snapshot
+ local write=table.clone(snapshot)
+ if not release then write.lease=os.time()+180;committedLease=write.lease end
+ return write
  end)
  end)
  s.saving=false
- if ok and result and not release then s.leaseDeadline=snapshot.lease end
+ if ok and result and not release then s.leaseDeadline=committedLease or result.lease end
  if not ok or not result then
  warn("Tycoon save failed",p.UserId)
  if ok and not result and not release then
