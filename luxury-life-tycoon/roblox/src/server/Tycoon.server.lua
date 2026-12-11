@@ -311,7 +311,7 @@ for id,pos in ipairs(destinations) do
  local s=states[p]
  local job=s and s.delivery
  local now=os.clock()
- if not active(s) or not job or job.id~=id or job.character~=p.Character or now>job.deadline or not nearby(p,pos,12) then return end
+ if not active(s) or not job or job.id~=id or job.character~=p.Character or now>=job.deadline or not nearby(p,pos,12) then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryTarget",nil)
@@ -323,8 +323,14 @@ task.spawn(function()
  while task.wait(1) do
  for p,s in pairs(states) do
  local job=s.delivery
- if job and (os.clock()>job.deadline or p.Character~=job.character) then
- s.delivery=nil;s.nextDelivery=os.clock()+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryTarget",nil)
+ if job then
+ local now=os.clock()
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
+ s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryTarget",nil)
+ else
+ p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
+ end
  end
  end
  end
