@@ -293,16 +293,18 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  if now<s.delivery.deadline and s.delivery.character==p.Character then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryStatus","Delivery expired")
- p:SetAttribute("DeliveryTarget",nil)
+ p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  return
  end
  if now<(s.nextDelivery or 0) or not nearby(p,depot.Position,12) then return end
- if not p.Character then return end
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  local id=math.random(1,#destinations)
  if #destinations>1 and id==s.lastDeliveryStop then id=id%#destinations+1 end
  s.lastDeliveryStop=id
  s.delivery={id=id,start=now,deadline=now+120,character=p.Character}
  p:SetAttribute("DeliveryStatus","Deliver to stop "..id.." (120s)")
+ p:SetAttribute("DeliveryTargetPosition",destinations[id])
  p:SetAttribute("DeliveryTarget",id)
 end)
 for id,pos in ipairs(destinations) do
@@ -312,9 +314,11 @@ for id,pos in ipairs(destinations) do
  local job=s and s.delivery
  local now=os.clock()
  if not active(s) or not job or job.id~=id or job.character~=p.Character or now>=job.deadline or not nearby(p,pos,12) then return end
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  s.delivery=nil;s.nextDelivery=now+5
- p:SetAttribute("DeliveryTarget",nil)
+ p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  s.cash=math.min(1e12,s.cash+250)
  p:SetAttribute("DeliveryStatus","Delivered! +$250")
  end)
@@ -327,7 +331,7 @@ task.spawn(function()
  local now=os.clock()
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
- s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryTarget",nil)
+ s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
  p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
  end
