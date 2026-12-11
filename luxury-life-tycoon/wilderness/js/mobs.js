@@ -114,6 +114,21 @@ function quad(kind) {
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
+
+// Wilderness-native species: original silhouettes and palettes, preserving animation joints.
+const nativeNames={pig:'Bristleback',cow:'Mossgrazer',sheep:'Cloudhorn',zombie:'Ashbound',skeleton:'Rune Sentinel',creeper:'Voltaic Pod',spider:'Silkstrider'};
+function nativeDesign(m,kind){
+ const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x9a8bc5,0xf0d4ff],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
+ const [base,accent]=palettes[kind];for(const p of Object.values(m.parts)){p.material.map=null;p.material.color.setHex(base);}
+ function add(parent,geo,x,y,z){const a=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:accent}));a.position.set(x,y,z);parent.add(a);return a;}
+ const head=m.parts.head||m.group;
+ for(const side of [-1,1]){add(head,new THREE.OctahedronGeometry(.085),side*.14,.10,.26);const horn=add(head,new THREE.ConeGeometry(.075,.28,5),side*.19,.37,0);horn.rotation.z=side*-.35;}
+ if(kind==='creeper'){m.parts.head.scale.set(.8,.65,.8);m.parts.body.scale.set(1.45,.85,1.5);add(m.parts.body,new THREE.OctahedronGeometry(.24),0,.38,.23);}
+ else if(kind==='spider'){add(m.parts.abdomen,new THREE.OctahedronGeometry(.28),0,.3,0);}
+ else if(kind==='zombie'||kind==='skeleton'){add(m.parts.body,new THREE.OctahedronGeometry(.16),0,.45,.16);for(const side of ['armL','armR'])add(m.parts[side],new THREE.BoxGeometry(.28,.15,.3),0,.02,0);}
+ else {for(let i=0;i<3;i++)add(m.parts.body,new THREE.ConeGeometry(.09,.25,5),0,.35,(i-1)*.22);}
+}
+
 export class Mob {
   constructor(game, kind, x, y, z) {
     const sp = SPEC[kind]; this.game = game; this.kind = kind; this.sp = sp;
@@ -122,7 +137,7 @@ export class Mob {
     this.walk = 0; this.amp = 0; this.wanderT = 1 + Math.random() * 3; this.wanderDir = this.yaw; this.moving = false;
     this.cool = 0; this.fuse = -1; this.shootT = 1 + Math.random() * 2; this.fireT = 0; this.soundT = 3 + Math.random() * 8; this.age = 0; this.strafe = Math.random() < 0.5 ? 1 : -1;
     const m = kind === 'zombie' || kind === 'skeleton' ? humanoid(kind) : kind === 'creeper' ? creeper() : kind === 'spider' ? spider() : quad(kind);
-    this.group = m.group; this.parts = m.parts; game.scene.add(this.group);
+    nativeDesign(m,kind); this.displayName=nativeNames[kind]; this.group = m.group; this.parts = m.parts; game.scene.add(this.group);
     this.mats = []; this.group.traverse((o) => { if (o.material) this.mats.push(o.material); });
     // blob shadow
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(sp.hw * 1.15, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
