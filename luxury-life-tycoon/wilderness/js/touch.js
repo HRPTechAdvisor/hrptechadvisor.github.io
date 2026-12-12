@@ -35,7 +35,7 @@ export function initTouch(game, player, ui, hooks) {
   lz.addEventListener('pointerup', lend); lz.addEventListener('pointercancel', lend);
   // ---- buttons
   const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); };
-  hold('tbJump', () => { T.jump = true; const now = performance.now(); if (now - (game._lastTapJump || 0) < 300) game.toggleFlight(); game._lastTapJump = now; }, () => { T.jump = false; });
+  hold('tbJump', () => { game.enableFlight(); T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
   hold('tbBreak', () => { T.left = true; }, () => { T.left = false; });
   hold('tbPlace', () => { T.right = true; T.rightPressed = true; }, () => { T.right = false; });
   const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); });
