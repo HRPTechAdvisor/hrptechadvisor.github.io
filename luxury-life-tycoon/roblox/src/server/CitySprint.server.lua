@@ -59,6 +59,8 @@ local function clearRun(player)
     local run = active[player]
     active[player] = nil
     if run and run.seatConnection then run.seatConnection:Disconnect() end
+    if run and run.deathConnection then run.deathConnection:Disconnect() end
+    if run and run.characterConnection then run.characterConnection:Disconnect() end
 end
 local function cancelRun(player, reason)
     clearRun(player)
@@ -99,6 +101,16 @@ for index, position in ipairs(points) do
             run.seatConnection = humanoid.Seated:Connect(function(isSeated)
                 if isSeated and active[player] == run then
                     cancelRun(player,"Sprint cancelled: complete the route on foot")
+                end
+            end)
+            run.deathConnection = humanoid.Died:Connect(function()
+                if active[player] == run then
+                    cancelRun(player,"Sprint expired: character died")
+                end
+            end)
+            run.characterConnection = player.CharacterRemoving:Connect(function(character)
+                if active[player] == run and character == run.character then
+                    cancelRun(player,"Sprint expired: character removed")
                 end
             end)
             player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
