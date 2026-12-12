@@ -55,8 +55,13 @@ local function status(player, value)
     if not active[player] then player:SetAttribute("CitySprintDeadline", nil) end
     player:SetAttribute("CitySprintStatus", value)
 end
-local function cancelRun(player, reason)
+local function clearRun(player)
+    local run = active[player]
     active[player] = nil
+    if run and run.seatConnection then run.seatConnection:Disconnect() end
+end
+local function cancelRun(player, reason)
+    clearRun(player)
     nextStart[player] = os.clock() + START_COOLDOWN
     status(player, reason)
 end
@@ -89,6 +94,13 @@ for index, position in ipairs(points) do
             if active[player] or now < (nextStart[player] or 0) then return end
             nextStart[player] = now + START_COOLDOWN
             active[player] = {started=now,next=2,last=now,lastPosition=player.Character.HumanoidRootPart.Position,character=player.Character,sampleTime=now,samplePosition=player.Character.HumanoidRootPart.Position}
+            local run = active[player]
+            local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+            run.seatConnection = humanoid.Seated:Connect(function(isSeated)
+                if isSeated and active[player] == run then
+                    cancelRun(player,"Sprint cancelled: complete the route on foot")
+                end
+            end)
             player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
             status(player,"Sprint started: find checkpoint 2")
             return
@@ -126,7 +138,7 @@ for index, position in ipairs(points) do
             local previous = records[player]
             mergeRecord(player, elapsed)
             if not previous or elapsed < previous then saveRecord(player.UserId, elapsed) end
-            active[player] = nil
+            clearRun(player)
             status(player,"Finished in "..elapsed.." seconds")
         else
             status(player,"Find checkpoint "..run.next)
@@ -163,7 +175,7 @@ RunService.Heartbeat:Connect(function(dt)
     end
 end)
 Players.PlayerRemoving:Connect(function(player)
-    active[player] = nil
+    clearRun(player)
     records[player] = nil
     nextStart[player] = nil
 end)
