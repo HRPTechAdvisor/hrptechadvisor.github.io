@@ -10,6 +10,8 @@ local nextStart = {}
 local START_COOLDOWN = 5
 local MAX_CHECKPOINT_SPEED = 40
 local CHECKPOINT_RADIUS = 12
+local MAX_SAMPLE_SPEED = 48
+local SAMPLE_TOLERANCE = 4
 local DataStoreService = game:GetService("DataStoreService")
 local store = not RunService:IsStudio() and DataStoreService:GetDataStore("CitySprintRecords_v1") or nil
 local pending = 0
@@ -86,7 +88,7 @@ for index, position in ipairs(points) do
         if index == 1 then
             if active[player] or now < (nextStart[player] or 0) then return end
             nextStart[player] = now + START_COOLDOWN
-            active[player] = {started=now,next=2,last=now,lastPosition=player.Character.HumanoidRootPart.Position,character=player.Character}
+            active[player] = {started=now,next=2,last=now,lastPosition=player.Character.HumanoidRootPart.Position,character=player.Character,sampleTime=now,samplePosition=player.Character.HumanoidRootPart.Position}
             player:SetAttribute("CitySprintDeadline", workspace:GetServerTimeNow()+120)
             status(player,"Sprint started: find checkpoint 2")
             return
@@ -125,10 +127,11 @@ for index, position in ipairs(points) do
         end
     end)
 end
+-- Sample movement between prompts, not only at checkpoint arrival.
 local accumulator = 0
 RunService.Heartbeat:Connect(function(dt)
     accumulator += dt
-    if accumulator < 1 then return end
+    if accumulator < 0.25 then return end
     accumulator = 0
     for player, run in pairs(active) do
         local character = player.Character
@@ -137,6 +140,17 @@ RunService.Heartbeat:Connect(function(dt)
             cancelRun(player,"Sprint expired: character unavailable")
         elseif os.clock()-run.started >= 120 then
             cancelRun(player,"Sprint expired")
+        else
+            local root = character:FindFirstChild("HumanoidRootPart")
+            local now = os.clock()
+            if not root then
+                cancelRun(player,"Sprint expired: character unavailable")
+            elseif (root.Position-run.samplePosition).Magnitude > MAX_SAMPLE_SPEED * (now-run.sampleTime) + SAMPLE_TOLERANCE then
+                cancelRun(player,"Sprint cancelled: movement exceeded limit")
+            else
+                run.samplePosition = root.Position
+                run.sampleTime = now
+            end
         end
     end
 end)
