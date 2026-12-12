@@ -64,7 +64,7 @@ local function near(player, position)
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    return root and humanoid and humanoid.Health > 0 and (root.Position-position).Magnitude <= CHECKPOINT_RADIUS
+    return root and humanoid and humanoid.Health > 0 and not humanoid.SeatPart and (root.Position-position).Magnitude <= CHECKPOINT_RADIUS
 end
 for index, position in ipairs(points) do
     local pad = Instance.new("Part")
@@ -144,6 +144,8 @@ RunService.Heartbeat:Connect(function(dt)
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         if character ~= run.character or not humanoid or humanoid.Health <= 0 then
             cancelRun(player,"Sprint expired: character unavailable")
+        elseif humanoid.SeatPart then
+            cancelRun(player,"Sprint cancelled: complete the route on foot")
         elseif os.clock()-run.started >= 120 then
             cancelRun(player,"Sprint expired")
         else
