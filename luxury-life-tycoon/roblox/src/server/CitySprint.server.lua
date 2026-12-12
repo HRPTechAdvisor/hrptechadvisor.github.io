@@ -9,6 +9,7 @@ local records = {}
 local nextStart = {}
 local START_COOLDOWN = 5
 local MAX_CHECKPOINT_SPEED = 40
+local CHECKPOINT_RADIUS = 12
 local DataStoreService = game:GetService("DataStoreService")
 local store = not RunService:IsStudio() and DataStoreService:GetDataStore("CitySprintRecords_v1") or nil
 local pending = 0
@@ -61,7 +62,7 @@ local function near(player, position)
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    return root and humanoid and humanoid.Health > 0 and (root.Position-position).Magnitude <= 12
+    return root and humanoid and humanoid.Health > 0 and (root.Position-position).Magnitude <= CHECKPOINT_RADIUS
 end
 for index, position in ipairs(points) do
     local pad = Instance.new("Part")
@@ -98,12 +99,14 @@ for index, position in ipairs(points) do
         end
         if run.next ~= index then return end
         local observedPosition = player.Character.HumanoidRootPart.Position
-        local minimumTravel = math.max(0.5, (observedPosition - run.lastPosition).Magnitude / MAX_CHECKPOINT_SPEED)
-        if now-run.last < minimumTravel then return end
+        -- Use both observed travel and the minimum distance between checkpoint zones.
+        local zoneDistance = math.max(0, (points[index] - points[index-1]).Magnitude - 2 * CHECKPOINT_RADIUS)
+        local minimumTravel = math.max(0.5, zoneDistance / MAX_CHECKPOINT_SPEED, (observedPosition - run.lastPosition).Magnitude / MAX_CHECKPOINT_SPEED)
         if now-run.started >= 120 then
             cancelRun(player,"Sprint expired")
             return
         end
+        if now-run.last < minimumTravel then return end
         run.last = now
         run.lastPosition = observedPosition
         run.next += 1
