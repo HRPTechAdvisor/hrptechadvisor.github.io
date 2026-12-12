@@ -4,12 +4,12 @@ import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
 import { Sound } from './audio.js';
-import { Player } from './player.js';
+import { Player } from './player.js?v=skyflight1';
 import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native1';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=inventory4';
+import { initTouch } from './touch.js?v=skyflight1';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
@@ -100,6 +100,9 @@ const game = window.game = {
 };
 game.touchMode = touchMode; game.Mob = Mob; game.sky = sky; game.renderer = renderer; game.weather = weather; weather.game = game;
 const player = game.player = new Player(game);
+game.toggleFlight=()=>{if(game.state!=='play'||game.paused||game.ui.isOpen||player.dead)return;player.flying=!player.flying;player.vy=0;player.fallDist=0;if(game.touch){game.touch.sneak=false;document.getElementById('tbSneak').classList.remove('on');}if(player.flying&&player.onGround){player.vy=4;player.onGround=false;}game.ui.toast(player.flying?'Skyflight enabled — jump to rise, sneak to descend':'Skyflight disabled — gravity restored');};
+const flightButton=document.createElement('button');flightButton.style.cssText='position:fixed;left:10px;top:172px;z-index:18;background:#203e49;color:#d5f4eb;border:1px solid #a98b63;border-radius:8px;padding:9px;display:none;touch-action:manipulation';flightButton.addEventListener('pointerdown',e=>e.stopPropagation());flightButton.onclick=()=>game.toggleFlight();document.body.append(flightButton);
+setInterval(()=>{flightButton.style.display=game.state==='play'&&!game.paused&&!game.ui.isOpen&&!player.dead?'block':'none';flightButton.textContent=player.flying?'FLIGHT ON · F':'FLY · F';},200);
 const ui = game.ui = new UI(game);
 sound.musicOn = !!settings.music;
 
@@ -189,9 +192,10 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyQ') { const s = player.held(); if (s) { const n = e.ctrlKey ? s.n : 1; const p = player, cp = Math.cos(p.pitch); game.spawnItem(s.id, n, p.x, p.eyeY - 0.3, p.z, s.d, [-Math.sin(p.yaw) * cp * 5, Math.sin(p.pitch) * 5 + 1.5, -Math.cos(p.yaw) * cp * 5]); s.n -= n; if (s.n <= 0) p.inv[p.sel] = null; ui.dirtyInv = true; } }
   if (e.code === 'Space') {
     e.preventDefault(); const now = performance.now();
-    if (player.creative && now - lastSpace < 300) { player.flying = !player.flying; player.vy = 0; ui.toast(player.flying ? 'Flying on' : 'Flying off'); }
-    lastSpace = now;
+    if (!e.repeat && now - lastSpace < 300) game.toggleFlight();
+    if (!e.repeat) lastSpace = now;
   }
+  if (e.code === 'KeyF' && !e.repeat) { game.toggleFlight(); e.preventDefault(); }
   if (e.code === 'Tab') e.preventDefault();
 });
 document.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -321,7 +325,7 @@ function startGame(cont, id) {
     game.env.tod = 0.05;
   }
   player.creative = settings.mode === 'c'; player.flying = false;
-  if (!save) { if (player.creative) ui.toast('Creative: double-tap Space to fly'); }
+  if (!save) { ui.toast('Skyflight: F or double-tap jump to fly'); }
   const px = player.x, pz = player.z; const need = 3; let frames = 0;
   const prime = () => {
     world.update(px, pz, 40); world.flushUrgent();
