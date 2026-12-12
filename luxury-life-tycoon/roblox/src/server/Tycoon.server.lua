@@ -215,15 +215,20 @@ local function add(p)
  s.leaseDeadline=data.lease
  s.ready=true
  if p.Parent~=Players or shuttingDown then
- s.closing=true
+ s.closing=true;s.releaseInProgress=true
  save(p,true);if states[p]==s then states[p]=nil end
  end
 end
 Players.PlayerAdded:Connect(add)
 Players.PlayerRemoving:Connect(function(p)
  local s=states[p]
- if not s or not s.ready or s.closing then return end
- s.closing=true
+ if not s or not s.ready then return end
+ -- Expired sessions are already closed; remove their state without attempting a stale write.
+ if s.closing then
+ if not s.saving and not s.releaseInProgress and states[p]==s then states[p]=nil end
+ return
+ end
+ s.closing=true;s.releaseInProgress=true
  while s.saving do task.wait(.1) end
  save(p,true);if states[p]==s then states[p]=nil end
 end)
@@ -238,7 +243,7 @@ game:BindToClose(function()
  local pending=0
  for p,s in pairs(states) do
  if s.ready and not s.closing then
- s.closing=true;pending+=1
+ s.closing=true;s.releaseInProgress=true;pending+=1
  task.spawn(function()
  while s.saving do task.wait(.1) end
  save(p,true);if states[p]==s then states[p]=nil end;pending-=1
@@ -248,6 +253,10 @@ game:BindToClose(function()
  local deadline=os.clock()+25
  while os.clock()<deadline do
  -- PlayerRemoving and in-flight loads also own shutdown work.
+ -- Expired sessions have no valid lease to release; do not stall shutdown on them.
+ for player,state in pairs(states) do
+ if state.closing and not state.releaseInProgress and not state.saving then states[player]=nil end
+ end
  if pending==0 and next(states)==nil then break end
  task.wait(.1)
  end
