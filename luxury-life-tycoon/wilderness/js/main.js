@@ -9,7 +9,7 @@ import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native1';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=skyflight1';
+import { initTouch } from './touch.js?v=skyflight2';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
@@ -29,7 +29,7 @@ const sound = new Sound();
 const weather = new Weather(scene, null);
 
 const touchMode = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window || navigator.maxTouchPoints > 1;
-const settings = Object.assign({ render: touchMode ? 5 : 7, fov: 75, vol: 70, music: 1, sens: 100, mode: 's', diff: 1 }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY) || '{}'); } catch (e) { return {}; } })());
+const settings = Object.assign({ render: touchMode ? 5 : 7, fov: 110, vol: 70, music: 1, sens: 250, mode: 's', diff: 1 }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY) || '{}'); } catch (e) { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {} };
 
 // ---------------------------------------------------------------- game object
@@ -100,6 +100,7 @@ const game = window.game = {
 };
 game.touchMode = touchMode; game.Mob = Mob; game.sky = sky; game.renderer = renderer; game.weather = weather; weather.game = game;
 const player = game.player = new Player(game);
+game.enableFlight=()=>{if(!player.flying)game.toggleFlight();};
 game.toggleFlight=()=>{if(game.state!=='play'||game.paused||game.ui.isOpen||player.dead)return;player.flying=!player.flying;player.vy=0;player.fallDist=0;if(game.touch){game.touch.sneak=false;document.getElementById('tbSneak').classList.remove('on');}if(player.flying&&player.onGround){player.vy=4;player.onGround=false;}game.ui.toast(player.flying?'Skyflight enabled — jump to rise, sneak to descend':'Skyflight disabled — gravity restored');};
 const flightButton=document.createElement('button');flightButton.style.cssText='position:fixed;left:10px;top:172px;z-index:18;background:#203e49;color:#d5f4eb;border:1px solid #a98b63;border-radius:8px;padding:9px;display:none;touch-action:manipulation';flightButton.addEventListener('pointerdown',e=>e.stopPropagation());flightButton.onclick=()=>game.toggleFlight();document.body.append(flightButton);
 setInterval(()=>{flightButton.style.display=game.state==='play'&&!game.paused&&!game.ui.isOpen&&!player.dead?'block':'none';flightButton.textContent=player.flying?'FLIGHT ON · F':'FLY · F';},200);
@@ -310,6 +311,7 @@ function startGame(cont, id) {
   else { basePlayed = 0; currentId = 'w' + Date.now().toString(36); const n = loadIndex().length + 1; currentName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : 'World ' + n; }
   game.difficulty = [0, 1, 1.5][settings.diff];
   if (touchMode) { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
+  settings.sens=250;settings.fov=110;$('pSens').value=250;$('pFov').value=110;$('pFovV').textContent=110;saveSettings();
   $('menu').style.display = 'none'; $('loading').style.display = 'flex'; game.state = 'loading'; disposeMenuWorld(); camera.fov = settings.fov; camera.updateProjectionMatrix();
   const world = game.world = new World(seed, scene, mats);
   world.setRadius(settings.render); world.maxGen = 40; world.maxMesh = 40;
@@ -380,7 +382,7 @@ function trySpawnHostile() {
 }
 
 // ---------------------------------------------------------------- main loop
-let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, camY = 1.62, fovNow = 75, rollNow = 0;
+let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, camY = 1.62, fovNow = 110, rollNow = 0;
 const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, left: false, right: false, rightPressed: false };
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
@@ -410,10 +412,11 @@ function frame(now) {
   if (active) {
     const open = ui.isOpen || player.dead;
     input.fwd = open ? 0 : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); input.strafe = open ? 0 : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-    input.jump = !open && !!keys.Space; input.sneak = !open && (!!keys.KeyC || !!keys.ControlLeft); input.sprint = !open && (!!keys.ShiftLeft || !!keys.ShiftRight);
+    if(!open && keys.ArrowUp) game.enableFlight();
+    input.jump = !open && !!(keys.Space || keys.ArrowUp); input.sneak = !open && (!!keys.KeyC || !!keys.ControlLeft || !!keys.ArrowDown); input.sprint = !open && (!!keys.ShiftLeft || !!keys.ShiftRight);
     input.left = !open && mouseL && controlOn(); input.right = !open && mouseR && controlOn(); input.rightPressed = rightPressed && !open; rightPressed = false;
     if (!open && lockFail && !locked() && mouseIn && !game.touchMode) { const dz = (v) => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * (a - 0.12) / 0.88; }; const nx = (mouseX - innerWidth / 2) / (innerWidth / 2), ny = (mouseY - innerHeight / 2) / (innerHeight / 2); player.yaw -= dz(nx) * 3.0 * dt * settings.sens / 100; player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch - dz(ny) * 2.0 * dt * settings.sens / 100)); }
-    if (!open && (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch + ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)) * 1.6 * dt)); }
+    if (!open && (keys.ArrowLeft || keys.ArrowRight)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; }
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
     player.update(dt, input); player.updateInteraction(dt, input);
@@ -452,7 +455,7 @@ function frame(now) {
   const bobY = Math.abs(Math.sin(player.bob)) * 0.05 * ampBob, bobX = Math.sin(player.bob) * 0.03 * ampBob;
   const sh = game.shake || 0; game.shake = Math.max(0, sh - dt * 1.5);
   camera.position.set(player.x, player.y + camY + bobY + (player.dead ? -1 : 0) + (Math.random() - 0.5) * sh * 0.25, player.z);
-  const targetFov = settings.fov + (player.sprinting && Math.hypot(player.vx, player.vz) > 4 ? 8 : 0) + (player.flying && player.sprinting ? 12 : 0);
+  const targetFov = Math.min(110, settings.fov + (player.sprinting && Math.hypot(player.vx, player.vz) > 4 ? 8 : 0) + (player.flying && player.sprinting ? 12 : 0));
   fovNow += (targetFov - fovNow) * Math.min(1, dt * 8); if (Math.abs(camera.fov - fovNow) > 0.01) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
   rollNow += (((player.hurtFlash > 0 ? Math.sin(player.hurtFlash * 30) * player.hurtFlash * 0.08 : 0) + (player.dead ? 0.6 : 0) + bobX * 0.4) - rollNow) * Math.min(1, dt * 12);
   camera.rotation.order = 'YXZ'; camera.rotation.set(player.pitch, player.yaw, rollNow);
