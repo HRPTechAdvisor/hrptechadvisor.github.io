@@ -116,7 +116,7 @@ export class Player {
       if (!ground(this.x, this.z)) { this.z = sz0; this.vz = 0; }
       if (!this.onGround && this.vy <= 0) { /* recheck ground */ this.onGround = w.collides(this.x, this.y - 0.05, this.z, this.hw, 0.02); }
     } else w.moveEntity(this, this.vx * dt, this.vy * dt, this.vz * dt);
-    if (this.flying && this.onGround) this.flying = false;
+    // Flight remains enabled on ground until explicitly toggled.
     // fall damage
     if (!this.onGround && this.vy < 0 && !this.inWater && !this.flying) this.fallDist += py0 - this.y;
     if (this.onGround || this.inWater || this.flying) {
