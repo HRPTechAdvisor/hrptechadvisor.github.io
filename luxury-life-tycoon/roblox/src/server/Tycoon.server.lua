@@ -314,7 +314,11 @@ RunService.Heartbeat:Connect(function(dt)
  for player,car in pairs(cars) do
  local seat=car.seat
  local occupant=seat.Occupant
- if occupant and active(states[player]) and occupant.Health>0 and Players:GetPlayerFromCharacter(occupant.Parent)==player then
+ -- Expired sessions must not retain a vehicle or trap a seated character.
+ if not active(states[player]) then
+ if occupant then occupant.Sit=false end
+ removeCar(player)
+ elseif occupant and occupant.Health>0 and Players:GetPlayerFromCharacter(occupant.Parent)==player then
  local step=math.min(dt,.05)
  local cf=seat.CFrame*CFrame.Angles(0,-seat.SteerFloat*step*1.6,0)
  local delta=cf.LookVector*seat.ThrottleFloat*car.speed*math.min(dt,.05)
