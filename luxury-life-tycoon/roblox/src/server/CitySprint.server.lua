@@ -108,6 +108,12 @@ for index, position in ipairs(points) do
             cancelRun(player,"Sprint expired")
             return
         end
+        -- Validate the final unsampled movement segment before accepting a checkpoint.
+        -- Otherwise a teleport immediately before the prompt can bypass Heartbeat.
+        if (observedPosition-run.samplePosition).Magnitude > MAX_SAMPLE_SPEED * (now-run.sampleTime) + SAMPLE_TOLERANCE then
+            cancelRun(player,"Sprint cancelled: movement exceeded limit")
+            return
+        end
         if now-run.last < minimumTravel then return end
         run.last = now
         run.lastPosition = observedPosition
