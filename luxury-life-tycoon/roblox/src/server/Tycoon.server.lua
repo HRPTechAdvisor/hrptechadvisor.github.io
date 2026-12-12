@@ -18,7 +18,10 @@ local function nearby(p,pos,radius)
 end
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
-local store=DataStoreService:GetDataStore("LuxuryLife_v1")
+local studio=game:GetService("RunService"):IsStudio()
+-- Explicit opt-in uses a separate namespace; never touch production saves from Studio.
+local studioPersistence=studio and game:GetAttribute("TestPersistence")==true
+local store=DataStoreService:GetDataStore(studio and "LuxuryLife_StudioTest_v1" or "LuxuryLife_v1")
 -- Unique lease token per player join, including rapid rejoins to this server.
 local function save(p,release)
  local s=states[p]
@@ -181,7 +184,7 @@ local function add(p)
  local s={cash=100,owned={},deliveries=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
- if game:GetService("RunService"):IsStudio() then s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return end
+ if studio and not studioPersistence then s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
@@ -254,6 +257,11 @@ local function removeCar(player)
  if car then car.model:Destroy();cars[player]=nil end
 end
 Players.PlayerRemoving:Connect(removeCar)
+local function watchCarLifecycle(player)
+ player.CharacterRemoving:Connect(function() removeCar(player) end)
+end
+Players.PlayerAdded:Connect(watchCarLifecycle)
+for _,player in ipairs(Players:GetPlayers()) do watchCarLifecycle(player) end
 local function spawnCar(player,id)
  local s=states[player]
  if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
