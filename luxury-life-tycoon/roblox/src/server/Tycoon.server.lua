@@ -172,7 +172,7 @@ end
 task.spawn(function()
  while task.wait(.5) do
  for player,state in pairs(states) do
- if state.ready then guardInterior(player,state) end
+ guardInterior(player,state)
  end
  end
 end)
@@ -277,12 +277,18 @@ for _,player in ipairs(Players:GetPlayers()) do watchCarLifecycle(player) end
 local function spawnCar(player,id)
  local s=states[player]
  if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
+ local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.SeatPart then return end
  if id<8 or id>10 then return end
  if s.lastCar and os.clock()-s.lastCar<5 then return end
  s.lastCar=os.clock()
  removeCar(player)
  local model=Instance.new("Model");model.Name="PersonalCar_"..player.UserId
  local pos=locations[id]+Vector3.new(0,0,8)
+ local clearance=OverlapParams.new();clearance.FilterType=Enum.RaycastFilterType.Exclude;clearance.FilterDescendantsInstances={player.Character};clearance.RespectCanCollide=true
+ for _,obstacle in ipairs(workspace:GetPartBoundsInBox(CFrame.new(pos+Vector3.new(0,.25,0)),Vector3.new(6,1.5,10),clearance)) do
+ if obstacle.CanCollide then model:Destroy();return end
+ end
  local seat=Instance.new("VehicleSeat");seat.Name="Driver";seat.Size=Vector3.new(3,1,3);seat.Anchored=true;seat.CFrame=CFrame.new(pos);seat.Parent=model
  model.PrimaryPart=seat
  local function piece(name,offset,size,color)
