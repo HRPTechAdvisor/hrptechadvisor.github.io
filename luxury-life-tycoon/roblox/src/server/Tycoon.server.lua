@@ -281,14 +281,17 @@ local function spawnCar(player,id)
  if not humanoid or humanoid.SeatPart then return end
  if id<8 or id>10 then return end
  if s.lastCar and os.clock()-s.lastCar<5 then return end
- s.lastCar=os.clock()
- removeCar(player)
- local model=Instance.new("Model");model.Name="PersonalCar_"..player.UserId
+ local previous=cars[player]
+ -- Do not replace a vehicle while anyone occupies it.
+ if previous and previous.seat.Occupant then return end
  local pos=locations[id]+Vector3.new(0,0,8)
- local clearance=OverlapParams.new();clearance.FilterType=Enum.RaycastFilterType.Exclude;clearance.FilterDescendantsInstances={player.Character};clearance.RespectCanCollide=true
+ local excluded={player.Character}
+ if previous then table.insert(excluded,previous.model) end
+ local clearance=OverlapParams.new();clearance.FilterType=Enum.RaycastFilterType.Exclude;clearance.FilterDescendantsInstances=excluded;clearance.RespectCanCollide=true
  for _,obstacle in ipairs(workspace:GetPartBoundsInBox(CFrame.new(pos+Vector3.new(0,.25,0)),Vector3.new(6,1.5,10),clearance)) do
- if obstacle.CanCollide then model:Destroy();return end
+ if obstacle.CanCollide then return end
  end
+ local model=Instance.new("Model");model.Name="PersonalCar_"..player.UserId
  local seat=Instance.new("VehicleSeat");seat.Name="Driver";seat.Size=Vector3.new(3,1,3);seat.Anchored=true;seat.CFrame=CFrame.new(pos);seat.Parent=model
  model.PrimaryPart=seat
  local function piece(name,offset,size,color)
@@ -299,7 +302,9 @@ local function spawnCar(player,id)
  piece("Wheel",Vector3.new(x,-.8,z),Vector3.new(1,2,2),Color3.fromRGB(25,25,30))
  end end
  model.Parent=workspace
+ removeCar(player)
  cars[player]={model=model,seat=seat,speed=({32,45,58})[id-7]}
+ s.lastCar=os.clock()
  seat:GetPropertyChangedSignal("Occupant"):Connect(function()
  local occupant=seat.Occupant
  if occupant and Players:GetPlayerFromCharacter(occupant.Parent)~=player then occupant.Sit=false end
