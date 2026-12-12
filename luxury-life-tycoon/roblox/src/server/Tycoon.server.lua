@@ -161,18 +161,18 @@ local function guardInterior(player,state)
  local offset=root.Position-room.center
  if math.abs(offset.X)<=25 and math.abs(offset.Z)<=16 and offset.Y>=-2 and offset.Y<=12 then
  if not active(state) or not state.owned[tostring(id)] or state.interior~=id then
- state.interior=nil
+ if state then state.interior=nil end
  character:PivotTo(CFrame.new(locations[id]+Vector3.new(0,3,0)))
  end
  return
  end
  end
- state.interior=nil
+ if state then state.interior=nil end
 end
 task.spawn(function()
  while task.wait(.5) do
- for player,state in pairs(states) do
- guardInterior(player,state)
+ for _,player in ipairs(Players:GetPlayers()) do
+ guardInterior(player,states[player])
  end
  end
 end)
