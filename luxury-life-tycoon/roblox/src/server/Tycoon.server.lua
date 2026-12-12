@@ -148,6 +148,31 @@ for id=5,7 do
  end)
 end
 -- Shared showroom interiors are owner-gated, not separate per-player instances.
+-- Reset stale interior state on respawn and eject unauthorized arrivals.
+-- Shared rooms remain accessible to all owners of the corresponding property.
+local function guardInterior(player,state)
+ local character=player.Character
+ local root=character and character:FindFirstChild("HumanoidRootPart")
+ if not root then return end
+ for id,room in pairs(interiors) do
+ local offset=root.Position-room.center
+ if math.abs(offset.X)<=25 and math.abs(offset.Z)<=16 and offset.Y>=-2 and offset.Y<=12 then
+ if not active(state) or not state.owned[tostring(id)] or state.interior~=id then
+ state.interior=nil
+ character:PivotTo(CFrame.new(locations[id]+Vector3.new(0,3,0)))
+ end
+ return
+ end
+ end
+ state.interior=nil
+end
+task.spawn(function()
+ while task.wait(.5) do
+ for player,state in pairs(states) do
+ if state.ready then guardInterior(player,state) end
+ end
+ end
+end)
 
 local shuttingDown=false
 local function add(p)
