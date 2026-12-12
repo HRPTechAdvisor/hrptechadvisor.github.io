@@ -184,7 +184,10 @@ local function add(p)
  local s={cash=100,owned={},deliveries=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
- if studio and not studioPersistence then s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return end
+ if studio and not studioPersistence then
+ if p.Parent~=Players or shuttingDown then states[p]=nil;return end
+ s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return
+ end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
@@ -219,7 +222,7 @@ end
 Players.PlayerAdded:Connect(add)
 Players.PlayerRemoving:Connect(function(p)
  local s=states[p]
- if not s or not s.ready then return end
+ if not s or not s.ready or s.closing then return end
  s.closing=true
  while s.saving do task.wait(.1) end
  save(p,true);if states[p]==s then states[p]=nil end
@@ -373,7 +376,7 @@ task.spawn(function()
  if job then
  local now=os.clock()
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
+ if not active(s) or now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
  s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
  p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
