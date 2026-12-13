@@ -66,6 +66,15 @@ local function save(p,release)
  end
  return ok and result~=nil
 end
+-- Retry final saves only while the original lease is still valid.
+local function releaseSave(p,s)
+ for attempt=1,3 do
+ if save(p,true) then return true end
+ if s.localOnly or os.time()>=(s.leaseDeadline or 0) then break end
+ if attempt<3 then task.wait(attempt) end
+ end
+ return false
+end
 local function part(name,pos,size,color)
  local p=Instance.new("Part")
  p.Name=name;p.Anchored=true;p.Position=pos;p.Size=size;p.Color=color;p.Parent=workspace
@@ -230,7 +239,7 @@ local function add(p)
  s.ready=true
  if p.Parent~=Players or shuttingDown then
  s.closing=true;s.releaseInProgress=true
- save(p,true);if states[p]==s then states[p]=nil end
+ releaseSave(p,s);if states[p]==s then states[p]=nil end
  end
 end
 Players.PlayerAdded:Connect(add)
@@ -244,7 +253,7 @@ Players.PlayerRemoving:Connect(function(p)
  end
  s.closing=true;s.releaseInProgress=true
  while s.saving do task.wait(.1) end
- save(p,true);if states[p]==s then states[p]=nil end
+ releaseSave(p,s);if states[p]==s then states[p]=nil end
 end)
 for _,p in ipairs(Players:GetPlayers()) do task.spawn(add,p) end
 task.spawn(function()
@@ -260,7 +269,7 @@ game:BindToClose(function()
  s.closing=true;s.releaseInProgress=true;pending+=1
  task.spawn(function()
  while s.saving do task.wait(.1) end
- save(p,true);if states[p]==s then states[p]=nil end;pending-=1
+ releaseSave(p,s);if states[p]==s then states[p]=nil end;pending-=1
  end)
  end
  end
@@ -400,8 +409,9 @@ for id,pos in ipairs(destinations) do
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
- s.deliveries=math.min(1000000000,(s.deliveries or 0)+1)
- local bonus=s.deliveries%5==0 and s.deliveries<1000000000 and 500 or 0
+ local previousDeliveries=s.deliveries or 0
+ s.deliveries=math.min(1000000000,previousDeliveries+1)
+ local bonus=s.deliveries>previousDeliveries and s.deliveries%5==0 and 500 or 0
  s.cash=math.min(1e12,s.cash+250+bonus)
  p:SetAttribute("LifetimeDeliveries",s.deliveries)
  p:SetAttribute("DeliveryStatus",bonus>0 and "Delivered! +$750 (loyalty bonus)" or "Delivered! +$250")
