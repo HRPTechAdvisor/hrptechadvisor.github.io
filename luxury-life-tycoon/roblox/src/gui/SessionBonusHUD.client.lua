@@ -1,0 +1,42 @@
+-- Original HRP Game Studios session bonus HUD.
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local gui = Instance.new("ScreenGui")
+gui.Name = "HRPSessionBonusHUD"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 8
+gui.Parent = playerGui
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(1, 0)
+panel.Position = UDim2.new(1, -12, 0, 12)
+panel.Size = UDim2.fromOffset(190, 66)
+panel.BackgroundColor3 = Color3.fromRGB(24, 29, 40)
+panel.BackgroundTransparency = 0.12
+panel.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = panel
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, -20, 1, -16)
+label.Position = UDim2.fromOffset(10, 8)
+label.BackgroundTransparency = 1
+label.TextColor3 = Color3.fromRGB(240, 230, 190)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 14
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.TextWrapped = true
+label.Parent = panel
+local function refresh()
+    local credits = player:GetAttribute("SessionBonusCredits")
+    local seconds = player:GetAttribute("SessionBonusSeconds")
+    if typeof(credits) ~= "number" or typeof(seconds) ~= "number" then
+        label.Text = "Session bonus: loading..."
+        return
+    end
+    seconds = math.max(0, math.floor(seconds))
+    label.Text = string.format("Session bonus: %d credits\nNext reward: %d:%02d", credits, math.floor(seconds / 60), seconds % 60)
+end
+player:GetAttributeChangedSignal("SessionBonusCredits"):Connect(refresh)
+player:GetAttributeChangedSignal("SessionBonusSeconds"):Connect(refresh)
+refresh()
