@@ -38,14 +38,27 @@ label.TextYAlignment = Enum.TextYAlignment.Center
 label.Parent = panel
 local function refresh()
     local credits = player:GetAttribute("SessionBonusCredits")
+    local deadline = player:GetAttribute("SessionBonusDeadline")
     local seconds = player:GetAttribute("SessionBonusSeconds")
+    if typeof(deadline) == "number" then
+        seconds = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
+    end
     if typeof(credits) ~= "number" or typeof(seconds) ~= "number" then
         label.Text = "Session bonus: loading..."
         return
     end
     seconds = math.max(0, math.floor(seconds))
-    label.Text = string.format("Session bonus: %d credits\nNext reward: %d:%02d", credits, math.floor(seconds / 60), seconds % 60)
+    local nextText = string.format("Session bonus: %d credits\nNext reward: %d:%02d", credits, math.floor(seconds / 60), seconds % 60)
+    if label.Text ~= nextText then label.Text = nextText end
 end
 player:GetAttributeChangedSignal("SessionBonusCredits"):Connect(refresh)
 player:GetAttributeChangedSignal("SessionBonusSeconds"):Connect(refresh)
+player:GetAttributeChangedSignal("SessionBonusDeadline"):Connect(refresh)
 refresh()
+-- Local clock rendering avoids depending on per-second server replication.
+task.spawn(function()
+    while gui.Parent do
+        task.wait(0.25)
+        if gui.Parent then refresh() end
+    end
+end)
