@@ -15,7 +15,6 @@ local function start(player)
     local state = { nextReward = os.clock() + INTERVAL, credits = 0 }
     sessions[player] = state
     player:SetAttribute("SessionBonusCredits", 0)
-    player:SetAttribute("SessionBonusSeconds", INTERVAL)
     publishDeadline(player, state)
 end
 
@@ -38,7 +37,6 @@ while true do
                 player:SetAttribute("SessionBonusCredits", state.credits)
                 publishDeadline(player, state)
             end
-            player:SetAttribute("SessionBonusSeconds", math.max(0, math.ceil(state.nextReward - now)))
         end
     end
 end
