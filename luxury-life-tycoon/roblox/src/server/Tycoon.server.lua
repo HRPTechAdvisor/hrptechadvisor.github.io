@@ -35,6 +35,15 @@ local function applySessionBonus(p,s)
  end
  end
 end
+-- Use elapsed monotonic time so scheduler delays do not erase passive income.
+local function settleIncome(s,now)
+ local elapsed=math.max(0,math.floor(now-(s.incomeClock or now)))
+ if elapsed==0 then return end
+ s.incomeClock=(s.incomeClock or now)+elapsed
+ local rate=0
+ for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3] end
+ s.cash=math.min(1e12,s.cash+rate*elapsed)
+end
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
@@ -42,6 +51,7 @@ local function save(p,release)
  if s.localOnly then return true end
  -- Capture earned rewards before any autosave or final release snapshot.
  applySessionBonus(p,s)
+ settleIncome(s,os.clock())
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
@@ -112,6 +122,7 @@ for i,item in ipairs(catalog) do
  prompt.Triggered:Connect(function(player)
  local s=states[player]
  if active(s) and nearby(player,entrance,12) and not s.owned[tostring(i)] and s.cash>=item[2] then
+ settleIncome(s,os.clock())
  s.cash-=item[2];s.owned[tostring(i)]=true
  end
  end)
@@ -209,7 +220,7 @@ local function add(p)
  -- Studio-only local saves allow safe offline playtests without API access.
  if studio and not studioPersistence then
  if p.Parent~=Players or shuttingDown then states[p]=nil;return end
- s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return
+ s.incomeClock=os.clock();s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return
  end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
@@ -236,6 +247,7 @@ local function add(p)
  if count and count==count and math.abs(count)~=math.huge then s.deliveries=math.clamp(math.floor(count),0,1000000000) end
  p:SetAttribute("LifetimeDeliveries",s.deliveries)
  s.leaseDeadline=data.lease
+ s.incomeClock=os.clock()
  s.ready=true
  if p.Parent~=Players or shuttingDown then
  s.closing=true;s.releaseInProgress=true
@@ -442,7 +454,7 @@ remote.OnServerInvoke=function(p,action,id)
  if action=="work" then performWork(p)
  elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
  local item=catalog[id]
- if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then s.cash-=item[2];s.owned[tostring(id)]=true end
+ if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then settleIncome(s,os.clock());s.cash-=item[2];s.owned[tostring(id)]=true end
  end
  return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
 end
@@ -454,7 +466,7 @@ while task.wait(1) do
  end
  if active(s) then
  applySessionBonus(p,s)
- for id in pairs(s.owned) do s.cash=math.min(1e12,s.cash+catalog[tonumber(id)][3]) end
+ settleIncome(s,os.clock())
  end
  end
 end
