@@ -68,7 +68,7 @@ local function save(p,release)
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,incomeRemainder=s.incomeRemainder or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
  local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
@@ -248,6 +248,8 @@ local function add(p)
  local loadedCash=tonumber(data.cash)
  if not loadedCash or loadedCash~=loadedCash or math.abs(loadedCash)==math.huge then loadedCash=100 end
  s.cash=math.clamp(math.floor(loadedCash),0,1e12)
+ local remainder=data.incomeRemainder
+ s.incomeRemainder=type(remainder)=="number" and remainder>=0 and remainder<1 and s.cash<1e12 and remainder or 0
  if type(data.owned)=="table" then
  for id,value in pairs(data.owned) do
  local index=type(id)=="string" and tonumber(id) or nil
