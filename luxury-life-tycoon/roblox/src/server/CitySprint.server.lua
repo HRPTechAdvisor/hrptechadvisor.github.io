@@ -15,6 +15,9 @@ local SAMPLE_TOLERANCE = 4
 local DataStoreService = game:GetService("DataStoreService")
 local store = not RunService:IsStudio() and DataStoreService:GetDataStore("CitySprintRecords_v1") or nil
 local pending = 0
+-- Coalesce concurrent improvements per user to avoid flooding DataStore.
+local queuedRecords = {}
+local savingUsers = {}
 local function valid(value)
     return type(value) == "number" and value >= 0 and value <= 120
 end
@@ -39,18 +42,30 @@ end
 Players.PlayerAdded:Connect(loadRecord)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(loadRecord, player) end
 local function saveRecord(userId, value)
-    if not store then return end
+    if not store or not valid(value) then return end
+    queuedRecords[userId] = math.min(queuedRecords[userId] or math.huge, value)
+    if savingUsers[userId] then return end
+    savingUsers[userId] = true
     pending += 1
     task.spawn(function()
-        for attempt = 1, 3 do
-            local ok = pcall(function()
-                store:UpdateAsync(tostring(userId), function(old)
-                    return valid(old) and math.min(old, value) or value
+        while queuedRecords[userId] do
+            local target = queuedRecords[userId]
+            queuedRecords[userId] = nil
+            for attempt = 1, 3 do
+                local ok = pcall(function()
+                    store:UpdateAsync(tostring(userId), function(old)
+                        return valid(old) and math.min(old, target) or target
+                    end)
                 end)
-            end)
-            if ok then break end
-            if attempt == 3 then warn("City Sprint record save failed") else task.wait(attempt) end
+                if ok then break end
+                if attempt == 3 then
+                    warn("City Sprint record save failed")
+                else
+                    task.wait(attempt)
+                end
+            end
         end
+        savingUsers[userId] = nil
         pending -= 1
     end)
 end
