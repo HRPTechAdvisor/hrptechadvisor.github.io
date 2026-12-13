@@ -429,6 +429,16 @@ while task.wait(1) do
  p:Kick("Save connection expired. Please rejoin to protect your progress.")
  end
  if active(s) then
+ -- SessionRewards is a server script; client attribute edits do not replicate here.
+ -- Track the cumulative total per join so each earned bonus is credited once.
+ local earned=p:GetAttribute("SessionBonusCredits")
+ if typeof(earned)=="number" and earned==earned and earned>=0 and earned<=1e12 and earned%100==0 then
+ local previous=s.sessionBonusApplied or 0
+ if earned>previous then
+ s.cash=math.min(1e12,s.cash+earned-previous)
+ s.sessionBonusApplied=earned
+ end
+ end
  for id in pairs(s.owned) do s.cash=math.min(1e12,s.cash+catalog[tonumber(id)][3]) end
  end
  end
