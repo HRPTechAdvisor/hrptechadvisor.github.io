@@ -25,8 +25,10 @@ while true do
     for player, state in pairs(sessions) do
         if player.Parent == Players then
             if now >= state.nextReward then
-                state.credits += REWARD
-                state.nextReward = now + INTERVAL
+                -- Preserve earned intervals across scheduler stalls without countdown drift.
+                local earned = math.floor((now - state.nextReward) / INTERVAL) + 1
+                state.credits += REWARD * earned
+                state.nextReward += INTERVAL * earned
                 player:SetAttribute("SessionBonusCredits", state.credits)
             end
             player:SetAttribute("SessionBonusSeconds", math.max(0, math.ceil(state.nextReward - now)))
