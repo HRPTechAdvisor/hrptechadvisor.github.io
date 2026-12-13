@@ -23,11 +23,25 @@ local studio=game:GetService("RunService"):IsStudio()
 local studioPersistence=studio and game:GetAttribute("TestPersistence")==true
 local store=DataStoreService:GetDataStore(studio and "LuxuryLife_StudioTest_v1" or "LuxuryLife_v1")
 -- Unique lease token per player join, including rapid rejoins to this server.
+local function applySessionBonus(p,s)
+ -- SessionRewards is a server script; client attribute edits do not replicate here.
+ -- Track the cumulative total per join so each earned bonus is credited once.
+ local earned=p:GetAttribute("SessionBonusCredits")
+ if typeof(earned)=="number" and earned==earned and earned>=0 and earned<=1e12 and earned%100==0 then
+ local previous=s.sessionBonusApplied or 0
+ if earned>previous then
+ s.cash=math.min(1e12,s.cash+earned-previous)
+ s.sessionBonusApplied=earned
+ end
+ end
+end
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
  if not s.localOnly and os.time()>=(s.leaseDeadline or 0) then return false end
  if s.localOnly then return true end
+ -- Capture earned rewards before any autosave or final release snapshot.
+ applySessionBonus(p,s)
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
@@ -429,16 +443,7 @@ while task.wait(1) do
  p:Kick("Save connection expired. Please rejoin to protect your progress.")
  end
  if active(s) then
- -- SessionRewards is a server script; client attribute edits do not replicate here.
- -- Track the cumulative total per join so each earned bonus is credited once.
- local earned=p:GetAttribute("SessionBonusCredits")
- if typeof(earned)=="number" and earned==earned and earned>=0 and earned<=1e12 and earned%100==0 then
- local previous=s.sessionBonusApplied or 0
- if earned>previous then
- s.cash=math.min(1e12,s.cash+earned-previous)
- s.sessionBonusApplied=earned
- end
- end
+ applySessionBonus(p,s)
  for id in pairs(s.owned) do s.cash=math.min(1e12,s.cash+catalog[tonumber(id)][3]) end
  end
  end
