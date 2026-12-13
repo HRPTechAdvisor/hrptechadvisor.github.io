@@ -25,8 +25,16 @@ local function mergeRecord(player, value)
 end
 local function loadRecord(player)
     if not store then return end
-    local ok, value = pcall(function() return store:GetAsync(tostring(player.UserId)) end)
-    if ok then mergeRecord(player, value) else warn("City Sprint record load failed") end
+    for attempt = 1, 3 do
+        if player.Parent ~= Players then return end
+        local ok, value = pcall(function() return store:GetAsync(tostring(player.UserId)) end)
+        if ok then
+            mergeRecord(player, value)
+            return
+        end
+        if attempt < 3 then task.wait(attempt) end
+    end
+    warn("City Sprint record load failed after three attempts")
 end
 Players.PlayerAdded:Connect(loadRecord)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(loadRecord, player) end
