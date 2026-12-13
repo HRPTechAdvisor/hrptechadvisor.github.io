@@ -37,12 +37,15 @@ local function applySessionBonus(p,s)
 end
 -- Use elapsed monotonic time so scheduler delays do not erase passive income.
 local function settleIncome(s,now)
- local elapsed=math.max(0,math.floor(now-(s.incomeClock or now)))
- if elapsed==0 then return end
- s.incomeClock=(s.incomeClock or now)+elapsed
+ local elapsed=math.max(0,now-(s.incomeClock or now))
+ s.incomeClock=now
  local rate=0
  for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3] end
- s.cash=math.min(1e12,s.cash+rate*elapsed)
+ -- Carry fractional currency, not fractional time, across ownership changes.
+ local accrued=(s.incomeRemainder or 0)+rate*elapsed
+ local whole=math.floor(accrued)
+ s.cash=math.min(1e12,s.cash+whole)
+ s.incomeRemainder=s.cash<1e12 and accrued-whole or 0
 end
 -- Both purchase entry points share the same authoritative balance and location checks.
 local function purchase(p,s,id)
