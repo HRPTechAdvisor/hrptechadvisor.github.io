@@ -44,6 +44,18 @@ local function settleIncome(s,now)
  for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3] end
  s.cash=math.min(1e12,s.cash+rate*elapsed)
 end
+-- Both purchase entry points share the same authoritative balance and location checks.
+local function purchase(p,s,id)
+ if not active(s) or typeof(id)~="number" or id%1~=0 then return false end
+ local item=catalog[id]
+ if not item or not locations[id] or not nearby(p,locations[id],12) or s.owned[tostring(id)] then return false end
+ applySessionBonus(p,s)
+ settleIncome(s,os.clock())
+ if s.cash<item[2] then return false end
+ s.cash-=item[2]
+ s.owned[tostring(id)]=true
+ return true
+end
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
@@ -120,11 +132,7 @@ for i,item in ipairs(catalog) do
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText="Purchase $"..item[2];prompt.ObjectText=item[1];prompt.MaxActivationDistance=10;prompt.Parent=pad
  prompt.Triggered:Connect(function(player)
- local s=states[player]
- if active(s) and nearby(player,entrance,12) and not s.owned[tostring(i)] and s.cash>=item[2] then
- settleIncome(s,os.clock())
- s.cash-=item[2];s.owned[tostring(i)]=true
- end
+ purchase(player,states[player],i)
  end)
  for floor=4,12,4 do
  for offset=-7,7,7 do
@@ -453,8 +461,7 @@ remote.OnServerInvoke=function(p,action,id)
  s.request=os.clock()
  if action=="work" then performWork(p)
  elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
- local item=catalog[id]
- if item and locations[id] and nearby(p,locations[id],12) and not s.owned[tostring(id)] and s.cash>=item[2] then settleIncome(s,os.clock());s.cash-=item[2];s.owned[tostring(id)]=true end
+ purchase(p,s,id)
  end
  return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
 end
