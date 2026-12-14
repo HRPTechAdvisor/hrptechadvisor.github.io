@@ -1,32 +1,3 @@
-<!doctype html><meta charset="utf-8"><title>City Tour regression tests</title><pre id="result">Running…</pre><script>
-try {
-
-"use strict";
-const office=[12,22],stops=[[-10,-95],[12,95],[-85,0]],keys=new Set();
-const businesses=[{name:"Coffee kiosk",pos:[35,-70],price:600,rate:2},{name:"Boutique",pos:[-35,35],price:1800,rate:6},{name:"Hotel",pos:[35,70],price:5000,rate:18}];
-const properties=[{name:"Apartment",pos:[-100,65],price:1200,rate:1},{name:"Townhouse",pos:[100,-65],price:3500,rate:3},{name:"Mansion",pos:[105,105],price:12000,rate:10}];
-const SAVE_KEY="hrp.city-tour.test";
-const MAX_CASH=1000000000;
-function decodeSave(raw){
- const defaults={cash:100,completed:0,retryAt:0,owned:[],homes:[]};
- try {const v=JSON.parse(raw);if(!v||v.version!==1)return defaults;
- const valid=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
- return {cash:valid(v.cash,MAX_CASH)?v.cash:100,completed:valid(v.completed,MAX_CASH)?v.completed:0,retryAt:valid(v.retryAt,Number.MAX_SAFE_INTEGER)?v.retryAt:0,homes:properties.map((_,i)=>i).filter(i=>Array.isArray(v.homes)&&v.homes.includes(i)),owned:businesses.map((_,i)=>i).filter(i=>Array.isArray(v.owned)&&v.owned.includes(i))};
- }catch{return defaults;}
-}
-function loadSave(){try{return decodeSave(localStorage.getItem(SAVE_KEY));}catch{return decodeSave(null);}}
-const saved=decodeSave(null);
-const state={x:0,z:0,cash:saved.cash,completed:saved.completed,owned:saved.owned,homes:saved.homes,index:-1,deadline:0,cooldown:performance.now()+Math.max(0,Math.min(60000,saved.retryAt-Date.now())),message:"Visit the tour office to start."};
-function persist(s){return true;}
-const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function expire(s,now){if(s.index>=0&&now>=s.deadline){s.index=-1;s.cooldown=now+5000;s.message="Tour expired. Try again at the office.";}}
-function interact(s,now){expire(s,now);const pos=[s.x,s.z];if(s.index<0){if(now<s.cooldown||distance(pos,office)>12)return false;s.index=0;s.deadline=now+120000;s.message="Tour started.";return true;}if(distance(pos,stops[s.index])>12)return false;s.index++;if(s.index===stops.length){s.index=-1;const reward=Math.min(600,MAX_CASH-s.cash);s.cash+=reward;s.completed=Math.min(MAX_CASH,s.completed+1);s.cooldown=now+60000;s.message="Tour complete! +$"+reward+(persist(s)?"":" · Save unavailable");}return true;}
-function buyBusiness(s){const i=businesses.findIndex(b=>distance([s.x,s.z],b.pos)<=15);if(i<0){s.message="Approach a business to buy it.";return false;}const b=businesses[i];if(s.owned.includes(i)||s.cash<b.price){s.message=s.owned.includes(i)?"Already owned.":"Need $"+b.price;return false;}s.cash-=b.price;s.owned.push(i);s.message="Purchased "+b.name+(persist(s)?"":" · Save unavailable");return true;}
-function buyHome(s){const i=properties.findIndex(p=>distance([s.x,s.z],p.pos)<=15);if(i<0){s.message="Approach a home to buy it.";return false;}const p=properties[i];if(s.homes.includes(i)||s.cash<p.price){s.message=s.homes.includes(i)?"Home already owned.":"Need $"+p.price;return false;}s.cash-=p.price;s.homes.push(i);s.message="Purchased "+p.name+(persist(s)?"":" · Save unavailable");return true;}
-function rentalRate(s){return s.homes.reduce((sum,i)=>sum+properties[i].rate,0);}
-function sellHome(s){const i=properties.findIndex(p=>distance([s.x,s.z],p.pos)<=15);if(i<0||!s.homes.includes(i)){s.message="Approach an owned home to sell it.";return false;}const refund=Math.floor(properties[i].price*0.8);if(s.cash>MAX_CASH-refund){s.message="Balance limit: cannot sell.";return false;}s.homes=s.homes.filter(id=>id!==i);s.cash+=refund;s.message="Sold "+properties[i].name+" for $"+refund+(persist(s)?"":" · Save unavailable");return true;}
-function income(s,seconds){const rate=s.owned.reduce((sum,i)=>sum+businesses[i].rate,0)+rentalRate(s);s.cash=Math.min(MAX_CASH,s.cash+rate*seconds);}
-
-const assert=(v,m)=>{if(!v)throw Error(m);}; const s={x:35,z:-70,cash:10000,owned:[],homes:[],completed:0,index:-1,cooldown:0}; assert(buyBusiness(s)&&s.cash===9400,"purchase");assert(!buyBusiness(s)&&s.cash===9400,"duplicate");s.x=-100;s.z=65;assert(buyHome(s)&&s.cash===8200,"home");income(s,10);assert(s.cash===8230,"income");assert(sellHome(s)&&s.cash===9190,"resale");assert(!sellHome(s),"duplicate sale");assert(decodeSave("{").cash===100,"corrupt save");assert(decodeSave(JSON.stringify({version:1,owned:[0,0,99],homes:[1,1]})).owned.length===1,"sanitize");s.x=12;s.z=22;assert(interact(s,100),"start");for(const p of stops){s.x=p[0];s.z=p[1];assert(interact(s,200),"checkpoint");}assert(s.completed===1&&s.cash===9790,"reward");assert(!interact(s,300),"cooldown");
-document.querySelector("#result").textContent="PASS: purchase, duplicate, home, income, resale, duplicate sale, corrupt save, sanitize, tour, reward, cooldown";}catch(e){document.querySelector("#result").textContent="FAIL: "+e.message;throw e;}
-</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>City Tour production regression tests</title><pre id="result">Running…</pre><script>
+(async()=>{try{const response=await fetch("./index.html",{cache:"no-store"});if(!response.ok)throw Error("Production fetch "+response.status);const source=await response.text();const start=source.indexOf("const office="),end=source.indexOf("let incomeAt=");if(start<0||end<start)throw Error("Production source boundaries changed");const logic=source.slice(start,end);const setup="let storage=null,writes=0;const localStorage={getItem:()=>storage,setItem:(k,v)=>{storage=v;writes++;}};const performance={now:()=>0};";const tests="const assert=(v,m)=>{if(!v)throw Error(m);}; const s={x:35,z:-70,cash:10000,owned:[],homes:[],completed:0,index:-1,cooldown:0}; assert(buyBusiness(s)&&s.cash===9400,\"purchase\");assert(!buyBusiness(s)&&s.cash===9400,\"duplicate\");s.x=-100;s.z=65;assert(buyHome(s)&&s.cash===8200,\"home\");income(s,10);assert(s.cash===8230,\"income\");assert(sellHome(s)&&s.cash===9190,\"resale\");assert(!sellHome(s),\"duplicate sale\");assert(decodeSave(\"{\").cash===100,\"corrupt save\");assert(decodeSave(JSON.stringify({version:1,owned:[0,0,99],homes:[1,1]})).owned.length===1,\"sanitize\");s.x=12;s.z=22;assert(interact(s,100),\"start\");for(const p of stops){s.x=p[0];s.z=p[1];assert(interact(s,200),\"checkpoint\");}assert(s.completed===1&&s.cash===9790,\"reward\");assert(!interact(s,300),\"cooldown\");\nassert(!interact(s,300),\"cooldown at office\");s.x=12;s.z=22;assert(!interact(s,300),\"cooldown at office\");assert(interact(s,60201),\"restart\");s.x=12;s.z=95;assert(!interact(s,60202),\"wrong checkpoint\");expire(s,180201);assert(s.index===-1,\"expiration\");s.cash=MAX_CASH-1;income(s,10);assert(s.cash===MAX_CASH,\"balance cap\");assert(writes>0,\"persistence invoked\");assert(decodeSave(storage).owned.includes(0),\"saved ownership\");";const result=new Function(setup+logic+tests+"return {writes,cash:s.cash};")();document.querySelector("#result").textContent="PASS: production economy, mission, expiration, balance cap and simulated persistence. Writes: "+result.writes;}catch(e){document.querySelector("#result").textContent="FAIL: "+e.message;throw e;}})();
+</script></html>
