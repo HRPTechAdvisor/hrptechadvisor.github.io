@@ -9,7 +9,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(.5,0)
 label.Position = UDim2.new(.5,0,.12,0)
-label.Size = UDim2.new(.8,0,0,48)
+label.Size = UDim2.new(.8,0,0,64)
 label.BackgroundColor3 = Color3.fromRGB(35,24,55)
 label.TextColor3 = Color3.fromRGB(255,255,255)
 label.TextSize = 16
@@ -18,7 +18,7 @@ label.Font = Enum.Font.GothamMedium
 label.Visible = false
 label.Parent = gui
 local constraint = Instance.new("UISizeConstraint")
-constraint.MaxSize = Vector2.new(360,48)
+constraint.MaxSize = Vector2.new(360,64)
 constraint.Parent = label
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0,10)
@@ -80,6 +80,11 @@ local function updateDistance()
  if not targetName then return end
  local status = player:GetAttribute("TourStatus")
  if type(status) ~= "string" then return end
+ local deadline = player:GetAttribute("TourDeadline")
+ if type(deadline) == "number" then
+  local remaining = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
+  status = status .. string.format("  |  %d:%02d", math.floor(remaining/60), remaining%60)
+ end
  if target and root and root:IsA("BasePart") then
   local distance = math.floor((root.Position - target.Position).Magnitude + .5)
   label.Text = status .. "  |  " .. distance .. " studs"
