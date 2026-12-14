@@ -222,6 +222,53 @@ task.spawn(function()
  end
 end)
 
+-- City sightseeing challenge: visit three landmarks in order within two minutes.
+-- All progress and rewards are server-owned; respawns invalidate the route.
+local tourStops={Vector3.new(-10,.3,-95),Vector3.new(12,.3,95),Vector3.new(-85,.3,0)}
+local tourStart=part("City Tour Office",Vector3.new(12,.3,22),Vector3.new(6,.5,6),Color3.fromRGB(155,95,220))
+local function tourPrompt(pad,action,label)
+ local prompt=Instance.new("ProximityPrompt")
+ prompt.ActionText=action;prompt.ObjectText=label;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
+ return prompt
+end
+tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:Connect(function(p)
+ local s=states[p]
+ local now=os.clock()
+ if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
+ if s.tour and now<s.tour.deadline and s.tour.character==p.Character then return end
+ s.tour={index=1,deadline=now+120,character=p.Character,last=now,position=tourStart.Position}
+ p:SetAttribute("TourStatus","Visit landmark 1 of 3")
+end)
+for index,pos in ipairs(tourStops) do
+ local pad=part("Tour Landmark "..index,pos,Vector3.new(7,.5,7),Color3.fromRGB(155,95,220))
+ tourPrompt(pad,"Check in","Tour Landmark "..index).Triggered:Connect(function(p)
+ local s=states[p]
+ local tour=s and s.tour
+ local now=os.clock()
+ if not active(s) or not tour or tour.index~=index or tour.character~=p.Character or now>=tour.deadline or not nearby(p,pos,12) then return end
+ if now-tour.last<math.max(1,(pos-tour.position).Magnitude/65) then return end
+ if index==#tourStops then
+ s.tour=nil;s.nextTour=now+60
+ s.cash=math.min(1e12,s.cash+600)
+ p:SetAttribute("TourStatus","Tour complete! +$600")
+ else
+ tour.index+=1;tour.last=now;tour.position=pos
+ p:SetAttribute("TourStatus","Visit landmark "..tour.index.." of 3")
+ end
+ end)
+end
+task.spawn(function()
+ while task.wait(1) do
+ for p,s in pairs(states) do
+ local tour=s.tour
+ if tour and (not active(s) or os.clock()>=tour.deadline or p.Character~=tour.character) then
+ s.tour=nil;s.nextTour=os.clock()+5
+ p:SetAttribute("TourStatus","Tour expired")
+ end
+ end
+ end
+end)
+
 local shuttingDown=false
 local function add(p)
  if shuttingDown then p:Kick("Server restarting. Please rejoin.");return end
