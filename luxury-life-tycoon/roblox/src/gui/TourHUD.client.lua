@@ -71,3 +71,26 @@ workspace.DescendantRemoving:Connect(function(instance)
  end
 end)
 refresh()
+
+-- Local navigation distance; never used to authorize rewards.
+local function updateDistance()
+ local target = marker.Adornee
+ local character = player.Character
+ local root = character and character:FindFirstChild("HumanoidRootPart")
+ if not targetName then return end
+ local status = player:GetAttribute("TourStatus")
+ if type(status) ~= "string" then return end
+ if target and root and root:IsA("BasePart") then
+  local distance = math.floor((root.Position - target.Position).Magnitude + .5)
+  label.Text = status .. "  |  " .. distance .. " studs"
+  caption.Text = "DESTINATION  |  " .. distance .. " studs"
+ else
+  label.Text = status .. "  |  Locating..."
+ end
+end
+task.spawn(function()
+ while gui.Parent do
+  updateDistance()
+  task.wait(.25)
+ end
+end)
