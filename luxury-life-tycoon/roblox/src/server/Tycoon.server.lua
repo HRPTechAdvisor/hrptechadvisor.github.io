@@ -235,7 +235,13 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  local s=states[p]
  local now=os.clock()
  if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
- if s.tour and now<s.tour.deadline and s.tour.character==p.Character then return end
+ if s.tour then
+ if now<s.tour.deadline and s.tour.character==p.Character then return end
+ s.tour=nil;s.nextTour=now+5
+ p:SetAttribute("TourDeadline",nil)
+ p:SetAttribute("TourStatus","Tour expired; retry in 5 seconds")
+ return
+ end
  s.tour={index=1,deadline=now+120,character=p.Character,last=now,position=tourStart.Position}
  p:SetAttribute("TourDeadline",workspace:GetServerTimeNow()+120)
   p:SetAttribute("TourStatus","Visit landmark 1 of 3")
@@ -334,7 +340,7 @@ end)
 for _,p in ipairs(Players:GetPlayers()) do task.spawn(add,p) end
 task.spawn(function()
  while task.wait(60) do
- for p,s in pairs(states) do if s.ready and not s.closing then task.spawn(save,p,false) end end
+ for p,s in pairs(states) do if s.ready and not s.closing and not s.localOnly then task.spawn(save,p,false) end end
  end
 end)
 game:BindToClose(function()
