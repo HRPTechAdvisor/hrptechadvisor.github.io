@@ -37,19 +37,31 @@ local connection = RunService.RenderStepped:Connect(function()
         marker.Visible = false
         return
     end
-    local x, y = point.X, point.Y
+    local center = size * 0.5
+    local half = center - Vector2.new(70, 24)
+    local delta = Vector2.new(point.X, point.Y) - center
     if point.Z <= 0 then
         local localTarget = camera.CFrame:PointToObjectSpace(target)
-        x = localTarget.X >= 0 and size.X - 70 or 70
-        y = size.Y * 0.5
+        delta = Vector2.new(localTarget.X, -localTarget.Y)
+        if delta.Magnitude < 0.001 then
+            delta = Vector2.new(0, 1)
+        end
     end
-    x = math.clamp(x, 70, size.X - 70)
-    y = math.clamp(y, 24, size.Y - 24)
+    local ratio = math.max(math.abs(delta.X) / half.X, math.abs(delta.Y) / half.Y)
+    local offscreen = not onScreen or point.Z <= 0 or ratio > 1
+    if offscreen and ratio > 0 then
+        delta = delta / ratio
+    end
+    local x = math.clamp(center.X + delta.X, 70, size.X - 70)
+    local y = math.clamp(center.Y + delta.Y, 24, size.Y - 24)
     local distance = math.floor((root.Position - target).Magnitude + 0.5)
     local direction = ""
-    if not onScreen or point.Z <= 0 then
-        local localTarget = camera.CFrame:PointToObjectSpace(target)
-        direction = localTarget.X >= 0 and " >" or " <"
+    if offscreen then
+        if math.abs(delta.X) / half.X >= math.abs(delta.Y) / half.Y then
+            direction = delta.X >= 0 and " >" or " <"
+        else
+            direction = delta.Y >= 0 and " v" or " ^"
+        end
     end
     marker.Position = UDim2.fromOffset(x, y)
     marker.Text = string.format("TOUR%s\n%d studs", direction, distance)
