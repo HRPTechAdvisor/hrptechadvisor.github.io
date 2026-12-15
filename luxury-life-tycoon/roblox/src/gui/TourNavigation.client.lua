@@ -33,12 +33,22 @@ local connection = RunService.RenderStepped:Connect(function()
     end
     local point, onScreen = camera:WorldToScreenPoint(target + Vector3.new(0, 5, 0))
     local size = gui.AbsoluteSize
-    if size.X < 160 or size.Y < 100 then
+    if size.X < 100 or size.Y < 80 then
         marker.Visible = false
         return
     end
+    local compact = size.X < 360 or size.Y < 260
+    local width = compact and 100 or 132
+    local height = compact and 36 or 42
+    marker.Size = UDim2.fromOffset(width, height)
+    marker.TextSize = compact and 12 or 15
+    local padding = Vector2.new(width * 0.5 + 4, height * 0.5 + 3)
     local center = size * 0.5
-    local half = center - Vector2.new(70, 24)
+    local half = center - padding
+    if half.X <= 0 or half.Y <= 0 then
+        marker.Visible = false
+        return
+    end
     local delta = Vector2.new(point.X, point.Y) - center
     if point.Z <= 0 then
         local localTarget = camera.CFrame:PointToObjectSpace(target)
@@ -52,8 +62,8 @@ local connection = RunService.RenderStepped:Connect(function()
     if offscreen and ratio > 0 then
         delta = delta / ratio
     end
-    local x = math.clamp(center.X + delta.X, 70, size.X - 70)
-    local y = math.clamp(center.Y + delta.Y, 24, size.Y - 24)
+    local x = math.clamp(center.X + delta.X, padding.X, size.X - padding.X)
+    local y = math.clamp(center.Y + delta.Y, padding.Y, size.Y - padding.Y)
     local distance = math.floor((root.Position - target).Magnitude + 0.5)
     local direction = ""
     if offscreen then
@@ -65,6 +75,9 @@ local connection = RunService.RenderStepped:Connect(function()
     end
     marker.Position = UDim2.fromOffset(x, y)
     marker.Text = string.format("TOUR%s\n%d studs", direction, distance)
+    if distance <= 12 and not offscreen then
+        marker.Text = string.format("LANDMARK\n%d studs", distance)
+    end
     marker.Visible = true
 end)
 gui.Destroying:Connect(function()
