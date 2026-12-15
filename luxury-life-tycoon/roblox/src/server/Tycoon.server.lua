@@ -236,6 +236,8 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  local s=states[p]
  local now=os.clock()
  if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  -- A player can only pursue one timed career route at a time.
  if s.delivery then return end
  if s.tour then
@@ -256,6 +258,8 @@ for index,pos in ipairs(tourStops) do
  local tour=s and s.tour
  local now=os.clock()
  if not active(s) or not tour or tour.index~=index or tour.character~=p.Character or now>=tour.deadline or not nearby(p,pos,12) then return end
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  if now-tour.last<math.max(1,(pos-tour.position).Magnitude/65) then return end
  if index==#tourStops then
  s.tour=nil;s.nextTour=now+60
