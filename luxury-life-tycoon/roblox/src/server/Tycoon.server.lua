@@ -337,7 +337,12 @@ Players.PlayerRemoving:Connect(function(p)
  if not s or not s.ready then return end
  -- Expired sessions are already closed; remove their state without attempting a stale write.
  if s.closing then
- if not s.saving and not s.releaseInProgress and states[p]==s then states[p]=nil end
+ -- A rejected autosave may kick the player while its request is still unwinding.
+ -- Let the in-flight owner finish, then discard only this expired session.
+ if not s.releaseInProgress then
+ while s.saving do task.wait(.1) end
+ if not s.releaseInProgress and states[p]==s then states[p]=nil end
+ end
  return
  end
  s.closing=true;s.releaseInProgress=true
