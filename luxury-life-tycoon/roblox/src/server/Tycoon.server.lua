@@ -50,6 +50,7 @@ end
 -- Both purchase entry points share the same authoritative balance and location checks.
 local function purchase(p,s,id)
  if not active(s) or typeof(id)~="number" or id%1~=0 then return false end
+ if id~=id or id<1 or id>#catalog then return false end
  local item=catalog[id]
  if not item or not locations[id] or not nearby(p,locations[id],12) or s.owned[tostring(id)] then return false end
  applySessionBonus(p,s)
@@ -235,6 +236,8 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  local s=states[p]
  local now=os.clock()
  if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
+ -- A player can only pursue one timed career route at a time.
+ if s.delivery then return end
  if s.tour then
  if now<s.tour.deadline and s.tour.character==p.Character then return end
  s.tour=nil;s.nextTour=now+5
@@ -383,7 +386,7 @@ local function spawnCar(player,id)
  local s=states[player]
  if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.SeatPart then return end
+ if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
  if id<8 or id>10 then return end
  if s.lastCar and os.clock()-s.lastCar<5 then return end
  local previous=cars[player]
@@ -460,6 +463,7 @@ end
 jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  local s=states[p]
  if not active(s) or not nearby(p,depot.Position,12) then return end
+ if s.tour then return end
  local now=os.clock()
  if s.delivery then
  if now<s.delivery.deadline and s.delivery.character==p.Character then return end
