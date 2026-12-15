@@ -399,6 +399,13 @@ local function spawnCar(player,id)
  -- Spawn on the street-facing side of the garage, clear of the garage pad.
  local entrance=locations[id]
  local pos=entrance+Vector3.new(entrance.X>0 and -8 or 8,0,8)
+ -- Vehicle bodies are non-collidable; reserve their full footprints explicitly.
+ for owner,car in pairs(cars) do
+ if owner~=player then
+ local offset=car.seat.CFrame:PointToObjectSpace(pos)
+ if math.abs(offset.Y)<4 and Vector2.new(offset.X,offset.Z).Magnitude<12 then return end
+ end
+ end
  local excluded={player.Character}
  if previous then table.insert(excluded,previous.model) end
  local clearance=OverlapParams.new();clearance.FilterType=Enum.RaycastFilterType.Exclude;clearance.FilterDescendantsInstances=excluded;clearance.RespectCanCollide=true
@@ -446,6 +453,17 @@ RunService.Heartbeat:Connect(function(dt)
  if obstacle.CanCollide then blocked=true;break end
  end
  local nextPos=cf.Position+delta
+ -- Other cars have decorative non-collidable bodies, so check their footprints.
+ for owner,other in pairs(cars) do
+ if owner~=player then
+ local offset=other.seat.Position-nextPos
+ if math.abs(offset.Y)<4 and Vector2.new(offset.X,offset.Z).Magnitude<12 then
+ -- Allow overlapping cars to separate rather than permanently trapping them.
+ local current=other.seat.Position-seat.Position
+ if Vector2.new(offset.X,offset.Z).Magnitude<=Vector2.new(current.X,current.Z).Magnitude then blocked=true;break end
+ end
+ end
+ end
  if not hit and not blocked and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
  end
