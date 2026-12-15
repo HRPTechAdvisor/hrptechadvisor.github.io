@@ -517,7 +517,12 @@ remote.OnServerInvoke=function(p,action,id)
  if action=="work" then performWork(p)
  elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
  purchase(p,s,id)
+ elseif action~="status" then
+ return nil
  end
+ -- Return a current authoritative balance even between passive-income ticks.
+ applySessionBonus(p,s)
+ settleIncome(s,os.clock())
  return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
 end
 while task.wait(1) do
