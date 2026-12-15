@@ -244,12 +244,14 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  if now<s.tour.deadline and s.tour.character==p.Character then return end
  s.tour=nil;s.nextTour=now+5
  p:SetAttribute("TourDeadline",nil)
+ p:SetAttribute("TourTargetPosition",nil)
  p:SetAttribute("TourStatus","Tour expired; retry in 5 seconds")
  return
  end
  s.tour={index=1,deadline=now+120,character=p.Character,last=now,position=tourStart.Position}
  p:SetAttribute("TourDeadline",workspace:GetServerTimeNow()+120)
   p:SetAttribute("TourStatus","Visit landmark 1 of 3")
+ p:SetAttribute("TourTargetPosition",tourStops[1])
 end)
 for index,pos in ipairs(tourStops) do
  local pad=part("Tour Landmark "..index,pos,Vector3.new(7,.5,7),Color3.fromRGB(155,95,220))
@@ -265,10 +267,12 @@ for index,pos in ipairs(tourStops) do
  s.tour=nil;s.nextTour=now+60
  s.cash=math.min(1e12,s.cash+600)
  p:SetAttribute("TourDeadline",nil)
+ p:SetAttribute("TourTargetPosition",nil)
   p:SetAttribute("TourStatus","Tour complete! +$600")
  else
  tour.index+=1;tour.last=now;tour.position=pos
  p:SetAttribute("TourStatus","Visit landmark "..tour.index.." of 3")
+ p:SetAttribute("TourTargetPosition",tourStops[tour.index])
  end
  end)
 end
@@ -280,6 +284,7 @@ task.spawn(function()
  if tour and (not active(s) or os.clock()>=tour.deadline or p.Character~=tour.character or not humanoid or humanoid.Health<=0) then
  s.tour=nil;s.nextTour=os.clock()+5
  p:SetAttribute("TourDeadline",nil)
+ p:SetAttribute("TourTargetPosition",nil)
   p:SetAttribute("TourStatus","Tour expired")
  end
  end
