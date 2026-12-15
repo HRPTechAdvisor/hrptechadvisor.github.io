@@ -396,7 +396,9 @@ local function spawnCar(player,id)
  local previous=cars[player]
  -- Do not replace a vehicle while anyone occupies it.
  if previous and previous.seat.Occupant then return end
- local pos=locations[id]+Vector3.new(0,0,8)
+ -- Spawn on the street-facing side of the garage, clear of the garage pad.
+ local entrance=locations[id]
+ local pos=entrance+Vector3.new(entrance.X>0 and -8 or 8,0,8)
  local excluded={player.Character}
  if previous then table.insert(excluded,previous.model) end
  local clearance=OverlapParams.new();clearance.FilterType=Enum.RaycastFilterType.Exclude;clearance.FilterDescendantsInstances=excluded;clearance.RespectCanCollide=true
