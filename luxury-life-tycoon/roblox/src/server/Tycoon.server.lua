@@ -263,7 +263,8 @@ task.spawn(function()
  while task.wait(1) do
  for p,s in pairs(states) do
  local tour=s.tour
- if tour and (not active(s) or os.clock()>=tour.deadline or p.Character~=tour.character) then
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if tour and (not active(s) or os.clock()>=tour.deadline or p.Character~=tour.character or not humanoid or humanoid.Health<=0) then
  s.tour=nil;s.nextTour=os.clock()+5
  p:SetAttribute("TourDeadline",nil)
   p:SetAttribute("TourStatus","Tour expired")
@@ -514,8 +515,11 @@ remote.OnServerInvoke=function(p,action,id)
  if not active(s) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
- if action=="work" then performWork(p)
- elseif action=="buy" and typeof(id)=="number" and id>=1 and id<=#catalog and id%1==0 then
+ if action=="work" then
+ performWork(p)
+ elseif action=="buy" then
+ -- Reject malformed IDs before returning any successful-looking snapshot.
+ if typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0 then return nil end
  purchase(p,s,id)
  elseif action~="status" then
  return nil
