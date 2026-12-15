@@ -438,7 +438,7 @@ RunService.Heartbeat:Connect(function(dt)
  local delta=cf.LookVector*seat.ThrottleFloat*car.speed*math.min(dt,.05)
  if delta.Magnitude>0 or seat.SteerFloat~=0 then
  local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={car.model,player.Character};params.RespectCanCollide=true
- local hit=delta.Magnitude>0 and workspace:Blockcast(cf,Vector3.new(5,2,8),delta,params) or nil
+ local hit=delta.Magnitude>0 and workspace:Blockcast(cf*CFrame.new(0,.25,0),Vector3.new(6,1.5,10),delta,params) or nil
  -- Blockcast does not detect initial overlaps or pure rotation; check the final footprint too.
  local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude;overlap.FilterDescendantsInstances={car.model,player.Character};overlap.RespectCanCollide=true
  local blocked=false
