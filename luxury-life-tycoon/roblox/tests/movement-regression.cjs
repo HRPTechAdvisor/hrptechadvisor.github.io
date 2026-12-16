@@ -26,3 +26,23 @@ test('idle recovery is capped',()=>{const r=fresh();sample(r,77,1);sample(r,77,1
 test('same timestamp cannot repeatedly grant credit',()=>{const r=fresh();assert.equal(sample(r,12,0),true);assert.equal(sample(r,13,0),false)});
 test('backwards time and NaN are rejected',()=>{const r=fresh();assert.equal(sample(r,0,-1),false);assert.equal(sample(r,NaN,1),false)});
 test('ten-second maximum cumulative distance is 662',()=>{const r=fresh();assert.equal(sample(r,77,1),true);for(let i=2;i<=10;i++)assert.equal(sample(r,12+65*i,i),true);assert.equal(r.travel,662);assert.equal(sample(r,663,10),false)});
+
+test('variable sampling intervals preserve cumulative speed budget',()=>{
+ const r=fresh(); let t=0;
+ for(let i=1;i<=200;i++){t+=i%2===0?.75:.25;assert.equal(sample(r,58*t,t),true);}
+ assert.equal(r.travel,5800);
+});
+test('reversing direction consumes distance rather than net displacement',()=>{
+ const r=fresh();assert.equal(sample(r,58,1),true);assert.equal(sample(r,0,2),true);
+ assert.equal(r.travel,116);
+});
+test('rejected jump does not replenish movement credit',()=>{
+ const r=fresh();assert.equal(sample(r,77,1),true);
+ assert.equal(sample(r,1000,2),false);assert.equal(r.movementCredit,0);
+ assert.equal(sample(r,142,2),true);
+});
+test('fractional time cannot repeatedly grant extra movement',()=>{
+ const r=fresh();assert.equal(sample(r,12,0),true);
+ for(let i=1;i<=20;i++)assert.equal(sample(r,12+65*i/4,i/4),true);
+ assert.equal(r.travel,337);assert.equal(sample(r,338,5),false);
+});
