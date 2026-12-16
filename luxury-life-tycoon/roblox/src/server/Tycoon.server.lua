@@ -187,7 +187,14 @@ for id=5,7 do
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
  -- Avoid invalidating an active career through an intentional interior teleport.
- if state.delivery or state.tour then return end
+ if state.delivery then
+ player:SetAttribute("DeliveryStatus","Finish your delivery before entering your home")
+ return
+ end
+ if state.tour then
+ player:SetAttribute("TourStatus","Finish your city tour before entering your home")
+ return
+ end
  state.interior=propertyId
  character:PivotTo(CFrame.new(center+Vector3.new(0,3,6)))
  end)
@@ -260,7 +267,10 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
  -- A player can only pursue one timed career route at a time.
- if s.delivery then return end
+ if s.delivery then
+ p:SetAttribute("DeliveryStatus","Finish your delivery before starting a city tour")
+ return
+ end
  if s.tour then
  if now<s.tour.deadline and s.tour.character==p.Character then return end
  s.tour=nil;s.nextTour=now+5
