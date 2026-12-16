@@ -186,6 +186,8 @@ for id=5,7 do
  local character=player.Character
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
+ -- Avoid invalidating an active career through an intentional interior teleport.
+ if state.delivery or state.tour then return end
  state.interior=propertyId
  character:PivotTo(CFrame.new(center+Vector3.new(0,3,6)))
  end)
@@ -238,7 +240,8 @@ local function sampleTravel(route,position,now)
  local elapsed=now-route.lastSample
  local distance=(position-route.lastPosition).Magnitude
  local credit=route.movementCredit or 12
- if elapsed<0 or distance~=distance or distance>65*elapsed+credit then return false end
+ -- Reject non-finite samples before they can poison the accumulated route state.
+ if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge or distance>65*elapsed+credit then return false end
  route.movementCredit=math.min(12,credit+65*elapsed-distance)
  route.travel+=distance
  route.lastPosition=position;route.lastSample=now
