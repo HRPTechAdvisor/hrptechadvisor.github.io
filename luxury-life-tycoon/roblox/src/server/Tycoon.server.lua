@@ -517,7 +517,11 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
  local id=math.random(1,#destinations)
- if #destinations>1 and id==s.lastDeliveryStop then id=id%#destinations+1 end
+ -- Uniformly select among all stops except the previous one.
+ if #destinations>1 and s.lastDeliveryStop then
+  id=math.random(1,#destinations-1)
+  if id>=s.lastDeliveryStop then id+=1 end
+ end
  s.lastDeliveryStop=id
  s.delivery={id=id,start=now,deadline=now+120,character=p.Character}
  p:SetAttribute("DeliveryStatus","Deliver to stop "..id.." (120s)")
