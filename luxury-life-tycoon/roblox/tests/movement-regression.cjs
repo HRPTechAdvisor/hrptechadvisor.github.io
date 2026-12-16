@@ -46,3 +46,20 @@ test('fractional time cannot repeatedly grant extra movement',()=>{
  for(let i=1;i<=20;i++)assert.equal(sample(r,12+65*i/4,i/4),true);
  assert.equal(r.travel,337);assert.equal(sample(r,338,5),false);
 });
+
+test('both careers use shared validation',()=>{
+ assert.match(source,/local sampleTour=sampleTravel/);
+ assert.ok((source.match(/sampleTravel\(/g)||[]).length>=2);
+ assert.ok((source.match(/sampleTour\(/g)||[]).length>=1);
+});
+test('long idle cannot bank unlimited burst distance',()=>{
+ const r=fresh();assert.equal(sample(r,0,3600),true);
+ assert.equal(sample(r,13,3600),false);
+ assert.equal(sample(r,12,3600),true);
+});
+test('vertical-equivalent reversal cannot restore spent credit',()=>{
+ const r=fresh();assert.equal(sample(r,77,1),true);
+ assert.equal(sample(r,12,2),true);
+ assert.equal(r.movementCredit,0);
+ assert.equal(sample(r,11,2),false);
+});
