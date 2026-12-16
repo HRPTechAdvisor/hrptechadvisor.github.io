@@ -523,7 +523,7 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
   if id>=s.lastDeliveryStop then id+=1 end
  end
  s.lastDeliveryStop=id
- s.delivery={id=id,start=now,deadline=now+120,character=p.Character}
+ s.delivery={id=id,start=now,deadline=now+120,character=p.Character,lastPosition=p.Character:GetPivot().Position,lastSample=now,travel=0}
  p:SetAttribute("DeliveryStatus","Deliver to stop "..id.." (120s)")
  p:SetAttribute("DeliveryDeadline",workspace:GetServerTimeNow()+120)
  p:SetAttribute("DeliveryTargetPosition",destinations[id])
@@ -539,6 +539,8 @@ for id,pos in ipairs(destinations) do
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
+ -- Require observed movement as well as elapsed time; endpoint proximity alone is insufficient.
+ if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  local previousDeliveries=s.deliveries or 0
@@ -559,6 +561,12 @@ task.spawn(function()
  if not active(s) or now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
  s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
+ local position=p.Character:GetPivot().Position
+ local elapsed=now-job.lastSample
+ local distance=(position-job.lastPosition).Magnitude
+ -- Ignore implausible jumps rather than crediting them toward route progress.
+ if elapsed>0 and distance<=65*elapsed+12 then job.travel+=distance end
+ job.lastPosition=position;job.lastSample=now
  p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
  end
  end
