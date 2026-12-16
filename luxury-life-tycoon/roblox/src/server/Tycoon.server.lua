@@ -539,10 +539,31 @@ local function jobPrompt(pad,action,object)
  prompt.ActionText=action;prompt.ObjectText=object;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
  return prompt
 end
+-- A voluntary cancellation never pays rewards and shares the existing retry cooldown.
+local cancelPad=part("Career Help Desk",Vector3.new(-12,.3,16),Vector3.new(5,.5,5),Color3.fromRGB(120,130,150))
+jobPrompt(cancelPad,"Abandon career","Career Help Desk").Triggered:Connect(function(p)
+ local s=states[p]
+ if not active(s) or not nearby(p,cancelPad.Position,12) then return end
+ local now=os.clock()
+ if s.delivery then
+  s.delivery=nil;s.nextDelivery=now+5
+  p:SetAttribute("DeliveryDeadline",nil)
+  p:SetAttribute("DeliveryTargetPosition",nil)
+  p:SetAttribute("DeliveryTarget",nil)
+  p:SetAttribute("DeliveryStatus","Delivery abandoned; retry in 5 seconds")
+ elseif s.tour then
+  cancelTour(p,s,now,"Tour abandoned; retry in 5 seconds")
+ else
+  p:SetAttribute("DeliveryStatus","No active career to abandon")
+ end
+end)
 jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  local s=states[p]
  if not active(s) or not nearby(p,depot.Position,12) then return end
- if s.tour then return end
+ if s.tour then
+ p:SetAttribute("TourStatus","Finish or abandon your city tour before accepting a delivery")
+ return
+ end
  local now=os.clock()
  if s.delivery then
  if now<s.delivery.deadline and s.delivery.character==p.Character then return end
