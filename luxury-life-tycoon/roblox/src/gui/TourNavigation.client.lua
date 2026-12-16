@@ -55,6 +55,15 @@ local function refreshCareer()
     end
     count = math.floor(count)
     local status = player:GetAttribute("TourStatus")
+    local deliveries = player:GetAttribute("LifetimeDeliveries")
+    if typeof(deliveries) == "number" and deliveries == deliveries and deliveries >= 0 and deliveries <= 1000000000 and (player:GetAttribute("DeliveryTargetPosition") ~= nil or (player:GetAttribute("TourTargetPosition") == nil and player:GetAttribute("DeliveryStatus") ~= nil)) then
+        deliveries = math.floor(deliveries)
+        local progress = deliveries == 1000000000 and "Courier milestone limit reached" or string.format("%d deliveries | %d until next $500 bonus", deliveries, 5 - deliveries % 5)
+        local deliveryStatus = player:GetAttribute("DeliveryStatus")
+        career.Text = progress .. (typeof(deliveryStatus) == "string" and ("\n" .. deliveryStatus) or "")
+        career.Visible = true
+        return
+    end
     local progress = count == 1000000000 and "Career milestone limit reached"
         or string.format("%d tours | %d until next $1,000 bonus", count, 5 - count % 5)
     career.Text = progress .. (typeof(status) == "string" and ("\n" .. status) or "")
@@ -63,10 +72,17 @@ end
 local careerConnections = {
     player:GetAttributeChangedSignal("LifetimeTours"):Connect(refreshCareer),
     player:GetAttributeChangedSignal("TourStatus"):Connect(refreshCareer),
+    player:GetAttributeChangedSignal("LifetimeDeliveries"):Connect(refreshCareer),
+    player:GetAttributeChangedSignal("DeliveryStatus"):Connect(refreshCareer),
+    player:GetAttributeChangedSignal("DeliveryTargetPosition"):Connect(refreshCareer),
+    player:GetAttributeChangedSignal("TourTargetPosition"):Connect(refreshCareer),
 }
 refreshCareer()
 local connection = RunService.RenderStepped:Connect(function()
     local target = player:GetAttribute("TourTargetPosition")
+    local delivery = typeof(target) ~= "Vector3"
+    if delivery then target = player:GetAttribute("DeliveryTargetPosition") end
+    local accent = delivery and Color3.fromRGB(120, 220, 255) or Color3.fromRGB(255, 224, 140)
     local camera = workspace.CurrentCamera
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -118,17 +134,17 @@ local connection = RunService.RenderStepped:Connect(function()
         end
     end
     marker.Position = UDim2.fromOffset(x, y)
-    marker.Text = string.format("TOUR%s\n%d studs", direction, distance)
+    marker.Text = string.format("%s%s\n%d studs", delivery and "COURIER" or "TOUR", direction, distance)
     if distance <= 12 and not offscreen then
-        marker.Text = string.format("LANDMARK\n%d studs", distance)
+        marker.Text = string.format("%s\n%d studs", delivery and "DROP-OFF" or "LANDMARK", distance)
     end
-    local deadline = player:GetAttribute("TourDeadline")
+    local deadline = player:GetAttribute(delivery and "DeliveryDeadline" or "TourDeadline")
     if typeof(deadline) == "number" then
         local remaining = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
         marker.Text = marker.Text .. string.format(" | %ds", remaining)
-        marker.TextColor3 = remaining <= 15 and Color3.fromRGB(255, 150, 120) or Color3.fromRGB(255, 224, 140)
+        marker.TextColor3 = remaining <= 15 and Color3.fromRGB(255, 150, 120) or accent
     else
-        marker.TextColor3 = Color3.fromRGB(255, 224, 140)
+        marker.TextColor3 = accent
     end
     marker.Visible = true
 end)
