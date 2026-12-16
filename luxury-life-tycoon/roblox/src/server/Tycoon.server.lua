@@ -233,14 +233,18 @@ local function cancelTour(p,s,now,message)
  p:SetAttribute("TourTargetPosition",nil)
  p:SetAttribute("TourStatus",message)
 end
-local function sampleTour(tour,position,now)
- local elapsed=now-tour.lastSample
- local distance=(position-tour.lastPosition).Magnitude
- if elapsed<0 or distance>65*elapsed+12 then return false end
- tour.travel+=distance
- tour.lastPosition=position;tour.lastSample=now
+-- Shared token bucket: tolerance is capped, not granted anew on every sample.
+local function sampleTravel(route,position,now)
+ local elapsed=now-route.lastSample
+ local distance=(position-route.lastPosition).Magnitude
+ local credit=route.movementCredit or 12
+ if elapsed<0 or distance~=distance or distance>65*elapsed+credit then return false end
+ route.movementCredit=math.min(12,credit+65*elapsed-distance)
+ route.travel+=distance
+ route.lastPosition=position;route.lastSample=now
  return true
 end
+local sampleTour=sampleTravel
 local function tourPrompt(pad,action,label)
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText=action;prompt.ObjectText=label;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
@@ -561,13 +565,13 @@ for id,pos in ipairs(destinations) do
  if not humanoid or humanoid.Health<=0 then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  -- Require observed movement as well as elapsed time; endpoint proximity alone is insufficient.
- if job.invalidTravel or job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
- -- Validate the unsampled final leg as well, before consuming the job.
- local finalElapsed=math.max(0,now-job.lastSample)
- if (p.Character:GetPivot().Position-job.lastPosition).Magnitude>65*finalElapsed+12 then
+ if job.invalidTravel then return end
+ -- Count the final validated leg before checking the total distance.
+ if not sampleTravel(job,p.Character:GetPivot().Position,now) then
  job.invalidTravel=true
  return
  end
+ if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  local previousDeliveries=s.deliveries or 0
@@ -589,15 +593,10 @@ task.spawn(function()
  s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
  local position=p.Character:GetPivot().Position
- local elapsed=now-job.lastSample
- local distance=(position-job.lastPosition).Magnitude
- -- A discontinuity invalidates the route instead of allowing later movement to launder a jump.
- if elapsed>0 and distance<=65*elapsed+12 then
- job.travel+=distance
- else
+ -- A discontinuity invalidates the route instead of laundering a jump.
+ if not sampleTravel(job,position,now) then
  job.invalidTravel=true
  end
- job.lastPosition=position;job.lastSample=now
  if job.invalidTravel then
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryStatus","Delivery cancelled: route interrupted")
