@@ -544,6 +544,8 @@ local cancelPad=part("Career Help Desk",Vector3.new(-12,.3,16),Vector3.new(5,.5,
 jobPrompt(cancelPad,"Abandon career","Career Help Desk").Triggered:Connect(function(p)
  local s=states[p]
  if not active(s) or not nearby(p,cancelPad.Position,12) then return end
+ local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  local now=os.clock()
  if s.delivery then
   s.delivery=nil;s.nextDelivery=now+5
@@ -602,7 +604,10 @@ for id,pos in ipairs(destinations) do
  if job.invalidTravel then return end
  -- Count the final validated leg before checking the total distance.
  if not sampleTravel(job,p.Character:GetPivot().Position,now) then
- job.invalidTravel=true
+ -- Cancel immediately so a rejected final leg cannot leave a stale waypoint.
+ s.delivery=nil;s.nextDelivery=now+5
+ p:SetAttribute("DeliveryStatus","Delivery cancelled: route interrupted")
+ p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  return
  end
  if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
