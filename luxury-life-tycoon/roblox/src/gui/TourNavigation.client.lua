@@ -16,6 +16,11 @@ marker.BackgroundTransparency = 0.15
 marker.TextColor3 = Color3.fromRGB(255, 224, 140)
 marker.Font = Enum.Font.GothamBold
 marker.TextSize = 15
+marker.TextScaled = true
+local textConstraint = Instance.new("UITextSizeConstraint")
+textConstraint.MinTextSize = 9
+textConstraint.MaxTextSize = 15
+textConstraint.Parent = marker
 marker.Visible = false
 marker.Parent = gui
 local corner = Instance.new("UICorner")
@@ -41,7 +46,7 @@ local connection = RunService.RenderStepped:Connect(function()
     local width = compact and 100 or 132
     local height = compact and 36 or 42
     marker.Size = UDim2.fromOffset(width, height)
-    marker.TextSize = compact and 12 or 15
+    textConstraint.MaxTextSize = compact and 12 or 15
     local padding = Vector2.new(width * 0.5 + 4, height * 0.5 + 3)
     local center = size * 0.5
     local half = center - padding
@@ -86,7 +91,6 @@ local connection = RunService.RenderStepped:Connect(function()
     else
         marker.TextColor3 = Color3.fromRGB(255, 224, 140)
     end
-    marker.TextScaled = true
     marker.Visible = true
 end)
 gui.Destroying:Connect(function()
