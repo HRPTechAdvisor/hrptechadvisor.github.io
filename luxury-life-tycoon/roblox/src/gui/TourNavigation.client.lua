@@ -78,6 +78,15 @@ local connection = RunService.RenderStepped:Connect(function()
     if distance <= 12 and not offscreen then
         marker.Text = string.format("LANDMARK\n%d studs", distance)
     end
+    local deadline = player:GetAttribute("TourDeadline")
+    if typeof(deadline) == "number" then
+        local remaining = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
+        marker.Text = marker.Text .. string.format(" | %ds", remaining)
+        marker.TextColor3 = remaining <= 15 and Color3.fromRGB(255, 150, 120) or Color3.fromRGB(255, 224, 140)
+    else
+        marker.TextColor3 = Color3.fromRGB(255, 224, 140)
+    end
+    marker.TextScaled = true
     marker.Visible = true
 end)
 gui.Destroying:Connect(function()
