@@ -69,7 +69,7 @@ local function save(p,release)
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,incomeRemainder=s.incomeRemainder or 0}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
  local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
@@ -265,10 +265,14 @@ for index,pos in ipairs(tourStops) do
  if now-tour.last<math.max(1,(pos-tour.position).Magnitude/65) then return end
  if index==#tourStops then
  s.tour=nil;s.nextTour=now+60
- s.cash=math.min(1e12,s.cash+600)
+ local previousTours=s.tours or 0
+ s.tours=math.min(1000000000,previousTours+1)
+ local bonus=s.tours>previousTours and s.tours%5==0 and 1000 or 0
+ s.cash=math.min(1e12,s.cash+600+bonus)
+ p:SetAttribute("LifetimeTours",s.tours)
  p:SetAttribute("TourDeadline",nil)
  p:SetAttribute("TourTargetPosition",nil)
-  p:SetAttribute("TourStatus","Tour complete! +$600")
+  p:SetAttribute("TourStatus",bonus>0 and "Tour complete! +$1600 (loyalty bonus)" or "Tour complete! +$600")
  else
  tour.index+=1;tour.last=now;tour.position=pos
  p:SetAttribute("TourStatus","Visit landmark "..tour.index.." of 3")
@@ -295,12 +299,12 @@ local shuttingDown=false
 local function add(p)
  if shuttingDown then p:Kick("Server restarting. Please rejoin.");return end
  if states[p] then return end
- local s={cash=100,owned={},deliveries=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
+ local s={cash=100,owned={},deliveries=0,tours=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
  if studio and not studioPersistence then
  if p.Parent~=Players or shuttingDown then states[p]=nil;return end
- s.incomeClock=os.clock();s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);return
+ s.incomeClock=os.clock();s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);p:SetAttribute("LifetimeTours",0);return
  end
  local ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
@@ -327,6 +331,9 @@ local function add(p)
  end
  local count=tonumber(data.deliveries)
  if count and count==count and math.abs(count)~=math.huge then s.deliveries=math.clamp(math.floor(count),0,1000000000) end
+ local tourCount=tonumber(data.tours)
+ if tourCount and tourCount==tourCount and math.abs(tourCount)~=math.huge then s.tours=math.clamp(math.floor(tourCount),0,1000000000) end
+ p:SetAttribute("LifetimeTours",s.tours)
  p:SetAttribute("LifetimeDeliveries",s.deliveries)
  s.leaseDeadline=data.lease
  s.incomeClock=os.clock()
