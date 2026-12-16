@@ -8,7 +8,7 @@ const source=fs.readFileSync(path.join(__dirname,'../src/server/Tycoon.server.lu
 function sample(route,position,now){
  const elapsed=now-route.lastSample, distance=Math.abs(position-route.lastPosition);
  const credit=route.movementCredit??12;
- if(elapsed<0 || Number.isNaN(distance) || distance>65*elapsed+credit)return false;
+ if(!Number.isFinite(elapsed) || elapsed<0 || !Number.isFinite(distance) || distance>65*elapsed+credit)return false;
  route.movementCredit=Math.min(12,credit+65*elapsed-distance);
  route.travel+=distance;route.lastPosition=position;route.lastSample=now;return true;
 }
@@ -62,4 +62,18 @@ test('vertical-equivalent reversal cannot restore spent credit',()=>{
  assert.equal(sample(r,12,2),true);
  assert.equal(r.movementCredit,0);
  assert.equal(sample(r,11,2),false);
+});
+
+test('non-finite samples cannot poison route state',()=>{
+ for(const [position,now] of [[0,NaN],[0,Infinity],[0,-Infinity],[Infinity,1],[-Infinity,1],[Infinity,Infinity]]){
+  const r=fresh(),before={...r};
+  assert.equal(sample(r,position,now),false);
+  assert.deepEqual(r,before);
+  assert.equal(sample(r,58,1),true);
+ }
+});
+test('production rejects non-finite elapsed time and distance before mutation',()=>{
+ const body=source.slice(source.indexOf('local function sampleTravel('),source.indexOf('local sampleTour=sampleTravel'));
+ const guard=body.indexOf('if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge');
+ assert.ok(guard>=0 && guard<body.indexOf('route.movementCredit='));
 });
