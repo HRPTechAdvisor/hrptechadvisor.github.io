@@ -540,7 +540,13 @@ for id,pos in ipairs(destinations) do
  if not humanoid or humanoid.Health<=0 then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  -- Require observed movement as well as elapsed time; endpoint proximity alone is insufficient.
- if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
+ if job.invalidTravel or job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
+ -- Validate the unsampled final leg as well, before consuming the job.
+ local finalElapsed=math.max(0,now-job.lastSample)
+ if (p.Character:GetPivot().Position-job.lastPosition).Magnitude>65*finalElapsed+12 then
+ job.invalidTravel=true
+ return
+ end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  local previousDeliveries=s.deliveries or 0
@@ -564,10 +570,20 @@ task.spawn(function()
  local position=p.Character:GetPivot().Position
  local elapsed=now-job.lastSample
  local distance=(position-job.lastPosition).Magnitude
- -- Ignore implausible jumps rather than crediting them toward route progress.
- if elapsed>0 and distance<=65*elapsed+12 then job.travel+=distance end
+ -- A discontinuity invalidates the route instead of allowing later movement to launder a jump.
+ if elapsed>0 and distance<=65*elapsed+12 then
+ job.travel+=distance
+ else
+ job.invalidTravel=true
+ end
  job.lastPosition=position;job.lastSample=now
+ if job.invalidTravel then
+ s.delivery=nil;s.nextDelivery=now+5
+ p:SetAttribute("DeliveryStatus","Delivery cancelled: route interrupted")
+ p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
+ else
  p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
+ end
  end
  end
  end
