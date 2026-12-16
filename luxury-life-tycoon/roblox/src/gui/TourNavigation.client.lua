@@ -26,6 +26,45 @@ marker.Parent = gui
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = marker
+-- Persistent career progress is informational; rewards remain server-owned.
+local career = Instance.new("TextLabel")
+career.Name = "CareerProgress"
+career.AnchorPoint = Vector2.new(0.5, 0)
+career.Position = UDim2.new(0.5, 0, 0, 8)
+career.Size = UDim2.new(0.8, 0, 0, 44)
+career.BackgroundColor3 = Color3.fromRGB(20, 31, 45)
+career.BackgroundTransparency = 0.15
+career.TextColor3 = Color3.fromRGB(255, 224, 140)
+career.Font = Enum.Font.GothamBold
+career.TextWrapped = true
+career.TextScaled = true
+career.Visible = false
+career.Parent = gui
+local careerLimit = Instance.new("UITextSizeConstraint")
+careerLimit.MinTextSize = 10
+careerLimit.MaxTextSize = 15
+careerLimit.Parent = career
+local careerCorner = Instance.new("UICorner")
+careerCorner.CornerRadius = UDim.new(0, 10)
+careerCorner.Parent = career
+local function refreshCareer()
+    local count = player:GetAttribute("LifetimeTours")
+    if typeof(count) ~= "number" or count ~= count or count < 0 or count > 1000000000 then
+        career.Visible = false
+        return
+    end
+    count = math.floor(count)
+    local status = player:GetAttribute("TourStatus")
+    local progress = count == 1000000000 and "Career milestone limit reached"
+        or string.format("%d tours | %d until next $1,000 bonus", count, 5 - count % 5)
+    career.Text = progress .. (typeof(status) == "string" and ("\n" .. status) or "")
+    career.Visible = true
+end
+local careerConnections = {
+    player:GetAttributeChangedSignal("LifetimeTours"):Connect(refreshCareer),
+    player:GetAttributeChangedSignal("TourStatus"):Connect(refreshCareer),
+}
+refreshCareer()
 local connection = RunService.RenderStepped:Connect(function()
     local target = player:GetAttribute("TourTargetPosition")
     local camera = workspace.CurrentCamera
@@ -95,4 +134,7 @@ local connection = RunService.RenderStepped:Connect(function()
 end)
 gui.Destroying:Connect(function()
     connection:Disconnect()
+    for _, listener in ipairs(careerConnections) do
+        listener:Disconnect()
+    end
 end)
