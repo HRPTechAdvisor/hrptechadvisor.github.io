@@ -227,6 +227,20 @@ end)
 -- All progress and rewards are server-owned; respawns invalidate the route.
 local tourStops={Vector3.new(-10,.3,-95),Vector3.new(12,.3,95),Vector3.new(-85,.3,0)}
 local tourStart=part("City Tour Office",Vector3.new(12,.3,22),Vector3.new(6,.5,6),Color3.fromRGB(155,95,220))
+local function cancelTour(p,s,now,message)
+ s.tour=nil;s.nextTour=now+5
+ p:SetAttribute("TourDeadline",nil)
+ p:SetAttribute("TourTargetPosition",nil)
+ p:SetAttribute("TourStatus",message)
+end
+local function sampleTour(tour,position,now)
+ local elapsed=now-tour.lastSample
+ local distance=(position-tour.lastPosition).Magnitude
+ if elapsed<0 or distance>65*elapsed+12 then return false end
+ tour.travel+=distance
+ tour.lastPosition=position;tour.lastSample=now
+ return true
+end
 local function tourPrompt(pad,action,label)
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText=action;prompt.ObjectText=label;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
@@ -248,7 +262,7 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  p:SetAttribute("TourStatus","Tour expired; retry in 5 seconds")
  return
  end
- s.tour={index=1,deadline=now+120,character=p.Character,last=now,position=tourStart.Position}
+ s.tour={index=1,deadline=now+120,character=p.Character,last=now,position=tourStart.Position,lastPosition=p.Character:GetPivot().Position,lastSample=now,travel=0}
  p:SetAttribute("TourDeadline",workspace:GetServerTimeNow()+120)
   p:SetAttribute("TourStatus","Visit landmark 1 of 3")
  p:SetAttribute("TourTargetPosition",tourStops[1])
@@ -263,6 +277,11 @@ for index,pos in ipairs(tourStops) do
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
  if now-tour.last<math.max(1,(pos-tour.position).Magnitude/65) then return end
+ if not sampleTour(tour,p.Character:GetPivot().Position,now) then
+ cancelTour(p,s,now,"Tour cancelled: route interrupted")
+ return
+ end
+ if tour.travel<math.max(0,(pos-tour.position).Magnitude-24) then return end
  if index==#tourStops then
  s.tour=nil;s.nextTour=now+60
  local previousTours=s.tours or 0
@@ -274,7 +293,7 @@ for index,pos in ipairs(tourStops) do
  p:SetAttribute("TourTargetPosition",nil)
   p:SetAttribute("TourStatus",bonus>0 and "Tour complete! +$1600 (loyalty bonus)" or "Tour complete! +$600")
  else
- tour.index+=1;tour.last=now;tour.position=pos
+ tour.index+=1;tour.last=now;tour.position=pos;tour.travel=0
  p:SetAttribute("TourStatus","Visit landmark "..tour.index.." of 3")
  p:SetAttribute("TourTargetPosition",tourStops[tour.index])
  end
@@ -285,11 +304,13 @@ task.spawn(function()
  for p,s in pairs(states) do
  local tour=s.tour
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if tour and (not active(s) or os.clock()>=tour.deadline or p.Character~=tour.character or not humanoid or humanoid.Health<=0) then
- s.tour=nil;s.nextTour=os.clock()+5
- p:SetAttribute("TourDeadline",nil)
- p:SetAttribute("TourTargetPosition",nil)
-  p:SetAttribute("TourStatus","Tour expired")
+ if tour then
+ local now=os.clock()
+ if not active(s) or now>=tour.deadline or p.Character~=tour.character or not humanoid or humanoid.Health<=0 then
+ cancelTour(p,s,now,"Tour expired")
+ elseif not sampleTour(tour,p.Character:GetPivot().Position,now) then
+ cancelTour(p,s,now,"Tour cancelled: route interrupted")
+ end
  end
  end
  end
