@@ -129,7 +129,13 @@ test('purchase settles old ownership income before charging and granting asset',
 });
 test('shared proximity guard rejects dead or missing characters',()=>{
  const body=source.slice(source.indexOf('local function nearby('),source.indexOf('local DataStoreService='));
- assert.match(body,/return root and humanoid and humanoid.Health>0 and \(root.Position-pos\).Magnitude<=radius/);
+ assert.match(body,/if not root or not humanoid or humanoid\.Health<=0 then return false end/);
+ assert.match(body,/local distance=\(root\.Position-pos\)\.Magnitude/);
+});
+test('shared proximity guard rejects malformed and non-finite positions',()=>{
+ const body=source.slice(source.indexOf('local function nearby('),source.indexOf('local DataStoreService='));
+ assert.match(body,/if typeof\(pos\)~="Vector3" then return false end/);
+ assert.match(body,/return distance==distance and distance<math\.huge and distance<=radius/);
 });
 test('save captures settled income and fractional remainder before yielding',()=>{
  const body=source.slice(source.indexOf('local function save('));
