@@ -116,6 +116,22 @@ local function performWork(player)
  s.last=os.clock()
  s.cash=math.min(1e12,s.cash+50)
 end
+-- Business management: owners can collect an active shift bonus at their own business.
+-- Shared cooldown across businesses prevents hopping between pads for instant payouts.
+local function manageBusiness(player,id)
+ local s=states[player]
+ if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(player,locations[id],12) then return end
+ local now=os.clock()
+ if now<(s.nextManagement or 0) then
+  player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
+  return
+ end
+ settleIncome(s,now)
+ local reward=catalog[id][3]*10
+ s.nextManagement=now+60
+ s.cash=math.min(1e12,s.cash+reward)
+ player:SetAttribute("BusinessStatus",catalog[id][1].." managed: +$"..reward)
+end
 local workPrompt=Instance.new("ProximityPrompt")
 workPrompt.ActionText="Work +$50"
 workPrompt.ObjectText="Employment Center"
@@ -138,6 +154,15 @@ for i,item in ipairs(catalog) do
  prompt.Triggered:Connect(function(player)
  purchase(player,states[player],i)
  end)
+ if i<=4 then
+ local managementPad=part("Manage "..item[1],entrance+Vector3.new(0,-1.8,6),Vector3.new(5,.4,4),Color3.fromRGB(170,125,55))
+ local managementPrompt=Instance.new("ProximityPrompt")
+ managementPrompt.ActionText="Manage +$"..(item[3]*10);managementPrompt.ObjectText=item[1];managementPrompt.MaxActivationDistance=8;managementPrompt.HoldDuration=1;managementPrompt.Parent=managementPad
+ local businessId=i
+ managementPrompt.Triggered:Connect(function(player)
+ manageBusiness(player,businessId)
+ end)
+ end
  for floor=4,12,4 do
  for offset=-7,7,7 do
  part("Window",Vector3.new(x+offset,floor,z-11.1),Vector3.new(3,2.5,.2),Color3.fromRGB(65,115,155))
