@@ -52,11 +52,22 @@ local function refresh()
  cash.Text="Cash: $"..math.floor(s.cash)
  for i,item in ipairs(s.catalog) do
  local owned=s.owned[tostring(i)]==true
- if owned then total+=item[3] end
- if not rows[i] then
- local row=label(list,"Asset"..i,UDim2.new(1,-8,0,54),UDim2.new());row.TextWrapped=true;row.BackgroundTransparency=.15;row.BackgroundColor3=Color3.fromRGB(45,57,73);row.LayoutOrder=i;rows[i]=row
+ local multipliers={1,1.5,2,3,5}
+ local level=1
+ if owned and i<=4 and type(s.upgrades)=="table" then
+  level=math.clamp(math.floor(tonumber(s.upgrades[tostring(i)]) or 1),1,#multipliers)
  end
- rows[i].Text=item[1].." | "..(owned and "Owned" or "$"..item[2]).."\n"..(owned and ("Income $"..item[3].."/s") or "Visit location to purchase")
+ local rate=item[3]*multipliers[level]
+ if owned then total+=rate end
+ if not rows[i] then
+ local row=label(list,"Asset"..i,UDim2.new(1,-8,0,76),UDim2.new());row.TextWrapped=true;row.BackgroundTransparency=.15;row.BackgroundColor3=Color3.fromRGB(45,57,73);row.LayoutOrder=i;rows[i]=row
+ end
+ local detail=owned and ("Income $"..rate.."/s") or "Visit location to purchase"
+ if owned and i<=4 then
+  detail=detail.." | Level "..level.."/5"
+  detail=detail.."\n"..(level==5 and "Maximum level" or ("Next upgrade: $"..(item[2]*level*5).." at upgrade pad"))
+ end
+ rows[i].Text=item[1].." | "..(owned and "Owned" or "$"..item[2]).."\n"..detail
  end
  income.Text="Passive income: $"..total.."/s"
 end
