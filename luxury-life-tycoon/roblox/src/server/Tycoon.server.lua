@@ -69,7 +69,7 @@ local function save(p,release)
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0,nextManagement=s.nextManagement or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
  local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
@@ -121,12 +121,12 @@ end
 local function manageBusiness(player,id)
  local s=states[player]
  if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(player,locations[id],12) then return end
- local now=os.clock()
+ local now=os.time()
  if now<(s.nextManagement or 0) then
   player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
   return
  end
- settleIncome(s,now)
+ settleIncome(s,os.clock())
  local reward=catalog[id][3]*10
  s.nextManagement=now+60
  s.cash=math.min(1e12,s.cash+reward)
@@ -398,6 +398,12 @@ local function add(p)
  if tourCount and tourCount==tourCount and math.abs(tourCount)~=math.huge then s.tours=math.clamp(math.floor(tourCount),0,1000000000) end
  p:SetAttribute("LifetimeTours",s.tours)
  p:SetAttribute("LifetimeDeliveries",s.deliveries)
+ -- Persist the shared cooldown across reconnects; bound malformed or future save values.
+ local managementDeadline=data.nextManagement
+ local wallNow=os.time()
+ if type(managementDeadline)=="number" and managementDeadline==managementDeadline and managementDeadline>wallNow then
+  s.nextManagement=math.min(wallNow+60,math.floor(managementDeadline))
+ end
  s.leaseDeadline=data.lease
  s.incomeClock=os.clock()
  s.ready=true
