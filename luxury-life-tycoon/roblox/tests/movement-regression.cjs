@@ -137,3 +137,19 @@ test('save captures settled income and fractional remainder before yielding',()=
  assert.ok(settle>=0 && settle<snapshot && snapshot<write);
  assert.match(body.slice(snapshot,write),/incomeRemainder=s.incomeRemainder or 0/);
 });
+
+
+test('business upgrade settles old rate before charging and advancing level',()=>{
+ const body=source.slice(source.indexOf('local function upgradeBusiness('),source.indexOf('local function save('));
+ const ordered=['not active(s)','not s.owned[tostring(id)]','not nearby(p,pos,10)','if level>=#multipliers','local cost=catalog[id][2]*level*5','settleIncome(s,os.clock())','if s.cash<cost','s.cash-=cost','s.upgrades[tostring(id)]=level+1'];
+ let previous=-1;
+ for(const token of ordered){const index=body.indexOf(token);assert.ok(index>previous,token);previous=index;}
+});
+test('business upgrades are bounded, owned and persisted',()=>{
+ assert.match(source,/local multipliers=\{1,1\.5,2,3,5\}/);
+ assert.ok(source.includes('multipliers[businessLevel(s,id)]'));
+ assert.ok(source.includes('upgrades=table.clone(s.upgrades)'));
+ assert.ok(source.includes('index>=1 and index<=4 and s.owned[id]'));
+ assert.ok(source.includes('level>=2 and level<=5 and level%1==0'));
+ assert.ok(source.includes('upgradeBusiness(player,businessId,upgradePad.Position)'));
+});
