@@ -11,10 +11,13 @@ local function active(s)
  return s and s.ready and not s.closing and (s.localOnly or os.time()<(s.leaseDeadline or 0))
 end
 local function nearby(p,pos,radius)
+ if typeof(pos)~="Vector3" then return false end
  local character=p.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
- return root and humanoid and humanoid.Health>0 and (root.Position-pos).Magnitude<=radius
+ if not root or not humanoid or humanoid.Health<=0 then return false end
+ local distance=(root.Position-pos).Magnitude
+ return distance==distance and distance<math.huge and distance<=radius
 end
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
