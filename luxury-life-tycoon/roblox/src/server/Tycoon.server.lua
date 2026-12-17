@@ -36,11 +36,15 @@ local function applySessionBonus(p,s)
  end
 end
 -- Use elapsed monotonic time so scheduler delays do not erase passive income.
+local multipliers={1,1.5,2,3,5}
+local function businessLevel(s,id)
+ return (s.upgrades and s.upgrades[tostring(id)]) or 1
+end
 local function settleIncome(s,now)
  local elapsed=math.max(0,now-(s.incomeClock or now))
  s.incomeClock=now
  local rate=0
- for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3] end
+ for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3]*multipliers[businessLevel(s,id)] end
  -- Carry fractional currency, not fractional time, across ownership changes.
  local accrued=(s.incomeRemainder or 0)+rate*elapsed
  local whole=math.floor(accrued)
@@ -60,6 +64,19 @@ local function purchase(p,s,id)
  s.owned[tostring(id)]=true
  return true
 end
+local function upgradeBusiness(p,id,pos)
+ local s=states[p]
+ if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
+ local level=businessLevel(s,id)
+ if level>=#multipliers then p:SetAttribute("BusinessStatus","Maximum business level reached");return end
+ local cost=catalog[id][2]*level*5
+ applySessionBonus(p,s)
+ settleIncome(s,os.clock())
+ if s.cash<cost then p:SetAttribute("BusinessStatus","Upgrade requires $"..cost);return end
+ s.cash-=cost
+ s.upgrades[tostring(id)]=level+1
+ p:SetAttribute("BusinessStatus",catalog[id][1].." upgraded to level "..(level+1))
+end
 local function save(p,release)
  local s=states[p]
  if not s or not s.ready or s.saving then return false end
@@ -69,7 +86,7 @@ local function save(p,release)
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
  s.saving=true
- local snapshot={cash=s.cash,owned=table.clone(s.owned),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0,nextManagement=s.nextManagement or 0}
+ local snapshot={cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0,nextManagement=s.nextManagement or 0}
  -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
  local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
@@ -161,6 +178,10 @@ for i,item in ipairs(catalog) do
  local managementPrompt=Instance.new("ProximityPrompt")
  managementPrompt.ActionText="Manage +$"..(item[3]*10);managementPrompt.ObjectText=item[1];managementPrompt.MaxActivationDistance=8;managementPrompt.HoldDuration=1;managementPrompt.Parent=managementPad
  local businessId=i
+ local upgradePad=part("Upgrade "..item[1],entrance+Vector3.new(0,-1.8,-6),Vector3.new(5,.4,4),Color3.fromRGB(90,180,220))
+ local upgradePrompt=Instance.new("ProximityPrompt")
+ upgradePrompt.ActionText="Upgrade business";upgradePrompt.ObjectText=item[1];upgradePrompt.MaxActivationDistance=8;upgradePrompt.HoldDuration=1;upgradePrompt.Parent=upgradePad
+ upgradePrompt.Triggered:Connect(function(player) upgradeBusiness(player,businessId,upgradePad.Position) end)
  managementPrompt.Triggered:Connect(function(player)
  manageBusiness(player,businessId)
  end)
@@ -364,7 +385,7 @@ local shuttingDown=false
 local function add(p)
  if shuttingDown then p:Kick("Server restarting. Please rejoin.");return end
  if states[p] then return end
- local s={cash=100,owned={},deliveries=0,tours=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
+ local s={cash=100,owned={},upgrades={},deliveries=0,tours=0,last=-10,request=-10,ready=false,session=HttpService:GenerateGUID(false)}
  states[p]=s
  -- Studio-only local saves allow safe offline playtests without API access.
  if studio and not studioPersistence then
@@ -392,6 +413,12 @@ local function add(p)
  for id,value in pairs(data.owned) do
  local index=type(id)=="string" and tonumber(id) or nil
  if index and value==true and catalog[index] and id==tostring(index) then s.owned[id]=true end
+ end
+ end
+ if type(data.upgrades)=="table" then
+ for id,level in pairs(data.upgrades) do
+ local index=type(id)=="string" and tonumber(id) or nil
+ if index and index>=1 and index<=4 and s.owned[id] and type(level)=="number" and level>=2 and level<=5 and level%1==0 then s.upgrades[id]=level end
  end
  end
  local count=tonumber(data.deliveries)
@@ -699,7 +726,7 @@ remote.OnServerInvoke=function(p,action,id)
  -- Return a current authoritative balance even between passive-income ticks.
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
- return {cash=s.cash,owned=table.clone(s.owned),catalog=catalog}
+ return {cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),catalog=catalog}
 end
 while task.wait(1) do
  for p,s in pairs(states) do
