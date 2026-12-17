@@ -77,3 +77,19 @@ test('production rejects non-finite elapsed time and distance before mutation',(
  const guard=body.indexOf('if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge');
  assert.ok(guard>=0 && guard<body.indexOf('route.movementCredit='));
 });
+
+test('career help desk requires an active nearby living player before mutation',()=>{
+ const body=source.slice(source.indexOf('local cancelPad='),source.indexOf('jobPrompt(depot,"Accept delivery"'));
+ assert.match(body,/if not active\(s\) or not nearby\(p,cancelPad.Position,12\) then return end/);
+ assert.ok(body.indexOf('humanoid.Health<=0 then return end')<body.indexOf('s.delivery=nil'));
+ assert.match(body,/s.delivery=nil;s.nextDelivery=now\+5/);
+ for(const attr of ['DeliveryDeadline','DeliveryTargetPosition','DeliveryTarget'])assert.ok(body.includes('p:SetAttribute("'+attr+'",nil)'));
+ assert.match(body,/cancelTour\(p,s,now,/);
+ assert.doesNotMatch(body,/s\.cash\s*[+=]/);
+});
+test('rejected final courier leg clears route before payout',()=>{
+ const body=source.slice(source.indexOf('-- Cancel immediately'),source.indexOf('task.spawn(function()',source.indexOf('-- Cancel immediately')));
+ assert.match(body,/s.delivery=nil;s.nextDelivery=now\+5/);
+ for(const attr of ['DeliveryDeadline','DeliveryTargetPosition','DeliveryTarget'])assert.ok(body.includes('p:SetAttribute("'+attr+'",nil)'));
+ assert.ok(body.indexOf('return')>=0 && body.indexOf('return')<body.indexOf('s.cash='));
+});
