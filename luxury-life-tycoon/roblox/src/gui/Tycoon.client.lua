@@ -73,7 +73,17 @@ end
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
 local function refresh()
  local ok,s=pcall(function() return remote:InvokeServer("status") end)
- if not ok or not s then income.Text="Connecting...";return end
+ if not ok or type(s)~="table" or type(s.cash)~="number" or s.cash~=s.cash or math.abs(s.cash)==math.huge or type(s.catalog)~="table" or type(s.owned)~="table" then
+  income.Text=initialized and "Connection interrupted - retrying" or "Connecting..."
+  return
+ end
+ -- Validate the entire snapshot before updating any portfolio state.
+ for _,item in ipairs(s.catalog) do
+  if type(item)~="table" or type(item[1])~="string" or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge then
+   income.Text="Portfolio unavailable - retrying"
+   return
+  end
+ end
  local total=0
  local changes={}
  cash.Text="Cash: "..money(s.cash)
@@ -108,4 +118,8 @@ local function refresh()
  if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
 end
-while gui.Parent do refresh();task.wait(1.5) end
+while gui.Parent do
+ local success=pcall(refresh)
+ if not success then income.Text="Portfolio unavailable - retrying" end
+ task.wait(1.5)
+end
