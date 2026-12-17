@@ -121,6 +121,8 @@ end
 local function manageBusiness(player,id)
  local s=states[player]
  if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(player,locations[id],12) then return end
+ local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or humanoid.Health<=0 then return end
  local now=os.time()
  if now<(s.nextManagement or 0) then
   player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
@@ -401,7 +403,7 @@ local function add(p)
  -- Persist the shared cooldown across reconnects; bound malformed or future save values.
  local managementDeadline=data.nextManagement
  local wallNow=os.time()
- if type(managementDeadline)=="number" and managementDeadline==managementDeadline and managementDeadline>wallNow then
+ if type(managementDeadline)=="number" and managementDeadline==managementDeadline and managementDeadline<math.huge and managementDeadline>wallNow then
   s.nextManagement=math.min(wallNow+60,math.floor(managementDeadline))
  end
  s.leaseDeadline=data.lease
