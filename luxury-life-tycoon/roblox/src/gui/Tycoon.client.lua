@@ -55,11 +55,27 @@ local function money(value)
  local formatted=digits:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
  return "$"..formatted
 end
+local lastOwned={}
+local lastLevels={}
+local initialized=false
+local notice=label(gui,"PortfolioNotice",UDim2.new(1,-24,0,48),UDim2.new(.5,0,0,90))
+notice.AnchorPoint=Vector2.new(.5,0)
+notice.BackgroundColor3=Color3.fromRGB(24,34,49);notice.BackgroundTransparency=.1
+notice.TextWrapped=true;notice.Visible=false
+local noticeLimit=Instance.new("UISizeConstraint");noticeLimit.MaxSize=Vector2.new(380,48);noticeLimit.Parent=notice
+local noticeToken=0
+local function showNotice(message)
+ noticeToken+=1
+ local token=noticeToken
+ notice.Text=message;notice.Visible=true
+ task.delay(5,function() if token==noticeToken then notice.Visible=false end end)
+end
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
 local function refresh()
  local ok,s=pcall(function() return remote:InvokeServer("status") end)
  if not ok or not s then income.Text="Connecting...";return end
  local total=0
+ local changes={}
  cash.Text="Cash: "..money(s.cash)
  for i,item in ipairs(s.catalog) do
  local owned=s.owned[tostring(i)]==true
@@ -67,6 +83,14 @@ local function refresh()
  if owned and i<=4 and type(s.upgrades)=="table" then
   level=math.clamp(math.floor(tonumber(s.upgrades[tostring(i)]) or 1),1,#multipliers)
  end
+ if initialized and owned then
+  if not lastOwned[i] then
+   table.insert(changes,item[1].." purchased")
+  elseif level>(lastLevels[i] or 1) then
+   table.insert(changes,item[1].." upgraded to level "..level)
+  end
+ end
+ lastOwned[i]=owned;lastLevels[i]=level
  local rate=item[3]*multipliers[level]
  if owned then total+=rate end
  if not rows[i] then
@@ -80,6 +104,8 @@ local function refresh()
  end
  rows[i].Text=item[1].." | "..(owned and "Owned" or money(item[2])).."\n"..detail
  end
+ initialized=true
+ if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
 end
 while gui.Parent do refresh();task.wait(1.5) end
