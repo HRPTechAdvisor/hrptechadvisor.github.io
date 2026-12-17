@@ -120,7 +120,7 @@ end
 -- Shared cooldown across businesses prevents hopping between pads for instant payouts.
 local function manageBusiness(player,id)
  local s=states[player]
- if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(player,locations[id],12) then return end
+ if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
  local now=os.time()
