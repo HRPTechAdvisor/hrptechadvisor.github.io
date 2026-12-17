@@ -98,7 +98,7 @@ test('business rewards require ownership, proximity, life and cooldown before pa
  const body=source.slice(source.indexOf('local function manageBusiness('),source.indexOf('local workPrompt='));
  const payout=body.indexOf('s.cash=math.min');
  assert.ok(payout>0);
- for(const guard of ['not active(s)','not s.owned[tostring(id)]','not nearby(player,locations[id],12)','humanoid.Health<=0','if now<(s.nextManagement or 0)','s.nextManagement=now+60']) {
+ for(const guard of ['not active(s)','not s.owned[tostring(id)]','not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10)','humanoid.Health<=0','if now<(s.nextManagement or 0)','s.nextManagement=now+60']) {
   const index=body.indexOf(guard);assert.ok(index>=0 && index<payout,guard);
  }
  assert.ok(body.indexOf('return',body.indexOf('if now<'))<payout);
@@ -109,4 +109,14 @@ test('management deadline is saved and bounded on load',()=>{
  assert.ok(source.includes('managementDeadline==managementDeadline'));
  assert.ok(source.includes('managementDeadline<math.huge'));
  assert.ok(source.includes('s.nextManagement=math.min(wallNow+60,math.floor(managementDeadline))'));
+});
+
+test('management validation matches physical pad and prompt radius',()=>{
+ const guard=source.match(/nearby\(player,locations\[id\]\+Vector3\.new\(([^)]+)\),(\d+)\)/);
+ const pad=source.match(/local managementPad=part\("Manage "\.\.item\[1\],entrance\+Vector3\.new\(([^)]+)\)/);
+ const prompt=source.match(/managementPrompt\.MaxActivationDistance=(\d+)/);
+ assert.ok(guard && pad && prompt);
+ assert.equal(guard[1],pad[1]);
+ assert.equal(Number(guard[2]),Number(prompt[1])+2);
+ assert.match(source,/locations\[i\]=entrance/);
 });
