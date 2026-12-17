@@ -71,8 +71,18 @@ local function showNotice(message)
  task.delay(5,function() if token==noticeToken then notice.Visible=false end end)
 end
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
+local requestPending=false
 local function refresh()
+ if requestPending then return end
+ requestPending=true
+ local finished=false
+ task.delay(8,function()
+  if not finished and gui.Parent then income.Text="Server response delayed - waiting" end
+ end)
  local ok,s=pcall(function() return remote:InvokeServer("status") end)
+ finished=true
+ requestPending=false
+ if not gui.Parent then return end
  if not ok or type(s)~="table" or type(s.cash)~="number" or s.cash~=s.cash or math.abs(s.cash)==math.huge or type(s.catalog)~="table" or type(s.owned)~="table" then
   income.Text=initialized and "Connection interrupted - retrying" or "Connecting..."
   return
@@ -119,7 +129,11 @@ local function refresh()
  income.Text="Passive income: "..money(total).."/s"
 end
 while gui.Parent do
- local success=pcall(refresh)
- if not success then income.Text="Portfolio unavailable - retrying" end
+ if not requestPending then
+  task.spawn(function()
+   local success=pcall(refresh)
+   if not success then requestPending=false;income.Text="Portfolio unavailable - retrying" end
+  end)
+ end
  task.wait(1.5)
 end
