@@ -93,3 +93,20 @@ test('rejected final courier leg clears route before payout',()=>{
  for(const attr of ['DeliveryDeadline','DeliveryTargetPosition','DeliveryTarget'])assert.ok(body.includes('p:SetAttribute("'+attr+'",nil)'));
  assert.ok(body.indexOf('return')>=0 && body.indexOf('return')<body.indexOf('s.cash='));
 });
+
+test('business rewards require ownership, proximity, life and cooldown before payout',()=>{
+ const body=source.slice(source.indexOf('local function manageBusiness('),source.indexOf('local workPrompt='));
+ const payout=body.indexOf('s.cash=math.min');
+ assert.ok(payout>0);
+ for(const guard of ['not active(s)','not s.owned[tostring(id)]','not nearby(player,locations[id],12)','humanoid.Health<=0','if now<(s.nextManagement or 0)','s.nextManagement=now+60']) {
+  const index=body.indexOf(guard);assert.ok(index>=0 && index<payout,guard);
+ }
+ assert.ok(body.indexOf('return',body.indexOf('if now<'))<payout);
+});
+test('management deadline is saved and bounded on load',()=>{
+ assert.ok(source.includes('nextManagement=s.nextManagement or 0'));
+ assert.ok(source.includes('local managementDeadline=data.nextManagement'));
+ assert.ok(source.includes('managementDeadline==managementDeadline'));
+ assert.ok(source.includes('managementDeadline<math.huge'));
+ assert.ok(source.includes('s.nextManagement=math.min(wallNow+60,math.floor(managementDeadline))'));
+});
