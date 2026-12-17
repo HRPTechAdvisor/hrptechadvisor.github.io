@@ -88,10 +88,28 @@ local function refresh()
   return
  end
  -- Validate the entire snapshot before updating any portfolio state.
+ local catalogCount=0
+ for key in pairs(s.catalog) do
+  if type(key)~="number" or key%1~=0 or key<1 or key>#s.catalog then
+   income.Text="Portfolio unavailable - retrying"
+   return
+  end
+  catalogCount+=1
+ end
+ if catalogCount~=#s.catalog then
+  income.Text="Portfolio unavailable - retrying"
+  return
+ end
  for _,item in ipairs(s.catalog) do
   if type(item)~="table" or type(item[1])~="string" or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge then
    income.Text="Portfolio unavailable - retrying"
    return
+  end
+ end
+ -- Remove obsolete rows only after the incoming snapshot has passed validation.
+ for i,row in pairs(rows) do
+  if i>#s.catalog then
+   row:Destroy();rows[i]=nil;lastOwned[i]=nil;lastLevels[i]=nil
   end
  end
  local total=0
