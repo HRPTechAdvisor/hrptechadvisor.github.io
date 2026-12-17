@@ -101,7 +101,10 @@ local function refresh()
  local owned=s.owned[tostring(i)]==true
  local level=1
  if owned and i<=4 and type(s.upgrades)=="table" then
-  level=math.clamp(math.floor(tonumber(s.upgrades[tostring(i)]) or 1),1,#multipliers)
+  local savedLevel=s.upgrades[tostring(i)]
+  if type(savedLevel)=="number" and savedLevel==savedLevel and savedLevel>=1 and savedLevel<=#multipliers and savedLevel%1==0 then
+   level=savedLevel
+  end
  end
  if initialized and owned then
   if not lastOwned[i] then
