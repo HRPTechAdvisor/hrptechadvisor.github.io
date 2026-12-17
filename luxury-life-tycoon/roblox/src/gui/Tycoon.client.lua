@@ -51,7 +51,8 @@ updateDelivery()
 local rows={}
 local multipliers={1,1.5,2,3,5}
 local function money(value)
- local digits=tostring(math.floor(value))
+ -- Fixed-point formatting avoids scientific notation for large balances.
+ local digits=string.format("%.0f",math.floor(value))
  local formatted=digits:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
  return "$"..formatted
 end
@@ -101,7 +102,7 @@ local function refresh()
   return
  end
  for _,item in ipairs(s.catalog) do
-  if type(item)~="table" or type(item[1])~="string" or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge then
+  if type(item)~="table" or type(item[1])~="string" or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge or item[2]<0 or item[3]<0 or item[2]>1e15 or item[3]>1e15 then
    income.Text="Portfolio unavailable - retrying"
    return
   end
