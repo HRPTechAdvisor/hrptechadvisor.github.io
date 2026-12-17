@@ -120,3 +120,20 @@ test('management validation matches physical pad and prompt radius',()=>{
  assert.equal(Number(guard[2]),Number(prompt[1])+2);
  assert.match(source,/locations\[i\]=entrance/);
 });
+
+test('purchase settles old ownership income before charging and granting asset',()=>{
+ const body=source.slice(source.indexOf('local function purchase('),source.indexOf('local function save('));
+ const ordered=['not active(s)','not nearby(p,locations[id],12)','s.owned[tostring(id)] then return false','applySessionBonus(p,s)','settleIncome(s,os.clock())','if s.cash<item[2] then return false','s.cash-=item[2]','s.owned[tostring(id)]=true'];
+ let previous=-1;
+ for(const token of ordered){const index=body.indexOf(token);assert.ok(index>previous,token);previous=index;}
+});
+test('shared proximity guard rejects dead or missing characters',()=>{
+ const body=source.slice(source.indexOf('local function nearby('),source.indexOf('local DataStoreService='));
+ assert.match(body,/return root and humanoid and humanoid.Health>0 and \(root.Position-pos\).Magnitude<=radius/);
+});
+test('save captures settled income and fractional remainder before yielding',()=>{
+ const body=source.slice(source.indexOf('local function save('));
+ const settle=body.indexOf('settleIncome(s,os.clock())'), snapshot=body.indexOf('local snapshot='), write=body.indexOf('store:UpdateAsync');
+ assert.ok(settle>=0 && settle<snapshot && snapshot<write);
+ assert.match(body.slice(snapshot,write),/incomeRemainder=s.incomeRemainder or 0/);
+});
