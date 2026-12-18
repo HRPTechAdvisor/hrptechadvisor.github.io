@@ -23,7 +23,8 @@ local panel=Instance.new("Frame");panel.AnchorPoint=Vector2.new(1,0);panel.Posit
 local limit=Instance.new("UISizeConstraint");limit.MaxSize=Vector2.new(380,500);limit.Parent=panel
 local title=label(panel,"Title",UDim2.new(1,0,0,44),UDim2.new());title.Text="Your portfolio"
 local list=Instance.new("ScrollingFrame");list.Position=UDim2.fromOffset(8,48);list.Size=UDim2.new(1,-16,1,-56);list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.CanvasSize=UDim2.new();list.BackgroundTransparency=1;list.ScrollBarThickness=5;list.Parent=panel
-local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.Parent=list
+list.ScrollingDirection=Enum.ScrollingDirection.Y;list.VerticalScrollBarInset=Enum.ScrollBarInset.Always
+local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=list
 -- CourierNavigation owns the waypoint; this panel only displays career feedback.
 local delivery=label(gui,"Delivery",UDim2.new(0.9,0,0,48),UDim2.new(.05,0,0,140))
 delivery.BackgroundTransparency=.15;delivery.BackgroundColor3=Color3.fromRGB(24,34,49)
@@ -60,6 +61,11 @@ end)
 updateDelivery()
 
 local rows={}
+local filterOwned=false
+local filter=button(panel,"All assets",UDim2.fromOffset(110,36),UDim2.new(1,-118,0,4))
+title.Size=UDim2.new(1,-126,0,44)
+title.TextScaled=true
+local titleConstraint=Instance.new("UITextSizeConstraint");titleConstraint.MinTextSize=12;titleConstraint.MaxTextSize=16;titleConstraint.Parent=title
 local multipliers={1,1.5,2,3,5}
 local function money(value)
  -- Fixed-point formatting avoids scientific notation for large balances.
@@ -70,6 +76,12 @@ end
 local lastOwned={}
 local lastLevels={}
 local initialized=false
+filter.Activated:Connect(function()
+ filterOwned=not filterOwned
+ filter.Text=filterOwned and "Owned only" or "All assets"
+ list.CanvasPosition=Vector2.zero
+ for i,row in pairs(rows) do row.Visible=not filterOwned or lastOwned[i]==true end
+end)
 local notice=label(gui,"PortfolioNotice",UDim2.new(1,-24,0,48),UDim2.new(.5,0,0,90))
 notice.AnchorPoint=Vector2.new(.5,0)
 notice.BackgroundColor3=Color3.fromRGB(24,34,49);notice.BackgroundTransparency=.1
@@ -186,6 +198,7 @@ local function renderSnapshot(s)
   detail=detail.." | Level "..level.."/5"
   detail=detail.."\n"..(level==5 and "Maximum level" or ("Next upgrade: "..money(item[2]*level*5).." at upgrade pad"))
  end
+ rows[i].Visible=not filterOwned or owned
  rows[i].Text=item[1].." | "..(owned and "Owned" or money(item[2])).."\n"..detail
  end
  initialized=true
