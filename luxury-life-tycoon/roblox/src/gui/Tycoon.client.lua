@@ -64,7 +64,7 @@ local rows={}
 local filterOwned=false
 local filterAffordable=false
 local lastAffordable={}
-local filter=button(panel,"All assets",UDim2.fromOffset(110,36),UDim2.new(1,-118,0,4))
+local filter=button(panel,"All assets",UDim2.fromOffset(110,44),UDim2.new(1,-118,0,0))
 title.Size=UDim2.new(1,-126,0,44)
 title.TextScaled=true
 local titleConstraint=Instance.new("UITextSizeConstraint");titleConstraint.MinTextSize=12;titleConstraint.MaxTextSize=16;titleConstraint.Parent=title
@@ -120,8 +120,12 @@ local function resizePortfolio()
  local height=gui.AbsoluteSize.Y
  if height<=0 then return end
  -- Use the actual inset-adjusted GUI bounds, not the full camera viewport.
- panel.Position=UDim2.new(1,-12,0,94)
- panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-106)))
+ -- On very short displays, reclaim the HUD area while the portfolio is open.
+ local compact=height<260 and panel.Visible
+ hud.Visible=not compact
+ local top=compact and 60 or 94
+ panel.Position=UDim2.new(1,-12,0,top)
+ panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-top-12)))
 end
 local sizeConnection=gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePortfolio)
 gui.Destroying:Connect(function() sizeConnection:Disconnect() end)
@@ -129,7 +133,7 @@ resizePortfolio()
 toggle.Activated:Connect(function()
  panel.Visible=not panel.Visible
  toggle.Text=panel.Visible and "Close" or "Portfolio"
- if panel.Visible then resizePortfolio() end
+ resizePortfolio()
  refreshDeliveryVisibility()
  refreshNoticeVisibility()
 end)
