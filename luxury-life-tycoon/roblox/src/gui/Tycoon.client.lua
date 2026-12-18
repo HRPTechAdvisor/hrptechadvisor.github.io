@@ -191,7 +191,19 @@ local function refresh()
  local row=label(list,"Asset"..i,UDim2.new(1,-8,0,0),UDim2.new());row.AutomaticSize=Enum.AutomaticSize.Y;row.TextWrapped=true;row.BackgroundTransparency=.15;row.BackgroundColor3=Color3.fromRGB(45,57,73);row.LayoutOrder=i;rows[i]=row
  local padding=Instance.new("UIPadding");padding.PaddingTop=UDim.new(0,12);padding.PaddingBottom=UDim.new(0,12);padding.PaddingLeft=UDim.new(0,8);padding.PaddingRight=UDim.new(0,8);padding.Parent=row
  end
- local detail=owned and ("Income "..money(rate).."/s") or "Visit location to purchase"
+ local detail
+ if owned then
+  detail="Income "..money(rate).."/s"
+ else
+  local shortfall=math.max(0,item[2]-s.cash)
+  if shortfall==0 then
+   detail="Affordable | Visit location to purchase"
+  elseif total>0 then
+   detail="Save "..money(shortfall).." more"
+  else
+   detail="Save "..money(shortfall).." more | Complete courier jobs"
+  end
+ end
  if owned and i<=4 then
   detail=detail.." | Level "..level.."/5"
   detail=detail.."\n"..(level==5 and "Maximum level" or ("Next upgrade: "..money(item[2]*level*5).." at upgrade pad"))
