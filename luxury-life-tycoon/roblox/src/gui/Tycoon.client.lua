@@ -36,7 +36,8 @@ local function updateDelivery()
  generation+=1
  local token=generation
  local status=player:GetAttribute("DeliveryStatus")
- local count=player:GetAttribute("LifetimeDeliveries") or 0
+ local count=player:GetAttribute("LifetimeDeliveries")
+ if type(count)~="number" or count~=count or count<0 or count>9e15 or count%1~=0 then count=0 end
  delivery.Visible=type(status)=="string" and status~=""
  delivery.Text=delivery.Visible and string.format("%s\nCareer: %d deliveries | Next bonus: %d",status,count,5-count%5) or ""
  if delivery.Visible and not player:GetAttribute("DeliveryTarget") then
@@ -101,6 +102,10 @@ local function refresh()
    return
   end
   catalogCount+=1
+  if catalogCount>MAX_CATALOG_ITEMS then
+   income.Text="Portfolio unavailable - retrying"
+   return
+  end
  end
  if catalogCount~=#s.catalog then
   income.Text="Portfolio unavailable - retrying"
