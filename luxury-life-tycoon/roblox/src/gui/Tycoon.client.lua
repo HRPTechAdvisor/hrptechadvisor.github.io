@@ -97,18 +97,23 @@ notice.BackgroundColor3=Color3.fromRGB(24,34,49);notice.BackgroundTransparency=.
 notice.TextWrapped=true;notice.Visible=false
 local noticeLimit=Instance.new("UISizeConstraint");noticeLimit.MaxSize=Vector2.new(380,48);noticeLimit.Parent=notice
 local noticeToken=0
+local noticeExpiresAt=0
+local function refreshNoticeVisibility()
+ notice.Visible=not panel.Visible and os.clock()<noticeExpiresAt
+end
 local function showNotice(message)
  noticeToken+=1
  local token=noticeToken
- notice.Text=message;notice.Visible=true
- task.delay(5,function() if gui.Parent and token==noticeToken then notice.Visible=false end end)
+ notice.Text=message;noticeExpiresAt=os.clock()+5;refreshNoticeVisibility()
+ task.delay(5,function() if gui.Parent and token==noticeToken then refreshNoticeVisibility() end end)
 end
 -- Keep the portfolio accessible on short landscape screens and avoid covering courier feedback.
 local function resizePortfolio()
  local height=gui.AbsoluteSize.Y
  if height<=0 then return end
  -- Use the actual inset-adjusted GUI bounds, not the full camera viewport.
- panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-72)))
+ panel.Position=UDim2.new(1,-12,0,94)
+ panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-106)))
 end
 local sizeConnection=gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePortfolio)
 gui.Destroying:Connect(function() sizeConnection:Disconnect() end)
@@ -118,6 +123,7 @@ toggle.Activated:Connect(function()
  toggle.Text=panel.Visible and "Close" or "Portfolio"
  if panel.Visible then resizePortfolio() end
  refreshDeliveryVisibility()
+ refreshNoticeVisibility()
 end)
 local requestPending=false
 local requestGeneration=0
