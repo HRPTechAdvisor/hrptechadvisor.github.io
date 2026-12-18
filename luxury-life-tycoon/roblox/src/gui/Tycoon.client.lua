@@ -1,5 +1,5 @@
 local Players=game:GetService("Players")
-local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonAction")
+local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonStatus")
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
 gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
@@ -100,35 +100,9 @@ toggle.Activated:Connect(function()
 end)
 local requestPending=false
 local requestGeneration=0
-local outstanding=0
-local MAX_OUTSTANDING=2
 local MAX_CATALOG_ITEMS=128
-local function refresh()
- if not gui.Parent or requestPending then return end
- if outstanding>=MAX_OUTSTANDING then
-  income.Text="Server unavailable - waiting for connection"
-  return
- end
- requestPending=true
- requestGeneration+=1
- local token=requestGeneration
- outstanding+=1
- local finished=false
- task.delay(8,function()
-  if not finished and token==requestGeneration then
-   requestGeneration+=1
-   requestPending=false
-   if gui.Parent then income.Text="Server response timed out - retrying" end
-  end
- end)
- local ok,s=pcall(function() return remote:InvokeServer("status") end)
- finished=true
- outstanding-=1
- -- Expired responses must never overwrite a newer snapshot.
- if token~=requestGeneration then return end
- requestPending=false
- if not gui.Parent then return end
- if not ok or type(s)~="table" or type(s.cash)~="number" or s.cash~=s.cash or math.abs(s.cash)==math.huge or type(s.catalog)~="table" or type(s.owned)~="table" then
+local function renderSnapshot(s)
+ if type(s)~="table" or type(s.cash)~="number" or s.cash~=s.cash or math.abs(s.cash)==math.huge or type(s.catalog)~="table" or type(s.owned)~="table" then
   income.Text=initialized and "Connection interrupted - retrying" or "Connecting..."
   return
  end
@@ -218,11 +192,24 @@ local function refresh()
  if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
 end
+local responseConnection=remote.OnClientEvent:Connect(function(token,s)
+ if not gui.Parent or not requestPending or token~=requestGeneration then return end
+ requestPending=false
+ local ok=pcall(renderSnapshot,s)
+ if not ok then income.Text="Portfolio unavailable - retrying" end
+end)
+gui.Destroying:Connect(function() responseConnection:Disconnect() end)
 while gui.Parent do
  if not requestPending then
-  task.spawn(function()
-   local success=pcall(refresh)
-   if not success then requestPending=false;income.Text="Portfolio unavailable - retrying" end
+  requestGeneration+=1
+  local token=requestGeneration
+  requestPending=true
+  remote:FireServer(token)
+  task.delay(8,function()
+   if gui.Parent and requestPending and token==requestGeneration then
+    requestPending=false
+    income.Text="Server response timed out - retrying"
+   end
   end)
  end
  task.wait(1.5)
