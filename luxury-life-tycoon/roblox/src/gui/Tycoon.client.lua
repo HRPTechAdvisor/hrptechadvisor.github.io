@@ -78,11 +78,19 @@ end
 local lastOwned={}
 local lastLevels={}
 local initialized=false
+local portfolioSummary=label(panel,"Summary",UDim2.new(1,-16,0,24),UDim2.fromOffset(8,44))
+portfolioSummary.TextSize=13;portfolioSummary.Text="Connecting to city..."
+list.Position=UDim2.fromOffset(8,72);list.Size=UDim2.new(1,-16,1,-80)
 local empty=label(list,"EmptyPortfolio",UDim2.new(1,-8,0,64),UDim2.new())
 empty.LayoutOrder=0;empty.TextWrapped=true;empty.Text="Loading businesses..."
 local function refreshEmpty()
- local visibleCount=0
- for _,row in pairs(rows) do if row.Visible then visibleCount+=1 end end
+ local visibleCount,ownedCount,totalCount=0,0,0
+ for i,row in pairs(rows) do
+  totalCount+=1
+  if row.Visible then visibleCount+=1 end
+  if lastOwned[i] then ownedCount+=1 end
+ end
+ portfolioSummary.Text=initialized and string.format("Owned %d/%d | Showing %d",ownedCount,totalCount,visibleCount) or "Connecting to city..."
  empty.Visible=visibleCount==0
  empty.Text=not initialized and "Loading businesses..." or (filterOwned and "No owned businesses yet. Complete courier jobs to earn startup cash." or (filterAffordable and "No affordable unowned businesses. Earn more cash to unlock your next asset." or "No businesses available."))
 end
@@ -121,7 +129,7 @@ local function resizePortfolio()
  if height<=0 then return end
  -- Use the actual inset-adjusted GUI bounds, not the full camera viewport.
  -- On very short displays, reclaim the HUD area while the portfolio is open.
- local compact=height<260 and panel.Visible
+ local compact=height<300 and panel.Visible
  hud.Visible=not compact
  local top=compact and 60 or 94
  panel.Position=UDim2.new(1,-12,0,top)
