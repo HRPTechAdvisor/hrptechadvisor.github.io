@@ -166,6 +166,10 @@ local function refresh()
   end
  end
  local total=0
+ local hasBusiness=false
+ for i in ipairs(s.catalog) do
+  if s.owned[tostring(i)]==true then hasBusiness=true;break end
+ end
  local changes={}
  cash.Text="Cash: "..money(s.cash)
  for i,item in ipairs(s.catalog) do
@@ -198,7 +202,7 @@ local function refresh()
   local shortfall=math.max(0,item[2]-s.cash)
   if shortfall==0 then
    detail="Affordable | Visit location to purchase"
-  elseif total>0 then
+  elseif hasBusiness then
    detail="Save "..money(shortfall).." more"
   else
    detail="Save "..money(shortfall).." more | Complete courier jobs"
