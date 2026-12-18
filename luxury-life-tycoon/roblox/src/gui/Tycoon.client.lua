@@ -76,11 +76,20 @@ end
 local lastOwned={}
 local lastLevels={}
 local initialized=false
+local empty=label(list,"EmptyPortfolio",UDim2.new(1,-8,0,64),UDim2.new())
+empty.LayoutOrder=0;empty.TextWrapped=true;empty.Text="Loading businesses..."
+local function refreshEmpty()
+ local visibleCount=0
+ for _,row in pairs(rows) do if row.Visible then visibleCount+=1 end end
+ empty.Visible=visibleCount==0
+ empty.Text=not initialized and "Loading businesses..." or (filterOwned and "No owned businesses yet. Complete courier jobs to earn startup cash." or "No businesses available.")
+end
 filter.Activated:Connect(function()
  filterOwned=not filterOwned
  filter.Text=filterOwned and "Owned only" or "All assets"
  list.CanvasPosition=Vector2.zero
  for i,row in pairs(rows) do row.Visible=not filterOwned or lastOwned[i]==true end
+ refreshEmpty()
 end)
 local notice=label(gui,"PortfolioNotice",UDim2.new(1,-24,0,48),UDim2.new(.5,0,0,90))
 notice.AnchorPoint=Vector2.new(.5,0)
@@ -202,6 +211,7 @@ local function renderSnapshot(s)
  rows[i].Text=item[1].." | "..(owned and "Owned" or money(item[2])).."\n"..detail
  end
  initialized=true
+ refreshEmpty()
  if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
 end
