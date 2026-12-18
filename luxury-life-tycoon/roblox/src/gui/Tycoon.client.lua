@@ -32,16 +32,22 @@ delivery.TextWrapped=true;delivery.Visible=false
 local deliveryLimit=Instance.new("UISizeConstraint");deliveryLimit.MaxSize=Vector2.new(360,48);deliveryLimit.Parent=delivery
 delivery.AnchorPoint=Vector2.new(.5,0);delivery.Position=UDim2.new(.5,0,0,140)
 local generation=0
+local deliveryExpiresAt=nil
+local function refreshDeliveryVisibility()
+ local status=player:GetAttribute("DeliveryStatus")
+ delivery.Visible=not panel.Visible and type(status)=="string" and status~="" and (deliveryExpiresAt==nil or os.clock()<deliveryExpiresAt)
+end
 local function updateDelivery()
  generation+=1
  local token=generation
  local status=player:GetAttribute("DeliveryStatus")
  local count=player:GetAttribute("LifetimeDeliveries")
  if type(count)~="number" or count~=count or count<0 or count>9e15 or count%1~=0 then count=0 end
- delivery.Visible=not panel.Visible and type(status)=="string" and status~=""
- delivery.Text=delivery.Visible and string.format("%s\nCareer: %d deliveries | Next bonus: %d",status,count,5-count%5) or ""
- if delivery.Visible and not player:GetAttribute("DeliveryTarget") then
- task.delay(8,function() if generation==token then delivery.Visible=false end end)
+ deliveryExpiresAt=not player:GetAttribute("DeliveryTarget") and (os.clock()+8) or nil
+ delivery.Text=type(status)=="string" and status~="" and string.format("%s\nCareer: %d deliveries | Next bonus: %d",status,count,5-count%5) or ""
+ refreshDeliveryVisibility()
+ if deliveryExpiresAt then
+ task.delay(8,function() if generation==token and gui.Parent then refreshDeliveryVisibility() end end)
  end
 end
 for _,attribute in ipairs({"DeliveryStatus","DeliveryTarget","LifetimeDeliveries"}) do
@@ -86,7 +92,7 @@ toggle.Activated:Connect(function()
  panel.Visible=not panel.Visible
  toggle.Text=panel.Visible and "Close" or "Portfolio"
  if panel.Visible then resizePortfolio() end
- delivery.Visible=not panel.Visible and type(player:GetAttribute("DeliveryStatus"))=="string" and player:GetAttribute("DeliveryStatus")~="" and player:GetAttribute("DeliveryTarget")~=nil
+ refreshDeliveryVisibility()
 end)
 local requestPending=false
 local requestGeneration=0
