@@ -712,6 +712,22 @@ task.spawn(function()
  end
 end)
 
+-- Read-only asynchronous portfolio endpoint; legacy actions remain compatible.
+local statusRemote=Instance.new("RemoteEvent")
+statusRemote.Name="TycoonStatus"
+statusRemote.OnServerEvent:Connect(function(p,token)
+ local s=states[p]
+ if not active(s) then return end
+ if typeof(token)~="number" or token~=token or token<1 or token>9e15 or token%1~=0 then return end
+ local now=os.clock()
+ if now-(s.lastStatusRequest or -10)<.75 then return end
+ s.lastStatusRequest=now
+ applySessionBonus(p,s)
+ settleIncome(s,now)
+ statusRemote:FireClient(p,token,{cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),catalog=catalog})
+end)
+statusRemote.Parent=ReplicatedStorage
+
 remote.OnServerInvoke=function(p,action,id)
  local s=states[p]
  if not active(s) then return nil end
