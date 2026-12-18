@@ -62,6 +62,8 @@ updateDelivery()
 
 local rows={}
 local filterOwned=false
+local filterAffordable=false
+local lastAffordable={}
 local filter=button(panel,"All assets",UDim2.fromOffset(110,36),UDim2.new(1,-118,0,4))
 title.Size=UDim2.new(1,-126,0,44)
 title.TextScaled=true
@@ -82,13 +84,19 @@ local function refreshEmpty()
  local visibleCount=0
  for _,row in pairs(rows) do if row.Visible then visibleCount+=1 end end
  empty.Visible=visibleCount==0
- empty.Text=not initialized and "Loading businesses..." or (filterOwned and "No owned businesses yet. Complete courier jobs to earn startup cash." or "No businesses available.")
+ empty.Text=not initialized and "Loading businesses..." or (filterOwned and "No owned businesses yet. Complete courier jobs to earn startup cash." or (filterAffordable and "No affordable unowned businesses. Earn more cash to unlock your next asset." or "No businesses available."))
 end
 filter.Activated:Connect(function()
- filterOwned=not filterOwned
- filter.Text=filterOwned and "Owned only" or "All assets"
+ if not filterOwned and not filterAffordable then
+  filterOwned=true
+ elseif filterOwned then
+  filterOwned=false;filterAffordable=true
+ else
+  filterAffordable=false
+ end
+ filter.Text=filterOwned and "Owned only" or (filterAffordable and "Affordable" or "All assets")
  list.CanvasPosition=Vector2.zero
- for i,row in pairs(rows) do row.Visible=not filterOwned or lastOwned[i]==true end
+ for i,row in pairs(rows) do row.Visible=(not filterOwned and not filterAffordable) or (filterOwned and lastOwned[i]==true) or (filterAffordable and lastAffordable[i]==true) end
  refreshEmpty()
 end)
 local notice=label(gui,"PortfolioNotice",UDim2.new(1,-24,0,48),UDim2.new(.5,0,0,90))
@@ -163,7 +171,7 @@ local function renderSnapshot(s)
  -- Remove obsolete rows only after the incoming snapshot has passed validation.
  for i,row in pairs(rows) do
   if i>#s.catalog then
-   row:Destroy();rows[i]=nil;lastOwned[i]=nil;lastLevels[i]=nil
+   row:Destroy();rows[i]=nil;lastOwned[i]=nil;lastLevels[i]=nil;lastAffordable[i]=nil
   end
  end
  local total=0
@@ -213,7 +221,8 @@ local function renderSnapshot(s)
   detail=detail.." | Level "..level.."/5"
   detail=detail.."\n"..(level==5 and "Maximum level" or ("Next upgrade: "..money(item[2]*level*5).." at upgrade pad"))
  end
- rows[i].Visible=not filterOwned or owned
+ lastAffordable[i]=not owned and s.cash>=item[2]
+ rows[i].Visible=(not filterOwned and not filterAffordable) or (filterOwned and owned) or (filterAffordable and lastAffordable[i])
  rows[i].Text=item[1].." | "..(owned and "Owned" or money(item[2])).."\n"..detail
  end
  initialized=true
