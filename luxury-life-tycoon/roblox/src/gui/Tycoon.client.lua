@@ -73,6 +73,7 @@ local function showNotice(message)
 end
 toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
 local requestPending=false
+local MAX_CATALOG_ITEMS=128
 local function refresh()
  if requestPending then return end
  requestPending=true
@@ -89,6 +90,10 @@ local function refresh()
   return
  end
  -- Validate the entire snapshot before updating any portfolio state.
+ if #s.catalog>MAX_CATALOG_ITEMS or s.cash<0 or s.cash>9e15 then
+  income.Text="Portfolio unavailable - retrying"
+  return
+ end
  local catalogCount=0
  for key in pairs(s.catalog) do
   if type(key)~="number" or key%1~=0 or key<1 or key>#s.catalog then
@@ -102,7 +107,7 @@ local function refresh()
   return
  end
  for _,item in ipairs(s.catalog) do
-  if type(item)~="table" or type(item[1])~="string" or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge or item[2]<0 or item[3]<0 or item[2]>1e15 or item[3]>1e15 then
+  if type(item)~="table" or type(item[1])~="string" or #item[1]==0 or #item[1]>100 or type(item[2])~="number" or type(item[3])~="number" or item[2]~=item[2] or item[3]~=item[3] or math.abs(item[2])==math.huge or math.abs(item[3])==math.huge or item[2]<0 or item[3]<0 or item[2]>1e15 or item[3]>1e15 then
    income.Text="Portfolio unavailable - retrying"
    return
   end
