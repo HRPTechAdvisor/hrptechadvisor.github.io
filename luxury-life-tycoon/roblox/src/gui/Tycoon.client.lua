@@ -1,5 +1,4 @@
 local Players=game:GetService("Players")
-local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonStatus")
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
 gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.ClipToDeviceSafeArea=true;gui.Parent=player:WaitForChild("PlayerGui")
@@ -50,9 +49,14 @@ local function updateDelivery()
  task.delay(8,function() if generation==token and gui.Parent then refreshDeliveryVisibility() end end)
  end
 end
+local deliveryConnections={}
 for _,attribute in ipairs({"DeliveryStatus","DeliveryTarget","LifetimeDeliveries"}) do
- player:GetAttributeChangedSignal(attribute):Connect(updateDelivery)
+ table.insert(deliveryConnections,player:GetAttributeChangedSignal(attribute):Connect(updateDelivery))
 end
+gui.Destroying:Connect(function()
+ generation+=1
+ for _,connection in ipairs(deliveryConnections) do connection:Disconnect() end
+end)
 updateDelivery()
 
 local rows={}
@@ -76,7 +80,7 @@ local function showNotice(message)
  noticeToken+=1
  local token=noticeToken
  notice.Text=message;notice.Visible=true
- task.delay(5,function() if token==noticeToken then notice.Visible=false end end)
+ task.delay(5,function() if gui.Parent and token==noticeToken then notice.Visible=false end end)
 end
 -- Keep the portfolio accessible on short landscape screens and avoid covering courier feedback.
 local function resizePortfolio()
@@ -187,6 +191,12 @@ local function renderSnapshot(s)
  initialized=true
  if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
+end
+local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonStatus",15)
+if not gui.Parent then return end
+if not remote or not remote:IsA("RemoteEvent") then
+ income.Text="Portfolio service unavailable - rejoin to retry"
+ return
 end
 local responseConnection=remote.OnClientEvent:Connect(function(token,s)
  if not gui.Parent or not requestPending or token~=requestGeneration then return end
