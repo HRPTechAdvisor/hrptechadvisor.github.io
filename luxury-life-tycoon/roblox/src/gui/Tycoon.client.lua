@@ -192,31 +192,51 @@ local function renderSnapshot(s)
  if #changes>0 then showNotice(table.concat(changes," | ")) end
  income.Text="Passive income: "..money(total).."/s"
 end
-local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonStatus",15)
-if not gui.Parent then return end
-if not remote or not remote:IsA("RemoteEvent") then
- income.Text="Portfolio service unavailable - rejoin to retry"
- return
-end
-local responseConnection=remote.OnClientEvent:Connect(function(token,s)
- if not gui.Parent or not requestPending or token~=requestGeneration then return end
+local storage=game:GetService("ReplicatedStorage")
+local remote=nil
+local responseConnection=nil
+local function disconnectRemote()
+ if responseConnection then responseConnection:Disconnect();responseConnection=nil end
+ remote=nil
  requestPending=false
- local ok=pcall(renderSnapshot,s)
- if not ok then income.Text="Portfolio unavailable - retrying" end
-end)
-gui.Destroying:Connect(function() responseConnection:Disconnect() end)
+ requestGeneration+=1
+end
+gui.Destroying:Connect(disconnectRemote)
 while gui.Parent do
- if not requestPending then
+ local candidate=storage:FindFirstChild("TycoonStatus")
+ if candidate and not candidate:IsA("RemoteEvent") then candidate=nil end
+ if candidate~=remote then
+  disconnectRemote()
+  remote=candidate
+  if remote then
+   local boundRemote=remote
+   responseConnection=remote.OnClientEvent:Connect(function(token,s)
+    if not gui.Parent or remote~=boundRemote or not requestPending or token~=requestGeneration then return end
+    requestPending=false
+    local ok=pcall(renderSnapshot,s)
+    if not ok then income.Text="Portfolio unavailable - retrying" end
+   end)
+  end
+ end
+ if not remote then
+  income.Text="Portfolio service unavailable - retrying"
+ elseif not requestPending then
   requestGeneration+=1
   local token=requestGeneration
   requestPending=true
-  remote:FireServer(token)
-  task.delay(8,function()
-   if gui.Parent and requestPending and token==requestGeneration then
-    requestPending=false
-    income.Text="Server response timed out - retrying"
-   end
-  end)
+  local ok=pcall(function() remote:FireServer(token) end)
+  if not ok then
+   disconnectRemote()
+   income.Text="Connection interrupted - retrying"
+  else
+   task.delay(8,function()
+    if gui.Parent and requestPending and token==requestGeneration then
+     requestPending=false
+     income.Text="Server response timed out - retrying"
+    end
+   end)
+  end
  end
  task.wait(1.5)
 end
+disconnectRemote()
