@@ -72,7 +72,31 @@ local function showNotice(message)
  notice.Text=message;notice.Visible=true
  task.delay(5,function() if token==noticeToken then notice.Visible=false end end)
 end
-toggle.Activated:Connect(function() panel.Visible=not panel.Visible;toggle.Text=panel.Visible and "Close" or "Portfolio" end)
+-- Keep the portfolio accessible on short landscape screens and avoid covering courier feedback.
+local function resizePortfolio()
+ local camera=workspace.CurrentCamera
+ if not camera then return end
+ local height=camera.ViewportSize.Y
+ panel.Size=UDim2.new(1,-24,0,math.max(80,math.min(500,height-110)))
+end
+local viewportConnection
+local function bindCamera()
+ if viewportConnection then viewportConnection:Disconnect();viewportConnection=nil end
+ local camera=workspace.CurrentCamera
+ if camera then viewportConnection=camera:GetPropertyChangedSignal("ViewportSize"):Connect(resizePortfolio) end
+ resizePortfolio()
+end
+local cameraConnection=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+gui.Destroying:Connect(function()
+ cameraConnection:Disconnect()
+ if viewportConnection then viewportConnection:Disconnect() end
+end)
+bindCamera()
+toggle.Activated:Connect(function()
+ panel.Visible=not panel.Visible
+ toggle.Text=panel.Visible and "Close" or "Portfolio"
+ if panel.Visible then resizePortfolio() end
+end)
 local requestPending=false
 local MAX_CATALOG_ITEMS=128
 local function refresh()
