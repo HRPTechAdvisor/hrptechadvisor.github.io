@@ -2,7 +2,7 @@ local Players=game:GetService("Players")
 local remote=game:GetService("ReplicatedStorage"):WaitForChild("TycoonStatus")
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
-gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
+gui.Name="LuxuryLife";gui.ResetOnSpawn=false;gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets;gui.ClipToDeviceSafeArea=true;gui.Parent=player:WaitForChild("PlayerGui")
 local function label(parent,name,size,pos)
  local t=Instance.new("TextLabel");t.Name=name;t.Size=size;t.Position=pos;t.BackgroundTransparency=1;t.TextColor3=Color3.fromRGB(245,245,245);t.Font=Enum.Font.GothamMedium;t.TextSize=16;t.Parent=parent;return t
 end
@@ -74,24 +74,14 @@ local function showNotice(message)
 end
 -- Keep the portfolio accessible on short landscape screens and avoid covering courier feedback.
 local function resizePortfolio()
- local camera=workspace.CurrentCamera
- if not camera then return end
- local height=camera.ViewportSize.Y
- panel.Size=UDim2.new(1,-24,0,math.max(80,math.min(500,height-110)))
+ local height=gui.AbsoluteSize.Y
+ if height<=0 then return end
+ -- Use the actual inset-adjusted GUI bounds, not the full camera viewport.
+ panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-72)))
 end
-local viewportConnection
-local function bindCamera()
- if viewportConnection then viewportConnection:Disconnect();viewportConnection=nil end
- local camera=workspace.CurrentCamera
- if camera then viewportConnection=camera:GetPropertyChangedSignal("ViewportSize"):Connect(resizePortfolio) end
- resizePortfolio()
-end
-local cameraConnection=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
-gui.Destroying:Connect(function()
- cameraConnection:Disconnect()
- if viewportConnection then viewportConnection:Disconnect() end
-end)
-bindCamera()
+local sizeConnection=gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizePortfolio)
+gui.Destroying:Connect(function() sizeConnection:Disconnect() end)
+resizePortfolio()
 toggle.Activated:Connect(function()
  panel.Visible=not panel.Visible
  toggle.Text=panel.Visible and "Close" or "Portfolio"
