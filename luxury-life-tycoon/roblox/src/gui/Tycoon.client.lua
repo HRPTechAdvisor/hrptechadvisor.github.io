@@ -98,16 +98,33 @@ toggle.Activated:Connect(function()
  if panel.Visible then resizePortfolio() end
 end)
 local requestPending=false
+local requestGeneration=0
+local outstanding=0
+local MAX_OUTSTANDING=2
 local MAX_CATALOG_ITEMS=128
 local function refresh()
  if requestPending then return end
+ if outstanding>=MAX_OUTSTANDING then
+  income.Text="Server unavailable - waiting for connection"
+  return
+ end
  requestPending=true
+ requestGeneration+=1
+ local token=requestGeneration
+ outstanding+=1
  local finished=false
  task.delay(8,function()
-  if not finished and gui.Parent then income.Text="Server response delayed - waiting" end
+  if not finished and token==requestGeneration then
+   requestGeneration+=1
+   requestPending=false
+   if gui.Parent then income.Text="Server response timed out - retrying" end
+  end
  end)
  local ok,s=pcall(function() return remote:InvokeServer("status") end)
  finished=true
+ outstanding-=1
+ -- Expired responses must never overwrite a newer snapshot.
+ if token~=requestGeneration then return end
  requestPending=false
  if not gui.Parent then return end
  if not ok or type(s)~="table" or type(s.cash)~="number" or s.cash~=s.cash or math.abs(s.cash)==math.huge or type(s.catalog)~="table" or type(s.owned)~="table" then
