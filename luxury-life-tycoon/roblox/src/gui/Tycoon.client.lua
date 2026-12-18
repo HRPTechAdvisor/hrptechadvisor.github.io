@@ -38,7 +38,7 @@ local function updateDelivery()
  local status=player:GetAttribute("DeliveryStatus")
  local count=player:GetAttribute("LifetimeDeliveries")
  if type(count)~="number" or count~=count or count<0 or count>9e15 or count%1~=0 then count=0 end
- delivery.Visible=type(status)=="string" and status~=""
+ delivery.Visible=not panel.Visible and type(status)=="string" and status~=""
  delivery.Text=delivery.Visible and string.format("%s\nCareer: %d deliveries | Next bonus: %d",status,count,5-count%5) or ""
  if delivery.Visible and not player:GetAttribute("DeliveryTarget") then
  task.delay(8,function() if generation==token then delivery.Visible=false end end)
@@ -96,6 +96,7 @@ toggle.Activated:Connect(function()
  panel.Visible=not panel.Visible
  toggle.Text=panel.Visible and "Close" or "Portfolio"
  if panel.Visible then resizePortfolio() end
+ delivery.Visible=not panel.Visible and type(player:GetAttribute("DeliveryStatus"))=="string" and player:GetAttribute("DeliveryStatus")~="" and player:GetAttribute("DeliveryTarget")~=nil
 end)
 local requestPending=false
 local requestGeneration=0
@@ -103,7 +104,7 @@ local outstanding=0
 local MAX_OUTSTANDING=2
 local MAX_CATALOG_ITEMS=128
 local function refresh()
- if requestPending then return end
+ if not gui.Parent or requestPending then return end
  if outstanding>=MAX_OUTSTANDING then
   income.Text="Server unavailable - waiting for connection"
   return
