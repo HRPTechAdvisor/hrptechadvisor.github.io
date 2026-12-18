@@ -115,7 +115,9 @@ local noticeLimit=Instance.new("UISizeConstraint");noticeLimit.MaxSize=Vector2.n
 local noticeToken=0
 local noticeExpiresAt=0
 local function refreshNoticeVisibility()
- notice.Visible=not panel.Visible and os.clock()<noticeExpiresAt
+ local active=os.clock()<noticeExpiresAt
+ notice.Visible=not panel.Visible and active
+ title.Text=panel.Visible and active and notice.Text or "Your portfolio"
 end
 local function showNotice(message)
  noticeToken+=1
