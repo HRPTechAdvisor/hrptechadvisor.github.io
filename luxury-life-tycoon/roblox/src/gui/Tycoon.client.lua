@@ -66,7 +66,7 @@ local filterAffordable=false
 local lastAffordable={}
 local filter=button(panel,"All assets",UDim2.fromOffset(110,44),UDim2.new(1,-118,0,0))
 title.Size=UDim2.new(1,-126,0,44)
-title.TextScaled=true
+title.TextScaled=true;title.TextTruncate=Enum.TextTruncate.AtEnd
 local titleConstraint=Instance.new("UITextSizeConstraint");titleConstraint.MinTextSize=12;titleConstraint.MaxTextSize=16;titleConstraint.Parent=title
 local multipliers={1,1.5,2,3,5}
 local function money(value)
@@ -110,7 +110,9 @@ end)
 local notice=label(gui,"PortfolioNotice",UDim2.new(1,-24,0,48),UDim2.new(.5,0,0,90))
 notice.AnchorPoint=Vector2.new(.5,0)
 notice.BackgroundColor3=Color3.fromRGB(24,34,49);notice.BackgroundTransparency=.1
-notice.TextWrapped=true;notice.Visible=false
+notice.TextWrapped=true;notice.TextScaled=true;notice.Visible=false
+local noticeTextLimit=Instance.new("UITextSizeConstraint");noticeTextLimit.MinTextSize=12;noticeTextLimit.MaxTextSize=16;noticeTextLimit.Parent=notice
+notice.TextTruncate=Enum.TextTruncate.AtEnd
 local noticeLimit=Instance.new("UISizeConstraint");noticeLimit.MaxSize=Vector2.new(380,48);noticeLimit.Parent=notice
 local noticeToken=0
 local noticeExpiresAt=0
@@ -241,7 +243,11 @@ local function renderSnapshot(s)
  end
  initialized=true
  refreshEmpty()
- if #changes>0 then showNotice(table.concat(changes," | ")) end
+ if #changes==1 then
+  showNotice(changes[1])
+ elseif #changes>1 then
+  showNotice(string.format("%d business updates | Check portfolio",#changes))
+ end
  income.Text="Passive income: "..money(total).."/s"
 end
 local storage=game:GetService("ReplicatedStorage")
