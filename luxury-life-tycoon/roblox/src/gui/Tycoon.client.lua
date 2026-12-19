@@ -65,6 +65,8 @@ local filterOwned=false
 local filterAffordable=false
 local lastAffordable={}
 local filter=button(panel,"All assets",UDim2.fromOffset(110,44),UDim2.new(1,-118,0,0))
+filter.TextScaled=true
+local filterConstraint=Instance.new("UITextSizeConstraint");filterConstraint.MinTextSize=12;filterConstraint.MaxTextSize=16;filterConstraint.Parent=filter
 title.Size=UDim2.new(1,-126,0,44)
 title.TextScaled=true;title.TextTruncate=Enum.TextTruncate.AtEnd
 local titleConstraint=Instance.new("UITextSizeConstraint");titleConstraint.MinTextSize=12;titleConstraint.MaxTextSize=16;titleConstraint.Parent=title
@@ -79,7 +81,9 @@ local lastOwned={}
 local lastLevels={}
 local initialized=false
 local portfolioSummary=label(panel,"Summary",UDim2.new(1,-16,0,24),UDim2.fromOffset(8,44))
-portfolioSummary.TextSize=13;portfolioSummary.Text="Connecting to city..."
+portfolioSummary.TextScaled=true;portfolioSummary.TextTruncate=Enum.TextTruncate.AtEnd
+local summaryConstraint=Instance.new("UITextSizeConstraint");summaryConstraint.MinTextSize=10;summaryConstraint.MaxTextSize=13;summaryConstraint.Parent=portfolioSummary
+portfolioSummary.Text="Connecting to city..."
 list.Position=UDim2.fromOffset(8,72);list.Size=UDim2.new(1,-16,1,-80)
 local empty=label(list,"EmptyPortfolio",UDim2.new(1,-8,0,64),UDim2.new())
 empty.LayoutOrder=0;empty.TextWrapped=true;empty.Text="Loading businesses..."
@@ -136,6 +140,18 @@ local function resizePortfolio()
  local compact=height<300 and panel.Visible
  hud.Visible=not compact
  local top=compact and 60 or 94
+ -- Narrow displays need more room for the dashboard than a fixed side-by-side layout allows.
+ local narrow=gui.AbsoluteSize.X<320
+ hud.Size=narrow and UDim2.new(1,-24,0,78) or UDim2.new(1,-146,0,78)
+ hud.Position=UDim2.fromOffset(12,narrow and 60 or 8)
+ if narrow then
+  top=compact and 60 or 146
+  notice.Position=UDim2.new(.5,0,0,142)
+  delivery.Position=UDim2.new(.5,0,0,194)
+ else
+  notice.Position=UDim2.new(.5,0,0,90)
+  delivery.Position=UDim2.new(.5,0,0,140)
+ end
  panel.Position=UDim2.new(1,-12,0,top)
  panel.Size=UDim2.new(1,-24,0,math.max(0,math.min(500,height-top-12)))
 end
