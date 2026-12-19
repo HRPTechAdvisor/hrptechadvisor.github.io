@@ -404,7 +404,11 @@ local function add(p)
  if p.Parent~=Players or shuttingDown then states[p]=nil;return end
  s.incomeClock=os.clock();s.ready=true;s.localOnly=true;p:SetAttribute("LifetimeDeliveries",0);p:SetAttribute("LifetimeTours",0);return
  end
- local ok,data=pcall(function()
+ -- Retry transient load failures and short reconnect lock conflicts without creating fallback saves.
+ local ok,data
+ for attempt=1,4 do
+ if p.Parent~=Players or shuttingDown then states[p]=nil;return end
+ ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
  old=type(old)=="table" and old or {}
  if old.session and old.session~=s.session and (tonumber(old.lease) or 0)>os.time() then return nil end
@@ -412,6 +416,9 @@ local function add(p)
  return old
  end)
  end)
+ if ok and data then break end
+ if attempt<4 then task.wait(2^(attempt-1)+math.random()*.25) end
+ end
  if not ok or not data then
  if p.Parent==Players then p:Kick("Unable to load your save safely. Please rejoin.") end
  states[p]=nil;return
