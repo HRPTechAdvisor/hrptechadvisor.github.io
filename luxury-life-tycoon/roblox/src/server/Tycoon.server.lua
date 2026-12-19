@@ -140,6 +140,8 @@ local function performWork(player)
  local s=states[player]
  if not active(s) or not nearby(player,workPad.Position,12) or os.clock()-s.last<1 then return end
  s.last=os.clock()
+ applySessionBonus(player,s)
+ settleIncome(s,s.last)
  s.cash=math.min(1e12,s.cash+50)
 end
 -- Business management: owners can collect an active shift bonus at their own business.
@@ -412,7 +414,12 @@ local function add(p)
  return store:UpdateAsync(tostring(p.UserId),function(old)
  -- Only a genuinely absent record may become a new profile. Preserve malformed records for recovery.
  if old==nil then old={} elseif type(old)~="table" then return nil end
- if old.session and old.session~=s.session and (tonumber(old.lease) or 0)>os.time() then return nil end
+ -- Reject corrupt lock metadata without silently overwriting a potentially live profile.
+ local lease=old.lease
+ if old.session~=nil then
+ if type(old.session)~="string" or old.session=="" or type(lease)~="number" or lease~=lease or lease<0 or lease==math.huge or lease%1~=0 then return nil end
+ if old.session~=s.session and lease>os.time() then return nil end
+ end
  old.session=s.session;old.lease=os.time()+180
  return old
  end)
