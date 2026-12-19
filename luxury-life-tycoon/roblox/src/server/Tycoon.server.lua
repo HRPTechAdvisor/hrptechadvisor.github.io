@@ -576,9 +576,12 @@ RunService.Heartbeat:Connect(function(dt)
  removeCar(player)
  elseif occupant and occupant.Health>0 and Players:GetPlayerFromCharacter(occupant.Parent)==player then
  local step=math.min(dt,.05)
- local cf=seat.CFrame*CFrame.Angles(0,-seat.SteerFloat*step*1.6,0)
- local delta=cf.LookVector*seat.ThrottleFloat*car.speed*math.min(dt,.05)
- if delta.Magnitude>0 or seat.SteerFloat~=0 then
+ -- Treat replicated driver controls as untrusted; never construct a non-finite CFrame.
+ local steer,throttle=seat.SteerFloat,seat.ThrottleFloat
+ if steer~=steer or throttle~=throttle or math.abs(steer)>1 or math.abs(throttle)>1 then continue end
+ local cf=seat.CFrame*CFrame.Angles(0,-steer*step*1.6,0)
+ local delta=cf.LookVector*throttle*car.speed*step
+ if delta.Magnitude>0 or steer~=0 then
  local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={car.model,player.Character};params.RespectCanCollide=true
  local hit=delta.Magnitude>0 and workspace:Blockcast(cf*CFrame.new(0,.25,0),Vector3.new(6,1.5,10),delta,params) or nil
  -- Blockcast does not detect initial overlaps or pure rotation; check the final footprint too.
