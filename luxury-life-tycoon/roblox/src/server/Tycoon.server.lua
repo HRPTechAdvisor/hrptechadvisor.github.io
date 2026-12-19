@@ -410,7 +410,8 @@ local function add(p)
  if p.Parent~=Players or shuttingDown then states[p]=nil;return end
  ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
- old=type(old)=="table" and old or {}
+ -- Only a genuinely absent record may become a new profile. Preserve malformed records for recovery.
+ if old==nil then old={} elseif type(old)~="table" then return nil end
  if old.session and old.session~=s.session and (tonumber(old.lease) or 0)>os.time() then return nil end
  old.session=s.session;old.lease=os.time()+180
  return old
