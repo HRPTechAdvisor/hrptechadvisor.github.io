@@ -58,6 +58,9 @@ end
 local function purchase(p,s,id)
  if not active(s) or typeof(id)~="number" or id%1~=0 then return false end
  if id~=id or id<1 or id>#catalog then return false end
+ local now=os.clock()
+ if now-(s.lastPurchaseAttempt or -10)<.25 then return false end
+ s.lastPurchaseAttempt=now
  local item=catalog[id]
  if not item or not locations[id] or not nearby(p,locations[id],12) or s.owned[tostring(id)] then return false end
  applySessionBonus(p,s)
@@ -70,6 +73,9 @@ end
 local function upgradeBusiness(p,id,pos)
  local s=states[p]
  if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
+ local now=os.clock()
+ if now-(s.lastUpgradeAttempt or -10)<.5 then return end
+ s.lastUpgradeAttempt=now
  local level=businessLevel(s,id)
  if level>=#multipliers then p:SetAttribute("BusinessStatus","Maximum business level reached");return end
  local cost=catalog[id][2]*level*5
@@ -143,6 +149,9 @@ local function manageBusiness(player,id)
  if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or humanoid.Health<=0 then return end
+ local attemptTime=os.clock()
+ if attemptTime-(s.lastManagementAttempt or -10)<.5 then return end
+ s.lastManagementAttempt=attemptTime
  local now=os.time()
  if now<(s.nextManagement or 0) then
   player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
