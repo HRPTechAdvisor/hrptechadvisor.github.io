@@ -15,7 +15,8 @@ local function nearby(p,pos,radius)
  local character=p.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
- if not root or not humanoid or humanoid.Health<=0 then return false end
+ -- Reject detached characters and malformed roots before evaluating interaction distance.
+ if not character or not character:IsDescendantOf(workspace) or not root or not root:IsA("BasePart") or not humanoid or not (humanoid.Health>0) then return false end
  local distance=(root.Position-pos).Magnitude
  return distance==distance and distance<math.huge and distance<=radius
 end
