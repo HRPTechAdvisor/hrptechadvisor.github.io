@@ -3,7 +3,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local catalog={{"Coffee Stand",100,10},{"Restaurant",750,65},{"Hotel",5000,400},{"Tech Company",25000,2200},{"Apartment",1500,20},{"Penthouse",12000,150},{"Mansion",80000,1000},{"Sports Car",3000,0},{"Supercar",25000,0},{"Hypercar",150000,0}}
 local remote=Instance.new("RemoteFunction")
 remote.Name="TycoonAction"
-remote.Parent=ReplicatedStorage
+-- Publish only after the authoritative callback is installed.
 local states={}
 local locations={}
 -- Every economic entry point must reject expired leases, even between watchdog ticks.
@@ -843,6 +843,7 @@ remote.OnServerInvoke=function(p,action,id)
  settleIncome(s,os.clock())
  return {cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),catalog=catalog}
 end
+remote.Parent=ReplicatedStorage
 while task.wait(1) do
  for p,s in pairs(states) do
  if s.ready and not s.localOnly and not s.closing and os.time()>=(s.leaseDeadline or 0) then
