@@ -527,7 +527,12 @@ local RunService=game:GetService("RunService")
 local cars={}
 local function removeCar(player)
  local car=cars[player]
- if car then car.model:Destroy();cars[player]=nil end
+ if not car then return end
+ -- Clear ownership before destruction and release any seated humanoid on every removal path.
+ cars[player]=nil
+ local occupant=car.seat.Occupant
+ if occupant then occupant.Sit=false end
+ car.model:Destroy()
 end
 Players.PlayerRemoving:Connect(removeCar)
 local function watchCarLifecycle(player)
