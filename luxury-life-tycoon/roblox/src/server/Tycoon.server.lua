@@ -501,8 +501,18 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 for _,p in ipairs(Players:GetPlayers()) do task.spawn(add,p) end
 task.spawn(function()
- while task.wait(60) do
- for p,s in pairs(states) do if s.ready and not s.closing and not s.localOnly then task.spawn(save,p,false) end end
+ -- Spread autosaves across the minute instead of issuing a burst for every player.
+ while task.wait(1) do
+ for p,s in pairs(states) do
+ if s.ready and not s.closing and not s.localOnly then
+ local now=os.clock()
+ if not s.nextAutosave then s.nextAutosave=now+math.random(1,60) end
+ if now>=s.nextAutosave and not s.saving then
+ s.nextAutosave=now+60
+ task.spawn(save,p,false)
+ end
+ end
+ end
  end
 end)
 game:BindToClose(function()
