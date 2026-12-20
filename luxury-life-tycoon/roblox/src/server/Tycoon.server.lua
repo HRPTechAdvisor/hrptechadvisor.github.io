@@ -513,7 +513,12 @@ task.spawn(function()
  -- Retry transient failures sooner than the regular interval, while the lease is valid.
  local saved=save(p,false)
  if not saved and states[p]==s and not s.closing and os.time()<(s.leaseDeadline or 0) then
- s.nextAutosave=os.clock()+math.random(5,10)
+ -- Back off repeated failures to avoid flooding DataStore during sustained outages.
+ s.autosaveFailures=math.min((s.autosaveFailures or 0)+1,4)
+ local delay=math.min(40,5*2^(s.autosaveFailures-1))
+ s.nextAutosave=os.clock()+delay+math.random(0,5)
+ elseif saved then
+ s.autosaveFailures=0
  end
  end)
  end
