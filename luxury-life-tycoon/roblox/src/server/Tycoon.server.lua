@@ -310,6 +310,8 @@ end
 -- Shared token bucket: tolerance is capped, not granted anew on every sample.
 local function sampleTravel(route,position,now)
  local elapsed=now-route.lastSample
+ -- Reject non-finite coordinates before bounds or distance calculations.
+ if position.X~=position.X or position.Y~=position.Y or position.Z~=position.Z then return false end
  local distance=(position-route.lastPosition).Magnitude
  -- Career routes stay inside the playable city; vertical excursions cannot farm distance.
  if math.abs(position.X)>150 or math.abs(position.Z)>150 or position.Y < -5 or position.Y > 30 then return false end
@@ -319,7 +321,8 @@ local function sampleTravel(route,position,now)
  -- Reject non-finite samples before they can poison the accumulated route state.
  if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge or distance>65*elapsed+credit then return false end
  route.movementCredit=math.min(12,credit+65*elapsed-distance)
- route.travel+=distance
+ -- Bound cumulative travel to the maximum plausible distance of a 120-second route.
+ route.travel=math.min(7812,route.travel+distance)
  route.lastPosition=position;route.lastSample=now
  return true
 end
