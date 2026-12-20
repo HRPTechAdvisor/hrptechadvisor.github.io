@@ -511,7 +511,8 @@ task.spawn(function()
  -- Defer routine writes when either budget is exhausted, but preserve urgent lease renewal.
  local remainingLease=(s.leaseDeadline or 0)-os.time()
  if remainingLease>30 and (DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead)<1 or DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite)<1) then
- s.nextAutosave=now+math.random(2,5)
+ -- Budget deferral must also respect the urgent renewal boundary.
+ s.nextAutosave=now+math.min(math.random(2,5),math.max(1,remainingLease-30))
  continue
  end
  s.nextAutosave=now+60
