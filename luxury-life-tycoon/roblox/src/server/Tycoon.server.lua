@@ -101,7 +101,9 @@ local function save(p,release)
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old)
- if type(old)~="table" or old.session~=s.session or (tonumber(old.lease) or 0)<=os.time() then return nil end
+ if type(old)~="table" or old.session~=s.session then return nil end
+ local lease=old.lease
+ if type(lease)~="number" or lease~=lease or lease==math.huge or lease%1~=0 or lease<=os.time() then return nil end
  local write=table.clone(snapshot)
  if not release then write.lease=os.time()+180;committedLease=write.lease end
  return write
@@ -160,6 +162,7 @@ local function manageBusiness(player,id)
   return
  end
  settleIncome(s,os.clock())
+ applySessionBonus(player,s)
  local reward=catalog[id][3]*10
  s.nextManagement=now+60
  s.cash=math.min(1e12,s.cash+reward)
@@ -366,6 +369,8 @@ for index,pos in ipairs(tourStops) do
  local previousTours=s.tours or 0
  s.tours=math.min(1000000000,previousTours+1)
  local bonus=s.tours>previousTours and s.tours%5==0 and 1000 or 0
+ applySessionBonus(p,s)
+ settleIncome(s,now)
  s.cash=math.min(1e12,s.cash+600+bonus)
  p:SetAttribute("LifetimeTours",s.tours)
  p:SetAttribute("TourDeadline",nil)
@@ -706,6 +711,8 @@ for id,pos in ipairs(destinations) do
  local previousDeliveries=s.deliveries or 0
  s.deliveries=math.min(1000000000,previousDeliveries+1)
  local bonus=s.deliveries>previousDeliveries and s.deliveries%5==0 and 500 or 0
+ applySessionBonus(p,s)
+ settleIncome(s,now)
  s.cash=math.min(1e12,s.cash+250+bonus)
  p:SetAttribute("LifetimeDeliveries",s.deliveries)
  p:SetAttribute("DeliveryStatus",bonus>0 and "Delivered! +$750 (loyalty bonus)" or "Delivered! +$250")
