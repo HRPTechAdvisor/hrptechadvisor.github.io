@@ -508,6 +508,12 @@ task.spawn(function()
  local now=os.clock()
  if not s.nextAutosave then s.nextAutosave=now+math.random(1,60) end
  if now>=s.nextAutosave and not s.saving then
+ -- Defer routine writes when either budget is exhausted, but preserve urgent lease renewal.
+ local remainingLease=(s.leaseDeadline or 0)-os.time()
+ if remainingLease>30 and (DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead)<1 or DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite)<1) then
+ s.nextAutosave=now+math.random(2,5)
+ continue
+ end
  s.nextAutosave=now+60
  task.spawn(function()
  -- Retry transient failures sooner than the regular interval, while the lease is valid.
