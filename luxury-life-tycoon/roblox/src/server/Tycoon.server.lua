@@ -25,7 +25,11 @@ local HttpService=game:GetService("HttpService")
 local studio=game:GetService("RunService"):IsStudio()
 -- Explicit opt-in uses a separate namespace; never touch production saves from Studio.
 local studioPersistence=studio and game:GetAttribute("TestPersistence")==true
-local store=DataStoreService:GetDataStore(studio and "LuxuryLife_StudioTest_v1" or "LuxuryLife_v1")
+-- Offline Studio playtests must not initialize a DataStore at all.
+local store=nil
+if not studio or studioPersistence then
+ store=DataStoreService:GetDataStore(studio and "LuxuryLife_StudioTest_v1" or "LuxuryLife_v1")
+end
 -- Unique lease token per player join, including rapid rejoins to this server.
 local function applySessionBonus(p,s)
  -- SessionRewards is a server script; client attribute edits do not replicate here.
