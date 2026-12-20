@@ -818,6 +818,13 @@ statusRemote.Parent=ReplicatedStorage
 remote.OnServerInvoke=function(p,action,id)
  local s=states[p]
  if not active(s) then return nil end
+ -- Bound malformed requests separately so they cannot bypass ingress throttling.
+ local ingressNow=os.clock()
+ local elapsed=math.max(0,ingressNow-(s.actionIngressTime or ingressNow))
+ s.actionIngressTime=ingressNow
+ s.actionIngressTokens=math.min(12,(s.actionIngressTokens or 12)+elapsed*10)
+ if s.actionIngressTokens<1 then return nil end
+ s.actionIngressTokens-=1
  -- Reject unknown actions before consuming the shared action cooldown.
  if typeof(action)~="string" or (action~="work" and action~="buy" and action~="status") then return nil end
  if action=="buy" and (typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0) then return nil end
