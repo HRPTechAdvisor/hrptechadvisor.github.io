@@ -805,10 +805,11 @@ statusRemote.Name="TycoonStatus"
 statusRemote.OnServerEvent:Connect(function(p,token)
  local s=states[p]
  if not active(s) then return end
- if typeof(token)~="number" or token~=token or token<1 or token>9e15 or token%1~=0 then return end
  local now=os.clock()
+ -- Limit all status ingress, including malformed tokens, independently of gameplay actions.
  if now-(s.lastStatusRequest or -10)<.75 then return end
  s.lastStatusRequest=now
+ if typeof(token)~="number" or token~=token or token<1 or token>9e15 or token%1~=0 then return end
  applySessionBonus(p,s)
  settleIncome(s,now)
  statusRemote:FireClient(p,token,{cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),catalog=catalog})
