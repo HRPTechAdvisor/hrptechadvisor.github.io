@@ -599,7 +599,9 @@ RunService.Heartbeat:Connect(function(dt)
  if not active(states[player]) then
  if occupant then occupant.Sit=false end
  removeCar(player)
- elseif occupant and occupant.Health>0 and Players:GetPlayerFromCharacter(occupant.Parent)==player then
+ elseif occupant and (occupant.Parent~=player.Character or not occupant:IsDescendantOf(workspace) or not (occupant.Health>0 and occupant.Health<math.huge)) then
+ occupant.Sit=false
+ elseif occupant and occupant.SeatPart==seat and Players:GetPlayerFromCharacter(occupant.Parent)==player then
  local step=math.min(dt,.05)
  -- Treat replicated driver controls as untrusted; never construct a non-finite CFrame.
  local steer,throttle=seat.SteerFloat,seat.ThrottleFloat
