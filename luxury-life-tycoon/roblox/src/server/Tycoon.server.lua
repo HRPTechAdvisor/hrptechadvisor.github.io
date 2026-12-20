@@ -774,13 +774,14 @@ statusRemote.Parent=ReplicatedStorage
 remote.OnServerInvoke=function(p,action,id)
  local s=states[p]
  if not active(s) then return nil end
+ -- Reject unknown actions before consuming the shared action cooldown.
+ if typeof(action)~="string" or (action~="work" and action~="buy" and action~="status") then return nil end
+ if action=="buy" and (typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
  if action=="work" then
  performWork(p)
  elseif action=="buy" then
- -- Reject malformed IDs before returning any successful-looking snapshot.
- if typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0 then return nil end
  purchase(p,s,id)
  elseif action~="status" then
  return nil
