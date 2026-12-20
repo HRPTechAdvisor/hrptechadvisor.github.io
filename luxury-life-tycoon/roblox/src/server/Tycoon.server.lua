@@ -313,6 +313,8 @@ local function sampleTravel(route,position,now)
  local distance=(position-route.lastPosition).Magnitude
  -- Career routes stay inside the playable city; vertical excursions cannot farm distance.
  if math.abs(position.X)>150 or math.abs(position.Z)>150 or position.Y < -5 or position.Y > 30 then return false end
+ -- A long server stall must not grant an unlimited teleport allowance.
+ if elapsed>5 then return false end
  local credit=route.movementCredit or 12
  -- Reject non-finite samples before they can poison the accumulated route state.
  if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge or distance>65*elapsed+credit then return false end
