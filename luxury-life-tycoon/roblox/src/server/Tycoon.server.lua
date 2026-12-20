@@ -509,7 +509,13 @@ task.spawn(function()
  if not s.nextAutosave then s.nextAutosave=now+math.random(1,60) end
  if now>=s.nextAutosave and not s.saving then
  s.nextAutosave=now+60
- task.spawn(save,p,false)
+ task.spawn(function()
+ -- Retry transient failures sooner than the regular interval, while the lease is valid.
+ local saved=save(p,false)
+ if not saved and states[p]==s and not s.closing and os.time()<(s.leaseDeadline or 0) then
+ s.nextAutosave=os.clock()+math.random(5,10)
+ end
+ end)
  end
  end
  end
