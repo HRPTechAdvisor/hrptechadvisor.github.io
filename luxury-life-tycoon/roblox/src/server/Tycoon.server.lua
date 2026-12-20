@@ -506,7 +506,10 @@ task.spawn(function()
  for p,s in pairs(states) do
  if s.ready and not s.closing and not s.localOnly then
  local now=os.clock()
- if not s.nextAutosave then s.nextAutosave=now+math.random(1,60) end
+ if not s.nextAutosave then
+ local untilUrgent=math.max(0,(s.leaseDeadline or 0)-os.time()-30)
+ s.nextAutosave=now+math.min(math.random(1,60),untilUrgent)
+ end
  if now>=s.nextAutosave and not s.saving then
  -- Defer routine writes when either budget is exhausted, but preserve urgent lease renewal.
  local remainingLease=(s.leaseDeadline or 0)-os.time()
@@ -529,6 +532,9 @@ task.spawn(function()
  s.nextAutosave=os.clock()+math.min(delay,untilUrgent)
  elseif saved then
  s.autosaveFailures=0
+ -- Schedule from completion, bounded by the actual renewed lease.
+ local untilUrgent=math.max(0,(s.leaseDeadline or 0)-os.time()-30)
+ s.nextAutosave=os.clock()+math.min(60,untilUrgent)
  end
  end)
  end
