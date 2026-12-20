@@ -521,8 +521,11 @@ task.spawn(function()
  if not saved and states[p]==s and not s.closing and os.time()<(s.leaseDeadline or 0) then
  -- Back off repeated failures to avoid flooding DataStore during sustained outages.
  s.autosaveFailures=math.min((s.autosaveFailures or 0)+1,4)
- local delay=math.min(40,5*2^(s.autosaveFailures-1))
- s.nextAutosave=os.clock()+delay+math.random(0,5)
+ local delay=math.min(40,5*2^(s.autosaveFailures-1))+math.random(0,5)
+ -- Never let retry backoff skip the urgent lease-renewal window.
+ local remaining=(s.leaseDeadline or 0)-os.time()
+ local untilUrgent=math.max(1,remaining-30)
+ s.nextAutosave=os.clock()+math.min(delay,untilUrgent)
  elseif saved then
  s.autosaveFailures=0
  end
