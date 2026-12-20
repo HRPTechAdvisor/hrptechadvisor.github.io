@@ -626,7 +626,8 @@ RunService.Heartbeat:Connect(function(dt)
  end
  end
  end
- if not hit and not blocked and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
+ -- Reject non-finite or out-of-bounds candidate transforms before moving the vehicle.
+ if not hit and not blocked and nextPos.Y==nextPos.Y and math.abs(nextPos.Y)<30 and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
  end
  end
