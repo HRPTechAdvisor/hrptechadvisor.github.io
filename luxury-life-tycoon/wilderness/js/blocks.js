@@ -9,7 +9,7 @@ export const AIR = 0, STONE = 1, GRASS = 2, DIRT = 3, COBBLE = 4, SAND = 5, GRAV
 // Non-block items
 export const STICK = 256, COAL = 257, IRON_INGOT = 258, GOLD_INGOT = 259, DIAMOND = 260, APPLE = 261,
   PORK_RAW = 262, PORK_COOKED = 263, BEEF_RAW = 264, BEEF_COOKED = 265, MUTTON_RAW = 266, MUTTON_COOKED = 267,
-  ROTTEN_FLESH = 268, GUNPOWDER = 269, BONE = 270, ARROW = 271, STRING = 272, BOW = 273, SEEDS = 274, WHEAT = 275, BREAD = 276, FLINT_STEEL = 277, HOE_BASE = 320;
+  ROTTEN_FLESH = 268, GUNPOWDER = 269, BONE = 270, ARROW = 271, STRING = 272, BOW = 273, SEEDS = 274, WHEAT = 275, BREAD = 276, FLINT_STEEL = 277, HOE_BASE = 320, RAW_FISH = 278, COOKED_FISH = 279;
 export const ARMOR_BASE = 300; // kind*2 + tier: helmet, chest, legs, boots; iron, diamond
 export const ARMOR_KINDS = ['helmet', 'chestplate', 'leggings', 'boots'];
 export const ARMOR_TIERS = [{ name: 'Iron', col: '#dcdcdc', dark: '#9a9a9a', pts: [2, 6, 5, 2], dur: [165, 240, 225, 195] }, { name: 'Diamond', col: '#4ee8e0', dark: '#1fa9b0', pts: [3, 8, 6, 3], dur: [363, 528, 495, 429] }];
@@ -414,6 +414,7 @@ item(STICK, 'Stick', { fuel: 5 });
 item(COAL, 'Coal', { fuel: 80 });
 item(IRON_INGOT, 'Iron Ingot'); item(GOLD_INGOT, 'Gold Ingot'); item(DIAMOND, 'Diamond');
 item(APPLE, 'Apple', { food: 4 });
+item(RAW_FISH, 'Raw Fish', { food: 2 }); item(COOKED_FISH, 'Cooked Fish', { food: 5 });
 item(PORK_RAW, 'Raw Porkchop', { food: 3 }); item(PORK_COOKED, 'Cooked Porkchop', { food: 8 });
 item(BEEF_RAW, 'Raw Beef', { food: 3 }); item(BEEF_COOKED, 'Steak', { food: 8 });
 item(MUTTON_RAW, 'Raw Mutton', { food: 2 }); item(MUTTON_COOKED, 'Cooked Mutton', { food: 6 });
@@ -440,7 +441,7 @@ for (let k = 0; k < 4; k++) for (let t = 0; t < 4; t++) {
 export const itemName = (id) => (ITEMS[id] ? ITEMS[id].name : '?');
 export const SMELT = new Map([
   [IRON_ORE, IRON_INGOT], [GOLD_ORE, GOLD_INGOT], [SAND, GLASS], [COBBLE, STONE], [LOG, COAL], [BIRCH_LOG, COAL], [SPRUCE_LOG, COAL],
-  [PORK_RAW, PORK_COOKED], [BEEF_RAW, BEEF_COOKED], [MUTTON_RAW, MUTTON_COOKED],
+  [RAW_FISH, COOKED_FISH], [PORK_RAW, PORK_COOKED], [BEEF_RAW, BEEF_COOKED], [MUTTON_RAW, MUTTON_COOKED],
 ]);
 
 // ---------------------------------------------------------------- recipes
