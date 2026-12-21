@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Gen, CS, CH, SEA, BIOME } from './worldgen.js';
+import { Gen, CS, CH, SEA, BIOME } from './worldgen.js?v=abyss60';
 import * as B from './blocks.js';
 import { meshChunk } from './mesher.js';
 
