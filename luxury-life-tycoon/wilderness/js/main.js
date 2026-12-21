@@ -463,7 +463,7 @@ function scubaTick(dt,open){
 const oceanRealm=(x,z)=>x>=12000&&x<16000&&z>=-2000&&z<2000;
 let oceanReturn=null,oceanEntry=0,oceanTime=0;
 const seaGroup=new THREE.Group();scene.add(seaGroup);seaGroup.visible=false;
-const seaBody=new THREE.SphereGeometry(1,12,8),seaTail=new THREE.ConeGeometry(.7,1.2,5),seaEye=new THREE.SphereGeometry(.12,6,4);
+const seaBody=new THREE.SphereGeometry(1,24,16),seaTail=new THREE.ConeGeometry(.7,1.2,5),seaEye=new THREE.SphereGeometry(.12,6,4);
 const seaColors=[0x28c9b0,0xffa43d,0x9e70ef,0x36577c,0x73523c,0xf36fa8,0x9bbbc9,0x24323c];
 const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color}));
 const eyeMat=new THREE.MeshBasicMaterial({color:0x101820});
