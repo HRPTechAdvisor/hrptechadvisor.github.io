@@ -431,10 +431,10 @@ function scubaTick(dt,open){
  const a=scuba,p=player,w=game.world;
  if(a.phase==='search'){
   for(let budget=0;budget<2&&!a.target;budget++){
-   const radius=a.ring++*16;
-   if(radius>2048){stopScuba('No ocean found · Retry diving');return;}
-   const count=Math.max(1,Math.ceil(radius/12));
-   for(let i=0;i<count;i++){const angle=i*2*Math.PI/count,x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;const c=w.gen.column(Math.floor(x),Math.floor(z));if(c.h<SEA-8&&w.gen.column(Math.floor(x+5),Math.floor(z)).h<SEA-5&&w.gen.column(Math.floor(x),Math.floor(z+5)).h<SEA-5){a.target={x,z};a.phase='travel';break;}}
+   const radius=a.ring++*8;
+   if(radius>4096){if(a.fallback){a.target=a.fallback;a.phase='travel';break;}stopScuba('No water within 4km · Move and retry');return;}
+   const count=Math.max(1,Math.min(256,Math.ceil(radius/8)));
+   for(let i=0;i<count;i++){const angle=i*2*Math.PI/count,x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;const c=w.gen.column(Math.floor(x),Math.floor(z));if(c.h<=SEA-3&&!a.fallback)a.fallback={x,z};if(c.h<=SEA-4){a.target={x,z};a.phase='travel';break;}if(a.fallback&&radius>=256){a.target=a.fallback;a.phase='travel';break;}}
   }
   return;
  }
@@ -443,8 +443,8 @@ function scubaTick(dt,open){
   scubaButton.textContent='Ocean expedition · '+Math.round(dist)+'m · Stop';
   p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=1;input.sprint=true;input.jump=!p.inWater;
   a.clock+=dt;if(a.clock>2){a.stuck=Math.hypot(p.x-a.lastX,p.z-a.lastZ)<1?a.stuck+1:0;a.lastX=p.x;a.lastZ=p.z;a.clock=0;}
-  if(a.stuck>=3){stopScuba('Route blocked · Retry diving');return;}
-  if(dist<4&&p.inWater){a.phase='dive';a.clock=0;input.jump=false;}
+  if(a.stuck>=3){p.flying=true;input.jump=true;input.sprint=true;a.stuck=0;}if(p.flying){const ground=w.gen.column(Math.floor(p.x),Math.floor(p.z)).h;input.jump=p.y<ground+9;input.sneak=p.y>ground+13;if(dist<8){input.jump=false;input.sneak=p.y>SEA+1;if(p.y<=SEA+1){p.flying=false;p.fallDist=0;}}}
+  if(dist<6&&p.inWater){a.phase='dive';a.clock=0;input.jump=false;}
  }else{
   a.clock+=dt;const surface=p.air<10||a.phase==='surface';
   if(surface){a.phase='surface';input.jump=true;p.pitch=.35;scubaButton.textContent='Surfacing for oxygen · Stop';if(!p.headWater&&p.air>=28){a.phase='dive';a.clock=0;}}
