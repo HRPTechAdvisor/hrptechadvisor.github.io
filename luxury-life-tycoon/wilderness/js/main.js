@@ -326,7 +326,7 @@ function startGame(cont, id) {
   settings.sens=250;settings.fov=110;$('pSens').value=250;$('pFov').value=110;$('pFovV').textContent=110;saveSettings();
   $('menu').style.display = 'none'; $('loading').style.display = 'flex'; game.state = 'loading'; disposeMenuWorld(); camera.fov = settings.fov; camera.updateProjectionMatrix();
   const world = game.world = new World(seed, scene, mats);
-  world.setRadius(settings.render); world.maxGen = 40; world.maxMesh = 40;
+  world.setRadius(settings.render); world.maxGen = touchMode ? 2 : 6; world.maxMesh = touchMode ? 2 : 6;
   world.onFall = (x, y, z, id) => game.falling.push(new FallingBlock(game, id, x, y, z));
   world.onChunkNew = (c) => {
     if (c.loot) for (const l of c.loot) { const k = l.x + ',' + l.y + ',' + l.z; if (ui.containers.has(k)) continue; const slots = new Array(27).fill(null); for (const it of l.items) { let i = Math.floor(Math.random() * 27); while (slots[i]) i = (i + 1) % 27; slots[i] = { id: it.id, n: it.n }; } ui.containers.set(k, { type: 'chest', slots }); }
@@ -340,9 +340,9 @@ function startGame(cont, id) {
   }
   player.creative = settings.mode === 'c'; player.flying = false;
   if (!save) { ui.toast('Skyflight: F or double-tap jump to fly'); }
-  const px = player.x, pz = player.z; const need = 3; let frames = 0;
+  const px = player.x, pz = player.z; const need = touchMode ? 1 : 2; let frames = 0;
   const prime = () => {
-    world.update(px, pz, 40); world.flushUrgent();
+    try { world.update(px, pz, touchMode ? 2 : 6); world.flushUrgent(touchMode ? 2 : 6); } catch(err) { console.error('World generation failed',err); $('loading').querySelector('h2')?.replaceChildren('World generation failed'); const msg=document.createElement('p');msg.textContent=String(err.message||err);$('loading').append(msg);const retry=document.createElement('button');retry.textContent='Reload game';retry.onclick=()=>location.reload();$('loading').append(retry);return; }
     let ok = 0, total = 0;
     for (let dz = -need; dz <= need; dz++) for (let dx = -need; dx <= need; dx++) { if (Math.hypot(dx, dz) > need + 0.3) continue; total++; const c = world.getChunk(Math.floor(px / 16) + dx, Math.floor(pz / 16) + dz); if (c && c.meshed) ok++; }
     $('bar').firstChild.style.width = (ok / total * 100) + '%';
