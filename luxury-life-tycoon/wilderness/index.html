@@ -172,6 +172,18 @@ body.touch #hotbar{bottom:6px}
 #studioCredits,#keys{font:400 11px/1.5 system-ui;color:#a6b9c9}#studioCredits a{color:#8ce2df}
 @media(max-height:500px) and (orientation:landscape){#menu{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:8px 24px}#logo{grid-column:1;grid-row:1;font-size:clamp(26px,5vw,48px)}#tag{grid-column:1;grid-row:2;align-self:start}#menu .box{grid-column:2;grid-row:1/span 2;align-self:start}}
 @media(prefers-reduced-motion:reduce){#splash,.advt,#toasts div{animation:none}}
+ 
+.advanced-settings,.control-guide{margin:10px 0;border-top:1px solid #49657a55;padding:9px 0 0;color:#c0d3df;font:500 12px system-ui}
+.advanced-settings summary,.control-guide summary{cursor:pointer;padding:5px 0}
+#orbital-console{width:240px;max-width:44vw!important;padding:7px!important;max-height:42vh}
+#orbital-console .orbit-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:5px 0}
+#orbital-console .orbit-tabs button{margin:0!important;padding:4px;background:#152b3e;color:#bdd0df;border:1px solid #355267}
+#orbital-console .orbit-tabs button[aria-pressed=true]{background:#8ce2df;color:#09242b;border-color:transparent}
+#orbital-console .orbit-panel[hidden]{display:none!important}
+#orbital-console .orbit-panel button{max-width:100%;margin:3px 2px!important}
+#orbital-console .orbit-status{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#orbital-console .orbit-nav{font-size:11px;padding:4px}
+@media(pointer:coarse){#orbital-console{max-height:40vh;max-width:38vw!important}#orbital-console .orbit-tabs button{min-height:28px;font-size:10px!important}#orbital-console .orbit-panel button{min-height:32px}}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="Wilderness Expeditions | Your World. Your Rules."><meta property="og:description" content="Explore, mine, craft, build and survive. Free to play. Created by Sean Jordan Smith — HRP Game Studios."><meta property="og:url" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/"><meta property="og:image" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/share-cover.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 </head>
@@ -210,16 +222,16 @@ body.touch #hotbar{bottom:6px}
   <div id="logo">WILDERNESS<span class="logo-sub">EXPEDITIONS</span><span id="splash">Explore!</span></div>
   <div id="tag">SURVIVAL / CREATION / GALACTIC EXPLORATION</div>
   <div class="box">
-    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V21</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
+    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V22</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
     <button class="btn" id="bNew" type="button">Create a new world <span aria-hidden="true">↗</span></button>
-    <div class="opt"><span>Game mode</span><div class="seg" id="mMode"><span data-v="s" class="on">Survival</span><span data-v="c">Creative</span></div></div>
+<details class="advanced-settings"><summary>World settings</summary>    <div class="opt"><span>Game mode</span><div class="seg" id="mMode"><span data-v="s" class="on">Survival</span><span data-v="c">Creative</span></div></div>
     <div class="opt"><span>Difficulty</span><div class="seg" id="mDiff"><span data-v="0">Peaceful</span><span data-v="1" class="on">Normal</span><span data-v="2">Hard</span></div></div>
     <div class="opt"><span>Seed</span><input type="text" id="mSeed" placeholder="random"></div>
     <div class="opt"><span>Render distance</span><input type="range" id="mRender" min="3" max="14" value="7"><b id="mRenderV">7</b></div>
-    <div id="studioCredits">Created by Sean Jordan Smith · DJ Trippie Pea<br>HRPTechAdvisor × Trippie Pea Entertainment<br>Art That Inspires · Explore. Create. Survive. Go Beyond.<details><summary>Creator, contact &amp; legal information</summary><p>© 2026 Sean Jordan Smith. All rights reserved in original project material to the extent owned by the creator. Third-party components retain their respective licenses and ownership.</p><p>Wilderness Expeditions is an independent voxel sandbox. It is not Minecraft and is not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft. Our ambition is to build a sandbox experience that goes beyond existing games.</p><p>Contact: <a href="mailto:Sjsmithtech@gmail.com">Sjsmithtech@gmail.com</a><br><a href="https://github.com/HRPTechAdvisor" target="_blank" rel="noopener noreferrer">HRPTechAdvisor on GitHub</a></p></details></div><div id="keys"><kbd>WASD</kbd> move &nbsp; <kbd>Space</kbd> jump/swim<br><kbd>Shift</kbd> sprint &nbsp; <kbd>C</kbd> sneak<br><kbd>LMB</kbd> mine/attack<br><kbd>RMB</kbd> place/use/eat<br><kbd>E</kbd> inventory<br><kbd>1-9</kbd>/wheel hotbar<br><kbd>Q</kbd> drop &nbsp; <kbd>F3</kbd> debug<br><kbd>F / Space x2</kbd> toggle flight<br><kbd>MMB</kbd> pick block<br>TNT: RMB with Flint &amp; Steel (iron + coal)</div>
+</details>    <div id="studioCredits">Created by Sean Jordan Smith · DJ Trippie Pea<br>HRPTechAdvisor × Trippie Pea Entertainment<br>Art That Inspires · Explore. Create. Survive. Go Beyond.<details><summary>Creator, contact &amp; legal information</summary><p>© 2026 Sean Jordan Smith. All rights reserved in original project material to the extent owned by the creator. Third-party components retain their respective licenses and ownership.</p><p>Wilderness Expeditions is an independent voxel sandbox. It is not Minecraft and is not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft. Our ambition is to build a sandbox experience that goes beyond existing games.</p><p>Contact: <a href="mailto:Sjsmithtech@gmail.com">Sjsmithtech@gmail.com</a><br><a href="https://github.com/HRPTechAdvisor" target="_blank" rel="noopener noreferrer">HRPTechAdvisor on GitHub</a></p></details></div><details class="control-guide"><summary>Controls &amp; help</summary><div id="keys"><kbd>WASD</kbd> move &nbsp; <kbd>Space</kbd> jump/swim<br><kbd>Shift</kbd> sprint &nbsp; <kbd>C</kbd> sneak<br><kbd>LMB</kbd> mine/attack<br><kbd>RMB</kbd> place/use/eat<br><kbd>E</kbd> inventory<br><kbd>1-9</kbd>/wheel hotbar<br><kbd>Q</kbd> drop &nbsp; <kbd>F3</kbd> debug<br><kbd>F / Space x2</kbd> toggle flight<br><kbd>MMB</kbd> pick block<br>TNT: RMB with Flint &amp; Steel (iron + coal)</div></details>
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=orbit21"></script>
+<script type="module" src="./js/main.js?v=orbit22"></script>
 </body>
 </html>
