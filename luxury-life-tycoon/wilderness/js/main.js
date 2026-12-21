@@ -451,7 +451,7 @@ function scubaTick(dt,open){
   for(let k=0;k<=4;k++){const ahead=Math.min(dist,k*8);ceiling=Math.max(ceiling,w.gen.column(Math.floor(p.x+dx/Math.max(dist,.001)*ahead),Math.floor(p.z+dz/Math.max(dist,.001)*ahead)).h+20);}
   const altitude=dist<3?SEA+1:ceiling;
   p.y+=Math.max(-12*dt,Math.min(24*dt,altitude-p.y));
-  if(p.y>=ceiling-2&&dist>=3){p.x=nx;p.z=nz;}
+  if(p.y>=ceiling-2&&dist>=3){p.x=nx;p.z=nz;}else if(dist<3){p.x=a.target.x;p.z=a.target.z;}
   p.vx=p.vy=p.vz=0;input.fwd=input.strafe=0;input.jump=input.sneak=false;
   if(dist<3&&p.y<=SEA+1.5){p.flying=false;p.fallDist=0;a.phase='splash';a.clock=0;}
  }else if(a.phase==='splash'){
