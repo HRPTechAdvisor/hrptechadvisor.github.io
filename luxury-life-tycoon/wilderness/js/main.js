@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=15';
+import { createOrbit } from './orbit.js?v=16';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -453,7 +453,7 @@ function frame(now) {
   orbit.update(active ? dt : 0, input);
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
-  w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();
+  if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
   if (active) {
     // entities
     for (const m of game.mobs) { if (Math.hypot(m.x - player.x, m.z - player.z) > 110) m.remove(); else m.update(dt); }
@@ -524,7 +524,7 @@ function frame(now) {
   const tod = game.env.tod, hh = Math.floor(((tod * 24 + 6) % 24)), mm = Math.floor(((tod * 24 + 6) % 1) * 60);
   const biomeIdx = w.getChunk(Math.floor(player.x / 16), Math.floor(player.z / 16));
   const bn = biomeIdx ? BIOME_NAMES[biomeIdx.biome[(Math.floor(player.x) & 15) + ((Math.floor(player.z) & 15) << 4)]] : '';
-  $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${bn}`;
+  $('clock').textContent = orbit.active ? `ORBIT • ${Math.floor(player.y)}m` : `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${bn} • X ${Math.floor(player.x)} Z ${Math.floor(player.z)}`;
   if ($('debug').style.display === 'block') {
     const li = w.getLight(Math.floor(player.x), Math.floor(player.y), Math.floor(player.z));
     $('debug').textContent = `Wilderness  ${fps.toFixed(0)} fps  seed ${w.seed}\nXYZ ${player.x.toFixed(2)} ${player.y.toFixed(2)} ${player.z.toFixed(2)}\nChunk ${Math.floor(player.x / 16)},${Math.floor(player.z / 16)}  loaded ${w.chunks.size}\nBiome ${bn}  light sky ${li >> 4} blk ${li & 15}\nMobs ${game.mobs.length}  items ${game.items.length}\nDraw calls ${renderer.info.render.calls}  tris ${(renderer.info.render.triangles / 1000).toFixed(0)}k\nTarget ${t ? (B.BLOCKS[t.block].name + ' ' + t.x + ',' + t.y + ',' + t.z) : (player.mobTarget ? player.mobTarget.kind : '-')}`;
