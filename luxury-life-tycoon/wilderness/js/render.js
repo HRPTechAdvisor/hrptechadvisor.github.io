@@ -146,7 +146,7 @@ export class Sky {
     if (underwater) { uniformsShared.uFogColor.value.set(0.08 * (0.3 + day), 0.22 * (0.3 + day), 0.42 * (0.3 + day)); uniformsShared.uFogNear.value = 0.5; uniformsShared.uFogFar.value = 26; }
     else { uniformsShared.uFogColor.value.set(hor[0], hor[1], hor[2]); }
     // clouds
-    this.cloudScroll += dt * 1.6;
+    this.cloudScroll += dt * (1.6+cloudy*3.2);
     this.clouds.position.set(Math.round(cam.position.x / 12) * 12, 124, Math.round(cam.position.z / 12) * 12);
     const px = (cam.position.x - this.clouds.position.x) / 12 / 128 * this.cloudTex.repeat.x * (128 * 12 / 3072);
     this.cloudU.uOff.value.set((this.clouds.position.x - this.cloudScroll) / 1536, -this.clouds.position.z / 1536);
