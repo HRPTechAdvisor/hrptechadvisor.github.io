@@ -5,7 +5,7 @@ import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
 import { Sound } from './audio.js';
-import { Player } from './player.js?v=skyflight1';
+import { Player } from './player.js?v=abyss27';
 import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native1';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
@@ -464,7 +464,7 @@ function frame(now) {
   hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/10*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air*10))+'%';}
+  if(!diveHUD.hidden){diveDepth.textContent=(player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
