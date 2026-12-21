@@ -589,7 +589,7 @@ function frame(now) {
   camera.rotation.order = 'YXZ'; camera.rotation.set(player.pitch, player.yaw, rollNow);
   sound.listener.x = player.x; sound.listener.y = player.y; sound.listener.z = player.z;
   mats.shared.uTime.value += dt;
-  sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);
+  sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);if(player.headWater&&!orbit.active){const depth=Math.max(0,SEA-player.eyeY);mats.shared.uFogFar.value=Math.max(12,38-depth*.8);}
   orbit.render(camera,sky,mats);
   mats.shared.uBright.value = weather.flash * 0.55;
   // clear colour matches fog
