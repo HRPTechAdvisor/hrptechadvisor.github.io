@@ -462,7 +462,7 @@ function scubaTick(dt,open){
 // Ocean realm: streamed terrain and a bounded pool of animated marine wildlife.
 const oceanRealm=(x,z)=>x>=12000&&x<16000&&z>=-2000&&z<2000;
 let oceanReturn=null,oceanEntry=0,oceanTime=0;
-const seaGroup=new THREE.Group();scene.add(seaGroup);seaGroup.visible=false;
+const oceanJournal=new Set();const oceanJournalLabel=document.createElement('div');oceanJournalLabel.className='field-item';oceanJournalLabel.textContent='Marine journal · 0 / 8';fieldBody.append(oceanJournalLabel);const seaGroup=new THREE.Group();scene.add(seaGroup);seaGroup.visible=false;
 const seaBody=new THREE.SphereGeometry(1,24,16),seaTail=new THREE.ConeGeometry(.7,1.2,5),seaEye=new THREE.SphereGeometry(.12,6,4);
 const seaColors=[0x28c9b0,0xffa43d,0x9e70ef,0x36577c,0x73523c,0xf36fa8,0x9bbbc9,0x24323c];
 const skinCanvas=document.createElement('canvas');skinCanvas.width=skinCanvas.height=64;const skinCtx=skinCanvas.getContext('2d');skinCtx.fillStyle='#ddd';skinCtx.fillRect(0,0,64,64);for(let y=0;y<64;y+=8)for(let x=0;x<64;x+=8){skinCtx.strokeStyle='#aaa';skinCtx.beginPath();skinCtx.arc(x+(y%16?4:0),y,4,0,Math.PI);skinCtx.stroke();}const skinTex=new THREE.CanvasTexture(skinCanvas);skinTex.colorSpace=THREE.SRGBColorSpace;const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color,map:skinTex}));
@@ -481,7 +481,7 @@ realmButton.onclick=enterOcean;
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);realmButton.textContent=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
  seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;oceanTime+=dt;
- for(let n=0;n<marine.length;n++){const f=marine[n],a=f.phase+oceanTime*(.12+(n%4)*.025),rad=5+(n%16)*2.5,x=p.x+Math.cos(a)*rad,z=p.z+Math.sin(a)*rad;if(rad>34){f.g.visible=false;continue;}const floor=w.gen.column(Math.floor(x),Math.floor(z)).h,y=Math.max(floor+1.8,Math.min(28,19+Math.sin(a*1.7)*7));f.g.visible=w.loaded(Math.floor(x),Math.floor(z))&&w.getBlock(Math.floor(x),Math.floor(y),Math.floor(z))===B.WATER;f.g.position.set(x,y,z);f.g.rotation.y=-a-Math.PI/2;f.tail.rotation.y=Math.sin(oceanTime*6+f.phase)*.45;}
+ for(let n=0;n<marine.length;n++){const f=marine[n],a=f.phase+oceanTime*(.12+(n%4)*.025),rad=5+(n%16)*2.5,x=p.x+Math.cos(a)*rad,z=p.z+Math.sin(a)*rad;if(rad>44){f.g.visible=false;continue;}const floor=w.gen.column(Math.floor(x),Math.floor(z)).h,y=Math.max(floor+1.8,Math.min(28,19+Math.sin(a*1.7)*7));f.g.visible=w.loaded(Math.floor(x),Math.floor(z))&&w.getBlock(Math.floor(x),Math.floor(y),Math.floor(z))===B.WATER;if(f.g.visible&&rad<12&&Math.abs(y-p.eyeY)<5&&!oceanJournal.has(f.kind)){oceanJournal.add(f.kind);oceanJournalLabel.textContent='Marine journal · '+oceanJournal.size+' / 8';}f.g.position.set(x,y,z);f.g.rotation.y=-a-Math.PI/2;f.tail.rotation.y=Math.sin(oceanTime*6+f.phase)*.45;}
 }
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
