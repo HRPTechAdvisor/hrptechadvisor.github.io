@@ -56,7 +56,7 @@ export function createOrbit(game){
  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ctx=cv.getContext('2d');ctx.fillStyle='#030612';ctx.fillRect(0,0,1024,512);
  for(let i=0;i<42;i++){const x=(i*137.51)%1024,y=256+Math.sin(i*.53)*130,r=55+i%7*12;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%2?'rgba(92,45,155,.22)':'rgba(22,110,150,.22)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
  for(let i=0;i<1400;i++){const x=(i*137.508)%1024,y=(i*83.173)%512;ctx.fillStyle=i%7===0?'#b9d9ff':'#8792ac';ctx.fillRect(x,y,i%19===0?2:1,1)}
- const nebula=new THREE.Mesh(new THREE.SphereGeometry(470,32,20),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide,depthWrite:false}));nebula.renderOrder=-8;group.add(nebula);
+ const nebulaTexture=new THREE.CanvasTexture(cv);nebulaTexture.colorSpace=THREE.SRGBColorSpace;const nebula=new THREE.Mesh(new THREE.SphereGeometry(470,48,32),new THREE.MeshBasicMaterial({map:nebulaTexture,side:THREE.BackSide,depthWrite:false}));nebula.renderOrder=-8;group.add(nebula);
  // Procedural planet surface with layered continents and cloud bands.
  const pc=document.createElement('canvas');pc.width=1024;pc.height=512;const px=pc.getContext('2d');const im=px.createImageData(1024,512);
  for(let y=0;y<512;y++)for(let x=0;x<1024;x++){const u=x/1024*Math.PI*2,v=y/512*Math.PI;const n=Math.sin(u*3+Math.sin(v*5)*2)+.55*Math.cos(u*7-v*8)+.24*Math.sin(u*19+v*23);const ice=Math.abs(Math.cos(v))>.88;const cloud=Math.sin(u*11+v*17+Math.sin(u*5)*2)+Math.cos(v*29-u*4)>.95;const c=ice?[190,218,231]:cloud?[145,188,208]:n>.25?[58+n*22,104+n*25,89+n*12]:[15,48+n*8,105+n*15];const i=(y*1024+x)*4;im.data.set([c[0],c[1],c[2],255],i)}
