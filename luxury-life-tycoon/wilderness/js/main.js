@@ -511,6 +511,9 @@ const realmButton=document.createElement('button');realmButton.className='field-
 function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=oceanReturn||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;oceanReturn=null;return;}
  oceanReturn={x:player.x,y:Math.max(player.y,SEA+2),z:player.z};const x=14000.5,z=.5;if(!game.world.loaded(Math.floor(x),Math.floor(z)))game.world.generate(Math.floor(x/16),Math.floor(z/16));game.tp(x,27,z,0,-.38);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;if(scuba){scuba.target={x,z};scuba.phase='dive';scuba.clock=0;} }
 realmButton.onclick=enterOcean;
+// Depth-aware optical absorption and marine illumination.
+const oceanShallowColor=new THREE.Color(0x167e91),oceanDeepColor=new THREE.Color(0x071b38),oceanFogColor=new THREE.Color();
+function applyOceanOptics(p){const depth=Math.max(0,SEA-p.eyeY),t=Math.min(1,depth/28);oceanFogColor.copy(oceanShallowColor).lerp(oceanDeepColor,t);oceanFogColor.multiplyScalar(.45+.55*Math.max(0,Math.min(1,game.env.dayLight||0)));mats.shared.uFogColor.value.copy(oceanFogColor);mats.shared.uFogNear.value=.7;mats.shared.uFogFar.value=48-30*t;seaLight.intensity=1.4-.85*t;}
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
  diveNav.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateWrecks(p,w);surveyWrecks(p);oceanTime+=dt;seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
@@ -616,7 +619,7 @@ function frame(now) {
   camera.rotation.order = 'YXZ'; camera.rotation.set(player.pitch, player.yaw, rollNow);
   sound.listener.x = player.x; sound.listener.y = player.y; sound.listener.z = player.z;
   mats.shared.uTime.value += dt;
-  sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);if(player.headWater&&!orbit.active){const depth=Math.max(0,SEA-player.eyeY);mats.shared.uFogFar.value=Math.max(12,38-depth*.8);}
+  sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);if(player.headWater&&!orbit.active){const depth=Math.max(0,SEA-player.eyeY);mats.shared.uFogFar.value=Math.max(12,38-depth*.8);if(oceanRealm(player.x,player.z))applyOceanOptics(player);}
   orbit.render(camera,sky,mats);
   mats.shared.uBright.value = weather.flash * 0.55;
   // clear colour matches fog
