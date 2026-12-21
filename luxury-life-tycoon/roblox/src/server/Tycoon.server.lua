@@ -157,7 +157,7 @@ local function manageBusiness(player,id)
  local s=states[player]
  if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  local attemptTime=os.clock()
  if attemptTime-(s.lastManagementAttempt or -10)<.5 then return end
  s.lastManagementAttempt=attemptTime
@@ -342,7 +342,7 @@ tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:C
  local now=os.clock()
  if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  -- A player can only pursue one timed career route at a time.
  if s.delivery then
  p:SetAttribute("DeliveryStatus","Finish your delivery before starting a city tour")
@@ -369,7 +369,7 @@ for index,pos in ipairs(tourStops) do
  local now=os.clock()
  if not active(s) or not tour or tour.index~=index or tour.character~=p.Character or now>=tour.deadline or not nearby(p,pos,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  if now-tour.last<math.max(1,(pos-tour.position).Magnitude/65) then return end
  if not sampleTour(tour,p.Character:GetPivot().Position,now) then
  cancelTour(p,s,now,"Tour cancelled: route interrupted")
@@ -402,7 +402,7 @@ task.spawn(function()
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if tour then
  local now=os.clock()
- if not active(s) or now>=tour.deadline or p.Character~=tour.character or not humanoid or humanoid.Health<=0 then
+ if not active(s) or now>=tour.deadline or p.Character~=tour.character or not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then
  cancelTour(p,s,now,"Tour expired")
  elseif not sampleTour(tour,p.Character:GetPivot().Position,now) then
  cancelTour(p,s,now,"Tour cancelled: route interrupted")
@@ -720,7 +720,7 @@ jobPrompt(cancelPad,"Abandon career","Career Help Desk").Triggered:Connect(funct
  local s=states[p]
  if not active(s) or not nearby(p,cancelPad.Position,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  local now=os.clock()
  if s.delivery then
   s.delivery=nil;s.nextDelivery=now+5
@@ -751,7 +751,7 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  end
  if now<(s.nextDelivery or 0) or not nearby(p,depot.Position,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  local id=math.random(1,#destinations)
  -- Uniformly select among all stops except the previous one.
  if #destinations>1 and s.lastDeliveryStop then
@@ -773,7 +773,7 @@ for id,pos in ipairs(destinations) do
  local now=os.clock()
  if not active(s) or not job or job.id~=id or job.character~=p.Character or now>=job.deadline or not nearby(p,pos,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
  -- Require observed movement as well as elapsed time; endpoint proximity alone is insufficient.
  if job.invalidTravel then return end
@@ -805,7 +805,7 @@ task.spawn(function()
  if job then
  local now=os.clock()
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
- if not active(s) or now>=job.deadline or p.Character~=job.character or not humanoid or humanoid.Health<=0 then
+ if not active(s) or now>=job.deadline or p.Character~=job.character or not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then
  s.delivery=nil;s.nextDelivery=now+5;p:SetAttribute("DeliveryStatus","Delivery expired");p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
  local position=p.Character:GetPivot().Position
