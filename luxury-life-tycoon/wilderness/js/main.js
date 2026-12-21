@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=16';
+import { createOrbit } from './orbit.js?v=17';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -20,7 +20,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (('ontouchstart' in window) || navigator.maxTouchPoints > 1) ? 1.25 : 1.75));
 renderer.autoClear = false; renderer.info.autoReset = false;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 1800);
+const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 2400);
 const handScene = new THREE.Scene(), handCam = new THREE.PerspectiveCamera(60, 1, 0.02, 10);
 const atlas = createAtlasTexture();
 const mats = createMaterials(atlas);
