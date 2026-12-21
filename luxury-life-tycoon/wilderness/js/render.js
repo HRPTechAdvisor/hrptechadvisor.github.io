@@ -132,7 +132,7 @@ export class Sky {
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const day = sm(-0.14, 0.22, sh), sunset = Math.exp(-Math.pow(sh / 0.2, 2)) * sm(-0.3, -0.1, sh + 0.25);
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    let zen = mix([0.008, 0.012, 0.045], [0.26, 0.48, 0.90], day), hor = mix([0.03, 0.04, 0.09], [0.66, 0.80, 0.98], day);
+    let zen = mix([0.008, 0.012, 0.045], [0.20, 0.42, 0.82], day), hor = mix([0.03, 0.04, 0.09], [0.66, 0.80, 0.98], day);
     hor = mix(hor, [1.0, 0.55, 0.30], sunset * 0.8); zen = mix(zen, [0.35, 0.32, 0.62], sunset * 0.25);
     const grey = [0.5, 0.55, 0.6]; zen = mix(zen, mix([0.02, 0.025, 0.05], grey, day), cloudy * 0.8); hor = mix(hor, mix([0.03, 0.035, 0.06], [0.6, 0.63, 0.68], day), cloudy * 0.8);
     this.uniforms.uSun.value.copy(sun); this.uniforms.uZenith.value.set(...zen); this.uniforms.uHorizon.value.set(...hor);
