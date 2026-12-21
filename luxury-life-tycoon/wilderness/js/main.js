@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=68';
+import { createOrbit } from './orbit.js?v=69';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js?v=abyss60';
 import { BIOME_NAMES } from './worldgen.js?v=abyss60';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
 import { Sound } from './audio.js';
-import { Player } from './player.js?v=abyss27';
+import { Player } from './player.js?v=abyss69';
 import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native3';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=mobile56';
+import { initTouch } from './touch.js?v=mobile69';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
