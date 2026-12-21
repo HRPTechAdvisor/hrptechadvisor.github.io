@@ -33,6 +33,7 @@ export class Gen {
     const river = 1 - smooth(0.0, 0.05, rv);
     if (h > SEA - 4 && h < 60) h += (SEA - 2.4 - h) * river * (1 - mask) * 0.92;
     h = Math.max(4, Math.min(CH - 10, Math.floor(h)));
+    if(x>=12000&&x<16000&&z>=-2000&&z<2000){const basin=this.nA.fbm2(x*.009,z*.009,4),reef=this.nC.fbm2(x*.045,z*.045,3);h=Math.max(5,Math.min(23,Math.floor(13+basin*15+reef*5)));const c=this.col;c.h=h;c.biome=BIOME.OCEAN;c.temp=.15;c.hum=.8;return c;}
     const wx = x + this.nR.n2(x * 0.012 + 9, z * 0.012) * 22, wz = z + this.nR.n2(x * 0.012, z * 0.012 + 9) * 22;
     const temp = this.nT.fbm2(wx * 0.0021, wz * 0.0021, 3), hum = this.nH.fbm2(wx * 0.0021 + 300, wz * 0.0021 - 300, 3);
     let biome;
