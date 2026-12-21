@@ -422,7 +422,12 @@ function frame(now) {
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
     if(player.y>=320) player.flying=true;
-    player.update(dt, input); if(player.y<320) player.updateInteraction(dt, input);
+    player.update(dt, input);
+    // Fast continuous ascent once safely above the local terrain.
+    if(!open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
+      player.y=Math.min(320,player.y+110*dt);
+    }
+    if(player.y<320) player.updateInteraction(dt, input);
     // world time
     game.env.tod = (game.env.tod + dt / 720) % 1;
     w.processFalls();
