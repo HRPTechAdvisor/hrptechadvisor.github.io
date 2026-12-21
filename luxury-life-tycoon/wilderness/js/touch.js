@@ -7,16 +7,16 @@ export function initTouch(game, player, ui, hooks) {
   const T = game.touch = { fwd: 0, strafe: 0, jump: false, left: false, right: false, rightPressed: false, sneak: false, sprint: false };
   const sens = () => 0.0052 * (hooks.settings.sens / 100);
   // ---- joystick
-  const jz = $('joyzone'), base = $('joybase'), knob = $('joyknob'); let jid = null, ox = 0, oy = 0; const R = 52;
+  const jz = $('joyzone'), base = $('joybase'), knob = $('joyknob'); let jid = null, ox = 0, oy = 0; const radius = () => Math.max(32, Math.min(52, Math.min(innerWidth,innerHeight)*.105));
   const joyMove = (e) => {
-    let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > R) { dx = dx / l * R; dy = dy / l * R; }
+    const R=radius(); let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > R) { dx = dx / l * R; dy = dy / l * R; }
     T.strafe = dx / R; T.fwd = -dy / R; if (Math.abs(T.strafe) < 0.12) T.strafe = 0; if (Math.abs(T.fwd) < 0.12) T.fwd = 0;
     T.sprint = l > R * 1.55; knob.style.transform = `translate(${dx}px,${dy}px)`;
   };
-  jz.addEventListener('pointerdown', (e) => { if (jid !== null) return; jid = e.pointerId; jz.setPointerCapture(jid); ox = e.clientX; oy = e.clientY; base.style.display = 'block'; base.style.left = ox - 70 + 'px'; base.style.top = oy - 70 + 'px'; knob.style.transform = 'translate(0,0)'; e.preventDefault(); });
+  jz.addEventListener('pointerdown', (e) => { if (jid !== null) return; jid = e.pointerId; jz.setPointerCapture(jid); ox = e.clientX; oy = e.clientY; base.style.display = 'block'; base.style.left = ox - base.offsetWidth/2 + 'px'; base.style.top = oy - base.offsetHeight/2 + 'px'; knob.style.transform = 'translate(0,0)'; e.preventDefault(); });
   jz.addEventListener('pointermove', (e) => { if (e.pointerId === jid) joyMove(e); });
   const jend = (e) => { if (e.pointerId !== jid) return; jid = null; T.fwd = T.strafe = 0; T.sprint = false; base.style.display = 'none'; };
-  jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
+  jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend); jz.addEventListener('lostpointercapture',jend);
   // ---- look zone
   const lz = $('lookzone'); let lid = null, lx = 0, ly = 0, t0 = 0, moved = 0, holdTimer = null;
   lz.addEventListener('pointerdown', (e) => {
@@ -32,9 +32,9 @@ export function initTouch(game, player, ui, hooks) {
     if (e.pointerId !== lid) return; lid = null; clearTimeout(holdTimer);
     if (T.left) T.left = false; else if (performance.now() - t0 < 260 && moved < 14) { T.right = true; T.rightPressed = true; setTimeout(() => { T.right = false; }, 110); }
   };
-  lz.addEventListener('pointerup', lend); lz.addEventListener('pointercancel', lend);
+  lz.addEventListener('pointerup', lend); lz.addEventListener('pointercancel', e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}});
   // ---- buttons
-  const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); };
+  const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture',up); };
   hold('tbJump', () => { game.enableFlight(); T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
   hold('tbBreak', () => { T.left = true; }, () => { T.left = false; });
   hold('tbPlace', () => { T.right = true; T.rightPressed = true; }, () => { T.right = false; });
@@ -58,6 +58,9 @@ export function initTouch(game, player, ui, hooks) {
   // ---- tappable hotbar (sits above the touch layer)
   const hb = $('hotbar'); hb.style.pointerEvents = 'auto'; hb.style.zIndex = 16;
   [...hb.children].forEach((el, i) => { el.style.pointerEvents = 'auto'; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); player.sel = i; }); });
+  const reset=()=>{jid=lid=null;clearTimeout(holdTimer);Object.assign(T,{fwd:0,strafe:0,jump:false,left:false,right:false,rightPressed:false,sprint:false,sneak:false});base.style.display='none';root.querySelectorAll('.down,.on').forEach(e=>e.classList.remove('down','on'));};
+  window.addEventListener('orientationchange',reset);window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+  const mq=matchMedia('(orientation: portrait)');if(mq.addEventListener)mq.addEventListener('change',reset);
   document.addEventListener('gesturestart', (e) => e.preventDefault());
-  document.addEventListener('touchmove', (e) => { if (e.target && e.target.closest && !e.target.closest('#panel,#creative,#book,#worldlist')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (e.target && e.target.closest && !e.target.closest('#panel,#creative,#book,#worldlist,#menu,#orbital-console,#pause,#death')) e.preventDefault(); }, { passive: false });
 }
