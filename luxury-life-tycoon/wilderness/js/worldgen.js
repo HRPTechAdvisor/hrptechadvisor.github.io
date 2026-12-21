@@ -250,6 +250,25 @@ export class Gen {
         for (const [cx2, cz2] of [[1, 1], [5, 5]]) { const items = []; const n = 4 + Math.floor(cr() * 4); for (let i = 0; i < n; i++) { const it = rich[Math.floor(cr() * rich.length)]; items.push({ id: it[0], n: it[1] + Math.floor(cr() * (it[2] - it[1] + 1)) }); } chunk.loot.push({ x: ox + ax + cx2, y: ay, z: oz + az + cz2, items }); }
       }
     }
+    // The drowned realm: continuous flooded caverns under shallow waterways.
+    // Preserve a mineable riverbed roof and the original surface elevation.
+    for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+      const i=x+z*16,h=heights[i],wx=ox+x,wz=oz+z;
+      if(h<19||h>=SEA)continue;
+      const wave=Math.sin(wx*.035)*Math.cos(wz*.029);
+      const floor=6+Math.floor((wave+1)*2);
+      for(let y=floor+1;y<h;y++)bl[x+(z<<4)+(y<<8)]=B.WATER;
+      bl[x+(z<<4)+(floor<<8)]=B.STONE;
+      if(hash3(wx,91,wz,this.seed)<.025){bl[x+(z<<4)+(floor<<8)]=B.GOLD_ORE;bl[x+(z<<4)+((floor+1)<<8)]=B.STONE_BRICKS;}
+      // Ensure the roof remains a breakable block rather than an existing cave hole.
+      const roof=x+(z<<4)+(h<<8);if(bl[roof]===B.AIR||bl[roof]===B.WATER)bl[roof]=B.SAND;
+    }
+    const abyssR=mulberry(hash3(chunk.cx,chunk.cz,993,this.seed)*4294967296);
+    if(abyssR()<.45){const x=8,z=8,h=heights[x+z*16];if(h>=23&&h<SEA){
+      const floor=6+Math.floor((Math.sin((ox+x)*.035)*Math.cos((oz+z)*.029)+1)*2);
+      for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const hh=heights[x+dx+(z+dz)*16];if(hh<19||hh>=SEA)continue;for(let j=0;j<4;j++)if(j===0||Math.abs(dx)===3&&Math.abs(dz)===3)bl[x+dx+((z+dz)<<4)+((floor+j)<<8)]=B.STONE_BRICKS;}
+      bl[x+(z<<4)+((floor+1)<<8)]=B.CHEST;chunk.loot.push({x:ox+x,y:floor+1,z:oz+z,items:[{id:B.DIAMOND,n:2},{id:B.GOLD_INGOT,n:8},{id:B.IRON_INGOT,n:6}]});
+    }}
     // Submerged ruins, mineral reefs and deep-ocean treasure sites.
     const ar=mulberry(hash3(chunk.cx,chunk.cz,912,this.seed)*4294967296);
     const putSea=(x,y,z,id)=>{if(x>=0&&x<16&&z>=0&&z<16&&y>1&&y<SEA)bl[x+(z<<4)+(y<<8)]=id;};
