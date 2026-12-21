@@ -430,26 +430,31 @@ function scubaTick(dt,open){
  if(Math.abs(input.fwd)+Math.abs(input.strafe)>.1||input.jump||input.sneak||input.left||input.right){stopScuba();return;}
  const a=scuba,p=player,w=game.world;
  if(a.phase==='search'){
-  for(let budget=0;budget<2&&!a.target;budget++){
-   const radius=a.ring++*8;
-   if(radius>4096){if(a.fallback){a.target=a.fallback;a.phase='travel';break;}stopScuba('No water within 4km · Move and retry');return;}
-   const count=Math.max(1,Math.min(256,Math.ceil(radius/8)));
-   for(let i=0;i<count;i++){const angle=i*2*Math.PI/count,x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;const c=w.gen.column(Math.floor(x),Math.floor(z));if(c.h<=SEA-3&&!a.fallback)a.fallback={x,z};if(c.h<=SEA-4){a.target={x,z};a.phase='travel';break;}if(a.fallback&&radius>=256){a.target=a.fallback;a.phase='travel';break;}}
+  for(let budget=0;budget<160&&!a.target;budget++){
+   const radius=a.ring*12,count=Math.max(1,Math.ceil(radius/12)),angle=(a.sample||0)*2*Math.PI/count;
+   const x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;
+   a.sample=(a.sample||0)+1;if(a.sample>=count){a.sample=0;a.ring++;}
+   const h=w.gen.column(Math.floor(x),Math.floor(z)).h;
+   if(h<=SEA-2&&!a.fallback)a.fallback={x,z};
+   if(h<=SEA-4||(a.fallback&&radius>=384)){a.target=h<=SEA-4?{x,z}:a.fallback;a.phase='travel';a.clock=0;break;}
   }
+  scubaButton.textContent='Locating ocean · '+Math.round(a.ring*12)+'m searched · Stop';
   return;
  }
  const dx=a.target.x-p.x,dz=a.target.z-p.z,dist=Math.hypot(dx,dz);
  if(a.phase==='travel'){
-  scubaButton.textContent='Ocean expedition · '+Math.round(dist)+'m · Stop';
-  p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=1;input.sprint=true;input.jump=!p.inWater;
+  scubaButton.textContent='Autopilot · '+Math.round(dist)+'m to water · Stop';
+  p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=dist>2?1:0;input.sprint=true;input.jump=!p.inWater;
   a.clock+=dt;if(a.clock>2){a.stuck=Math.hypot(p.x-a.lastX,p.z-a.lastZ)<1?a.stuck+1:0;a.lastX=p.x;a.lastZ=p.z;a.clock=0;}
-  if(a.stuck>=3){p.flying=true;input.jump=true;input.sprint=true;a.stuck=0;}if(p.flying){const ground=w.gen.column(Math.floor(p.x),Math.floor(p.z)).h;input.jump=p.y<ground+9;input.sneak=p.y>ground+13;if(dist<8){input.jump=false;input.sneak=p.y>SEA+1;if(p.y<=SEA+1){p.flying=false;p.fallDist=0;}}}
-  if(dist<6&&p.inWater){a.phase='dive';a.clock=0;input.jump=false;}
+  if(a.stuck>=2||dist>160){p.flying=true;a.stuck=0;}
+  if(p.flying){const ahead=Math.min(12,dist),ground=Math.max(w.gen.column(Math.floor(p.x),Math.floor(p.z)).h,w.gen.column(Math.floor(p.x+dx/Math.max(dist,1)*ahead),Math.floor(p.z+dz/Math.max(dist,1)*ahead)).h);const altitude=dist<5?SEA+1:ground+12;input.jump=p.y<altitude-1;input.sneak=p.y>altitude+1;if(dist<5&&p.y<=SEA+2){p.flying=false;p.fallDist=0;input.jump=false;input.sneak=false;}}
+  if(dist<6&&p.inWater){a.phase='dive';a.clock=0;p.flying=false;input.jump=false;}
+  else if(dist<3&&!p.inWater&&!p.flying){input.jump=false;}
  }else{
-  a.clock+=dt;const surface=p.air<10||a.phase==='surface';
+  a.clock+=dt;const surface=p.air<12||a.phase==='surface';
   if(surface){a.phase='surface';input.jump=true;p.pitch=.35;scubaButton.textContent='Surfacing for oxygen · Stop';if(!p.headWater&&p.air>=28){a.phase='dive';a.clock=0;}}
   else{p.pitch=-.45;input.fwd=.65;p.yaw+=dt*.35;input.jump=p.eyeY<SEA-13;scubaButton.textContent='Scuba Steve exploring · Stop';}
-  if(!p.inWater&&a.clock>8){stopScuba('Dive ended · Dive again');}
+  if(!p.inWater&&a.clock>8){a.phase='travel';a.clock=0;a.stuck=0;}
  }
 }
 
@@ -498,7 +503,7 @@ function frame(now) {
     if(player.y>=320&&!orbit.landed) player.flying=true;
     if(orbit.landed) orbit.walk(dt,input); else player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
-    if(!open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
+    if(!scuba && !open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
       player.y=Math.min(320,player.y+110*dt);
     }
     if(player.y<320) player.updateInteraction(dt, input);
