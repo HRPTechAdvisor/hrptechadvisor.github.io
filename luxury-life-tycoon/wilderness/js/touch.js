@@ -24,7 +24,7 @@ export function initTouch(game, player, ui, hooks) {
     holdTimer = setTimeout(() => { if (moved < 12) T.left = true; }, 320); e.preventDefault();
   });
   lz.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== lid) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (e.pointerId !== lid) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);if(moved>=12){clearTimeout(holdTimer);T.left=false;}
     if (game.paused || ui.isOpen || player.dead) return;
     player.yaw -= dx * sens(); player.pitch = Math.max(-1.5533, Math.min(1.5533, player.pitch - dy * sens()));
   });
