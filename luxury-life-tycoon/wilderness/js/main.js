@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=31';
+import { createOrbit } from './orbit.js?v=32';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -7,7 +7,7 @@ import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setI
 import { Sound } from './audio.js';
 import { Player } from './player.js?v=abyss27';
 import { UI } from './ui.js?v=inventory3';
-import { Mob } from './mobs.js?v=native1';
+import { Mob } from './mobs.js?v=native2';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
 import { initTouch } from './touch.js?v=mobile23';
