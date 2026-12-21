@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createOrbit } from './orbit.js?v=1';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -105,6 +106,7 @@ game.toggleFlight=()=>{if(game.state!=='play'||game.paused||game.ui.isOpen||play
 const flightButton=document.createElement('button');flightButton.style.cssText='position:fixed;left:10px;top:172px;z-index:18;background:#203e49;color:#d5f4eb;border:1px solid #a98b63;border-radius:8px;padding:9px;display:none;touch-action:manipulation';flightButton.addEventListener('pointerdown',e=>e.stopPropagation());flightButton.onclick=()=>game.toggleFlight();document.body.append(flightButton);
 setInterval(()=>{flightButton.style.display=game.state==='play'&&!game.paused&&!game.ui.isOpen&&!player.dead?'block':'none';flightButton.textContent=player.flying?'FLIGHT ON · F':'FLY · F';},200);
 const ui = game.ui = new UI(game);
+const orbit = createOrbit(game);
 sound.musicOn = !!settings.music;
 
 // ---------------------------------------------------------------- advancements
@@ -404,7 +406,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
-  if (game.state === 'menu') { menuFrame(dt); return; }
+  if (game.state === 'menu') { orbit.update(0,input); sky.clouds.visible=true; menuFrame(dt); return; }
   if (game.state !== 'play') { return; }
   const w = game.world;
   const active = !game.paused;
@@ -419,11 +421,13 @@ function frame(now) {
     if (!open && (keys.ArrowLeft || keys.ArrowRight)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; }
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
-    player.update(dt, input); player.updateInteraction(dt, input);
+    if(player.y>=320) player.flying=true;
+    player.update(dt, input); if(player.y<320) player.updateInteraction(dt, input);
     // world time
     game.env.tod = (game.env.tod + dt / 720) % 1;
     w.processFalls();
   }
+  orbit.update(active ? dt : 0, input);
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();
@@ -462,6 +466,7 @@ function frame(now) {
   sound.listener.x = player.x; sound.listener.y = player.y; sound.listener.z = player.z;
   mats.shared.uTime.value += dt;
   sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);
+  orbit.render(camera,sky,mats);
   mats.shared.uBright.value = weather.flash * 0.55;
   // clear colour matches fog
   renderer.setClearColor(new THREE.Color(sky.fog[0], sky.fog[1], sky.fog[2]), 1);
@@ -490,7 +495,7 @@ function frame(now) {
   const under = w.getLight(Math.floor(player.x), Math.floor(player.y + 1), Math.floor(player.z)) >> 4 < 4;
   sound.updateAmbient(game.time, !under, game.env.day < 0.3, under);
   // ---- render
-  renderer.info.reset(); renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); if (!player.dead && !ui.isOpen) renderer.render(handScene, handCam);
+  renderer.info.reset(); renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); if (!player.dead && !ui.isOpen && !orbit.active) renderer.render(handScene, handCam);
   // ---- HUD
   ui.updateHud(dt);
   const tod = game.env.tod, hh = Math.floor(((tod * 24 + 6) % 24)), mm = Math.floor(((tod * 24 + 6) % 1) * 60);
