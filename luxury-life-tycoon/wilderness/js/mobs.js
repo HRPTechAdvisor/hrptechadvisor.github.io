@@ -95,18 +95,18 @@ function quad(kind) {
     cow: { c: [80, 56, 40], body: [12, 10, 18], by: 17, leg: [4, 12, 4], lx: 4, lz: 6, headP: [0, 20, 9], head: [8, 8, 6], legY: 12 },
     sheep: { c: [76, 143, 65], body: [10, 9, 16], by: 15, leg: [4, 12, 4], lx: 3, lz: 5, headP: [0, 18, 8], head: [6, 6, 8], legY: 12 },
   }[kind];
-  const patch = kind === 'cow' ? (f, x, y, col) => (rnd(x + (f >> 1) * 3, y + (f & 1) * 5, 21) < 0.28 ? [105, 174, 77] : null) : kind === 'sheep' ? (f,x,y)=>rnd(x+f*7,y,44)<.35?[125,190,87]:[48,108,49] : null;
+  const patch = kind === 'cow' ? (f, x, y, col) => (rnd(x + (f >> 1) * 3, y + (f & 1) * 5, 21) < 0.28 ? [105, 174, 77] : null) : kind === 'sheep' ? (f,x,y)=>([ [75,169,89],[239,105,174],[146,83,209],[112,205,119],[192,125,234] ][Math.floor(rnd(x+f*7,y,44)*5)%5]) : null;
   makePart(group, parts, 'body', cfg.body, [0, cfg.by, 0], [0, 0, 0], skin(cfg.c, { seed: 22, pattern: patch, jit: kind === 'sheep' ? 26 : 14 }));
   const faceFn = (c, o) => {
     if (kind === 'pig') { px(c, o, 1, 3, 2, 2, '#fff'); px(c, o, 2, 3, 1, 2, '#222'); px(c, o, 5, 3, 2, 2, '#fff'); px(c, o, 5, 3, 1, 2, '#222'); px(c, o, 2, 5, 4, 3, '#f0a0a0'); px(c, o, 3, 6, 1, 1, '#a04848'); px(c, o, 5, 6, 1, 1, '#a04848'); }
     else if (kind === 'cow') { px(c, o, 1, 2, 2, 2, '#fff'); px(c, o, 1, 3, 1, 1, '#111'); px(c, o, 5, 2, 2, 2, '#fff'); px(c, o, 6, 3, 1, 1, '#111'); px(c, o, 2, 5, 4, 3, '#c9b39a'); px(c, o, 3, 6, 1, 1, '#4a3a2a'); px(c, o, 5, 6, 1, 1, '#4a3a2a'); }
     else { px(c, o, 1, 3, 2, 2, '#fff'); px(c, o, 2, 3, 1, 2, '#222'); px(c, o, 5, 3, 2, 2, '#fff'); px(c, o, 5, 3, 1, 2, '#222'); px(c, o, 3, 6, 2, 1, '#8a6a5a'); }
   };
-  const headCol = kind === 'pig' ? [240, 160, 160] : kind === 'cow' ? [80, 56, 40] : [196, 170, 140];
+  const headCol = kind === 'pig' ? [240, 160, 160] : kind === 'cow' ? [80, 56, 40] : [157, 91, 191];
   makePart(group, parts, 'head', cfg.head, cfg.headP, [0, 0, cfg.head[2] / 2 - 1], skin(headCol, { seed: 23, front: faceFn }));
   if (kind === 'pig') makePart(group, parts, 'snout', [4, 3, 1], [0, 10.5, 16.2], [0, 0, 0], skin([250, 180, 180], { seed: 24 }));
-  if (kind === 'cow') { for (const s of [-1, 1]) makePart(group, parts, 'horn' + s, [1, 2, 1], [s * 4.4, 24.5, 9], [0, 0, 0], skin([230, 226, 210], {})); }
-  const legC = kind === 'pig' ? [232, 150, 150] : kind === 'cow' ? [70, 50, 36] : [200, 186, 170];
+  if (kind === 'cow') { for (const s of [-1, 1]) makePart(group, parts, 'horn' + s, [1, 2, 1], [s * 4.4, 24.5, 9], [0, 0, 0], skin([190, 102, 211], {})); }
+  const legC = kind === 'pig' ? [232, 150, 150] : kind === 'cow' ? [70, 50, 36] : [78, 151, 93];
   for (const [n, x, z] of [['legFL', 1, 1], ['legFR', -1, 1], ['legBL', 1, -1], ['legBR', -1, -1]])
     makePart(group, parts, n, cfg.leg, [x * cfg.lx * 0.9, cfg.legY, z * (cfg.lz - 1)], [0, -cfg.leg[1] / 2, 0], skin(legC, { seed: 25 }));
   return { group, parts };
@@ -118,7 +118,7 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 // Wilderness-native species: original silhouettes and palettes, preserving animation joints.
 const nativeNames={pig:'Bristleback',cow:'Mossgrazer',sheep:'Cloudhorn',zombie:'Ashbound',skeleton:'Rune Sentinel',creeper:'Voltaic Pod',spider:'Silkstrider'};
 function nativeDesign(m,kind){
- const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x4d9846,0x9cce65],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
+ const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x4d9846,0xed76b9],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
  const [base,accent]=palettes[kind];for(const p of Object.values(m.parts)){if(kind==='sheep'||kind==='cow'){p.material.color.setHex(0xffffff);}else{p.material.map=null;p.material.color.setHex(base);}p.material.needsUpdate=true;}
  function add(parent,geo,x,y,z){const a=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:accent}));a.position.set(x,y,z);parent.add(a);return a;}
  const head=m.parts.head||m.group;
