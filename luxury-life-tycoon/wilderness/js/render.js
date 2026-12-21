@@ -116,7 +116,7 @@ export class Sky {
       const o = (y * S + x) * 4; const sh = 238 + vn(x + 40, y + 17, 8) * 17; im.data[o] = im.data[o + 1] = sh; im.data[o + 2] = Math.min(255, sh + 6); im.data[o + 3] = n > 0.56 ? 255 : 0;
     }
     cx.putImageData(im, 0, 0);
-    this.cloudTex = new THREE.CanvasTexture(cv); this.cloudTex.magFilter = THREE.NearestFilter; this.cloudTex.minFilter = THREE.NearestFilter;
+    this.cloudTex = new THREE.CanvasTexture(cv); this.cloudTex.magFilter = THREE.LinearFilter; this.cloudTex.minFilter = THREE.LinearMipmapLinearFilter;
     this.cloudTex.wrapS = this.cloudTex.wrapT = THREE.RepeatWrapping;
     this.cloudTex.repeat.set(3072 / (S * 12), 3072 / (S * 12));
     this.cloudU = { uMap: { value: this.cloudTex }, uColor: { value: new THREE.Vector3(1, 1, 1) }, uAlpha: { value: 0.85 }, uCam: { value: new THREE.Vector3() }, uOff: { value: new THREE.Vector2() } };
