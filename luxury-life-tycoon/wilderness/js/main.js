@@ -469,7 +469,7 @@ const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color}));
 const eyeMat=new THREE.MeshBasicMaterial({color:0x101820});
 const marine=[];
 for(let n=0;n<96;n++){const g=new THREE.Group(),kind=n%8,scale=kind===7?3.4:kind===6?2.2:kind===4?1.4:.45+(n%5)*.14;
- const body=new THREE.Mesh(seaBody,seaMaterials[kind]);body.scale.set(1.5,.65,.48);g.add(body);
+ const body=new THREE.Mesh(seaBody,seaMaterials[kind]);body.scale.set(...([[1.5,.65,.48],[1.1,.85,.4],[.9,.9,.65],[2.1,.48,.55],[1.25,.45,.95],[.8,1.1,.35],[2.4,.8,.8],[2.8,.65,.65]][kind]));g.add(body);
  const tail=new THREE.Mesh(seaTail,seaMaterials[kind]);tail.rotation.z=-Math.PI/2;tail.position.x=-1.65;g.add(tail);
  for(const sign of [-1,1]){const eye=new THREE.Mesh(seaEye,eyeMat);eye.position.set(.9,.18,sign*.42);g.add(eye);const fin=new THREE.Mesh(seaTail,seaMaterials[kind]);fin.scale.set(.55,.6,.55);fin.rotation.x=sign*Math.PI/2;fin.position.set(-.15,-.12,sign*.55);g.add(fin);}
  g.scale.setScalar(scale);seaGroup.add(g);marine.push({g,tail,kind,phase:n*2.39996});
