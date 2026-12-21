@@ -674,6 +674,13 @@ RunService.Heartbeat:Connect(function(dt)
  -- Require road or terrain support at the destination; anchored cars must not float over voids.
  local groundParams=RaycastParams.new();groundParams.FilterType=Enum.RaycastFilterType.Exclude;groundParams.FilterDescendantsInstances={car.model,player.Character};groundParams.RespectCanCollide=true
  local support=not hit and not blocked and workspace:Raycast(nextPos+Vector3.new(0,1,0),Vector3.new(0,-6,0),groundParams)
+ -- Check both axles as well as the center; reject steep faces and unsupported overhangs.
+ if support and support.Normal.Y>=0.7 then
+ for _,offset in ipairs({-3.5,3.5}) do
+ local axle=workspace:Raycast(nextPos+cf.LookVector*offset+Vector3.new(0,1,0),Vector3.new(0,-6,0),groundParams)
+ if not axle or axle.Normal.Y<0.7 or math.abs(axle.Position.Y-support.Position.Y)>1.5 then support=nil;break end
+ end
+ else support=nil end
  if support and nextPos.Y==nextPos.Y and math.abs(nextPos.Y)<30 and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
  end
