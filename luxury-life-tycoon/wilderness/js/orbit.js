@@ -116,11 +116,11 @@ export function createOrbit(game){
  const k=Math.min(1,dt*14);p.vx+=((-sy*f+cy*t)*speed-p.vx)*k;p.vz+=((-cy*f-sy*t)*speed-p.vz)*k;
  const floorAt=(x,z)=>surfaces.get(key(x,z));
  const floor=floorAt(p.x,p.z);const grounded=floor!==undefined&&p.y<=floor+.08&&p.vy<=0;
- if(grounded){p.y=floor+.02;p.vy=input.jump?12:0;}else p.vy=Math.max(-30,p.vy-32*dt);
+ if(grounded){p.y=floor+.02;p.vy=input.jump?17:0;}else p.vy=Math.max(-30,p.vy-32*dt);
  const ny=p.y+p.vy*dt;
  for(const axis of ['x','z']){const x=p.x+(axis==='x'?p.vx*dt:0),z=p.z+(axis==='z'?p.vz*dt:0),h=floorAt(x,z);if(h!==undefined&&h<=Math.max(p.y,ny)+.6){p[axis]=axis==='x'?x:z;}else p[axis==='x'?'vx':'vz']=0;}
  const next=floorAt(p.x,p.z);p.y=next!==undefined&&ny<=next+.02&&p.vy<=0?next+.02:ny;if(next!==undefined&&p.y<=next+.03&&p.vy<=0)p.vy=0;
- p.onGround=next!==undefined&&p.y<=next+.08;p.sneaking=!!input.sneak;p.sprinting=!!input.sprint;p.flying=false;p.fallDist=0;
+ if(next===undefined&&p.vy<0){landed=false;p.flying=true;p.vy=0;notice='Safety thrusters activated';}p.onGround=next!==undefined&&p.y<=next+.08;p.sneaking=!!input.sneak;p.sprinting=!!input.sprint;p.flying=false;p.fallDist=0;
  // Aim-based voxel editing with the existing attack and placement controls.
  editCooldown=Math.max(0,editCooldown-dt);
  if(editCooldown<=0&&(input.left||input.rightPressed)){
