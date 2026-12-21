@@ -7,7 +7,7 @@ THREE.ColorManagement.enabled = false;
 export function createAtlasTexture() {
   const tex = new THREE.DataTexture(B.atlasData, B.ATLAS, B.ATLAS, THREE.RGBAFormat);
   tex.mipmaps = B.buildMipmaps();
-  tex.minFilter = THREE.NearestMipmapLinearFilter; tex.magFilter = THREE.NearestFilter;
+  tex.anisotropy=4;tex.minFilter = THREE.NearestMipmapLinearFilter; tex.magFilter = THREE.NearestFilter;
   tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
   return tex;
 }
