@@ -143,6 +143,17 @@ part("City Ground",Vector3.new(0,-1,0),Vector3.new(300,2,300),Color3.fromRGB(65,
 part("Main Boulevard",Vector3.new(0,.1,0),Vector3.new(20,.2,280),Color3.fromRGB(45,48,55))
 local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),Color3.fromRGB(65,160,220))
 -- Native proximity interaction supports touch, keyboard and gamepad without a custom UI.
+-- Shared ingress budget for economic and residential world prompts.
+local function allowWorldPrompt(s)
+ if not active(s) then return false end
+ local now=os.clock()
+ local elapsed=math.max(0,now-(s.worldPromptTime or now))
+ s.worldPromptTime=now
+ s.worldPromptTokens=math.min(6,(s.worldPromptTokens or 6)+elapsed*4)
+ if s.worldPromptTokens<1 then return false end
+ s.worldPromptTokens-=1
+ return true
+end
 local function performWork(player)
  local s=states[player]
  if not active(s) or not nearby(player,workPad.Position,12) or os.clock()-s.last<1 then return end
@@ -179,7 +190,9 @@ workPrompt.ObjectText="Employment Center"
 workPrompt.MaxActivationDistance=9
 workPrompt.HoldDuration=.35
 workPrompt.Parent=workPad
-workPrompt.Triggered:Connect(performWork)
+workPrompt.Triggered:Connect(function(player)
+ if allowWorldPrompt(states[player]) then performWork(player) end
+end)
 local workSign=Instance.new("BillboardGui");workSign.Size=UDim2.fromOffset(220,50);workSign.StudsOffset=Vector3.new(0,4,0);workSign.AlwaysOnTop=true;workSign.Parent=workPad
 local workLabel=Instance.new("TextLabel");workLabel.Size=UDim2.fromScale(1,1);workLabel.BackgroundTransparency=1;workLabel.TextColor3=Color3.new(1,1,1);workLabel.TextScaled=true;workLabel.Text="Employment Center: Work +$50";workLabel.Parent=workSign
 local spawn=Instance.new("SpawnLocation");spawn.Anchored=true;spawn.Position=Vector3.new(0,2,0);spawn.Parent=workspace
@@ -193,7 +206,7 @@ for i,item in ipairs(catalog) do
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText="Purchase $"..item[2];prompt.ObjectText=item[1];prompt.MaxActivationDistance=10;prompt.Parent=pad
  prompt.Triggered:Connect(function(player)
- purchase(player,states[player],i)
+ if allowWorldPrompt(states[player]) then purchase(player,states[player],i) end
  end)
  if i<=4 then
  local managementPad=part("Manage "..item[1],entrance+Vector3.new(0,-1.8,6),Vector3.new(5,.4,4),Color3.fromRGB(170,125,55))
@@ -203,9 +216,11 @@ for i,item in ipairs(catalog) do
  local upgradePad=part("Upgrade "..item[1],entrance+Vector3.new(0,-1.8,-6),Vector3.new(5,.4,4),Color3.fromRGB(90,180,220))
  local upgradePrompt=Instance.new("ProximityPrompt")
  upgradePrompt.ActionText="Upgrade business";upgradePrompt.ObjectText=item[1];upgradePrompt.MaxActivationDistance=8;upgradePrompt.HoldDuration=1;upgradePrompt.Parent=upgradePad
- upgradePrompt.Triggered:Connect(function(player) upgradeBusiness(player,businessId,upgradePad.Position) end)
+ upgradePrompt.Triggered:Connect(function(player)
+ if allowWorldPrompt(states[player]) then upgradeBusiness(player,businessId,upgradePad.Position) end
+ end)
  managementPrompt.Triggered:Connect(function(player)
- manageBusiness(player,businessId)
+ if allowWorldPrompt(states[player]) then manageBusiness(player,businessId) end
  end)
  end
  for floor=4,12,4 do
@@ -252,6 +267,7 @@ for id=5,7 do
  local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Enter owned home";prompt.ObjectText=catalog[id][1];prompt.MaxActivationDistance=8;prompt.Parent=entry
  prompt.Triggered:Connect(function(player)
  local state=states[player]
+ if not allowWorldPrompt(state) then return end
  if not active(state) or not state.owned[tostring(propertyId)] or not nearby(player,entry.Position,10) then return end
  local character=player.Character
  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
@@ -270,6 +286,7 @@ for id=5,7 do
  end)
  out.Triggered:Connect(function(player)
  local state=states[player]
+ if not allowWorldPrompt(state) then return end
  if not state or state.interior~=propertyId or not nearby(player,exit.Position,10) or not player.Character then return end
  state.interior=nil
  player.Character:PivotTo(CFrame.new(locations[propertyId]+Vector3.new(0,3,0)))
