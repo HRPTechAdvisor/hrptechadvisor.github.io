@@ -463,6 +463,8 @@ local function add(p)
  if old==nil then old={} elseif type(old)~="table" then return nil end
  -- Reject corrupt lock metadata without silently overwriting a potentially live profile.
  local lease=old.lease
+ -- A released profile must not carry a live or malformed orphan lease.
+ if old.session==nil and lease~=nil and lease~=0 then return nil end
  if old.session~=nil then
  if type(old.session)~="string" or old.session=="" or type(lease)~="number" or lease~=lease or lease<0 or lease==math.huge or lease%1~=0 then return nil end
  if old.session~=s.session and lease>os.time() then return nil end
