@@ -62,5 +62,5 @@ export function initTouch(game, player, ui, hooks) {
   window.addEventListener('orientationchange',reset);window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   const mq=matchMedia('(orientation: portrait)');if(mq.addEventListener)mq.addEventListener('change',reset);
   document.addEventListener('gesturestart', (e) => e.preventDefault());
-  document.addEventListener('touchmove', (e) => { if (e.target && e.target.closest && !e.target.closest('#panel,#creative,#book,#worldlist,#menu,#orbital-console,#pause,#death')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (e.target && e.target.closest && !e.target.closest('#panel,#creative,#book,#worldlist,#menu,#orbital-console,#field-dock,#pause,#death')) e.preventDefault(); }, { passive: false });
 }
