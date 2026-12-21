@@ -239,7 +239,7 @@ body.touch #orbital-console{left:max(8px,env(safe-area-inset-left))!important;ma
 #orbital-console button:disabled{opacity:.45}
 #orbital-console .orbit-panel{max-height:28dvh;overflow-y:auto;overscroll-behavior:contain}
 @media(pointer:coarse){#orbital-console button,#orbital-console select{min-height:40px}}
-</style><style>#orbital-console button[aria-pressed="true"]{background:#245e60;color:#e8fffa;border-color:#70d8c3}#orbital-console select{max-width:100%;width:100%;text-overflow:ellipsis}#orbital-console .pet-collection{line-height:1.45;overflow-wrap:anywhere}#orbital-console button{touch-action:manipulation} @media(prefers-reduced-motion:reduce){#orbital-console *{transition:none!important;animation:none!important}}</style></head>
+</style><style>#orbital-console button[aria-pressed="true"]{background:#245e60;color:#e8fffa;border-color:#70d8c3}#orbital-console select{max-width:100%;width:100%;text-overflow:ellipsis}#orbital-console .pet-collection{line-height:1.45;overflow-wrap:anywhere}#orbital-console button{touch-action:manipulation} @media(prefers-reduced-motion:reduce){#orbital-console *{transition:none!important;animation:none!important}}</style><style>#orbital-console .orbit-panel{scrollbar-width:thin;scrollbar-color:#527d80 transparent}#orbital-console button{white-space:normal;overflow-wrap:anywhere}#orbital-console button:active:not(:disabled){filter:brightness(1.18)}@media(max-width:480px){#orbital-console{max-width:46vw}#orbital-console .orbit-panel{max-height:25dvh}}</style></head>
 <body>
 <canvas id="gl" tabindex="0"></canvas>
 <div id="hud">
@@ -275,7 +275,7 @@ body.touch #orbital-console{left:max(8px,env(safe-area-inset-left))!important;ma
   <div id="logo">WILDERNESS<span class="logo-sub">EXPEDITIONS</span><span id="splash">Explore!</span></div>
   <div id="tag">SURVIVAL / CREATION / GALACTIC EXPLORATION</div>
   <div class="box">
-    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V47</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
+    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V48</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
     <button class="btn" id="bNew" type="button">Create a new world <span aria-hidden="true">↗</span></button>
 <details class="advanced-settings"><summary>World settings</summary>    <div class="opt"><span>Game mode</span><div class="seg" id="mMode"><span data-v="s" class="on">Survival</span><span data-v="c">Creative</span></div></div>
     <div class="opt"><span>Difficulty</span><div class="seg" id="mDiff"><span data-v="0">Peaceful</span><span data-v="1" class="on">Normal</span><span data-v="2">Hard</span></div></div>
@@ -285,6 +285,6 @@ body.touch #orbital-console{left:max(8px,env(safe-area-inset-left))!important;ma
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=orbit47"></script>
+<script type="module" src="./js/main.js?v=orbit48"></script>
 </body>
 </html>
