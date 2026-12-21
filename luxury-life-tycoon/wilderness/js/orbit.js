@@ -8,6 +8,30 @@ export function createOrbit(game){
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(stars,3));const star=new THREE.Points(sg,new THREE.PointsMaterial({color:0xddeeff,size:1.2,sizeAttenuation:false}));group.add(star);
  const planet=mesh(new THREE.SphereGeometry(65,24,16),0x376cba);planet.position.set(160,520,-240);
  const station=mesh(new THREE.TorusGeometry(14,2,8,32),0x79b8ca);station.position.set(0,350,0);
+ // Voxel frontier islands: layered rock, alien vegetation and settlement silhouettes.
+ const islands=new THREE.Group();group.add(islands);
+ const blocks=[];
+ function block(x,y,z,c,size=4){blocks.push({x,y,z,c,size})}
+ for(let n=0;n<18;n++){
+   const angle=n*2.399963,dist=n===0?35:95+n*22;
+   const cx=Math.round(Math.cos(angle)*dist/4)*4,cz=Math.round(Math.sin(angle)*dist/4)*4,cy=344+(n%5)*24;
+   const radius=5+n%4;
+   for(let x=-radius;x<=radius;x++)for(let z=-radius;z<=radius;z++){
+     const d=Math.hypot(x,z);if(d>radius+.4*Math.sin(x*3+z*2))continue;
+     const h=Math.floor(1.5*Math.sin(x*.7+n)+1.2*Math.cos(z*.8-n));
+     const top=cy+h*4;
+     block(cx+x*4,top,cz+z*4,[0x477f91,0x7958a4,0x459a85][n%3]);
+     for(let k=1;k<=Math.max(1,Math.floor((radius-d)*.8));k++)block(cx+x*4,top-k*4,cz+z*4,k===1?0x554961:0x343c58);
+     if((x*17+z*31+n*13)%19===0&&d<radius-1){
+       for(let k=1;k<=3;k++)block(cx+x*4,top+k*4,cz+z*4,0x766084,2);
+       for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)block(cx+x*4+a*3,top+13,cz+z*4+b*3, n%2?0xb987e9:0x62d9c9,3);
+     }
+   }
+   // Small modular outposts on selected islands.
+   if(n%3===0){for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){block(cx+x*4,cy+16,cz+z*4,0x8095a8);if(Math.abs(x)===2||Math.abs(z)===2)block(cx+x*4,cy+20,cz+z*4,0x526c88)}for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)block(cx+x*4,cy+24,cz+z*4,0x9cb7cb)}
+ }
+ const voxelMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff}),blocks.length);
+ const dummy=new THREE.Object3D();for(let i=0;i<blocks.length;i++){const b=blocks[i];dummy.position.set(b.x,b.y,b.z);dummy.scale.setScalar(b.size);dummy.updateMatrix();voxelMesh.setMatrixAt(i,dummy.matrix);voxelMesh.setColorAt(i,new THREE.Color(b.c))}voxelMesh.instanceMatrix.needsUpdate=true;islands.add(voxelMesh);
  const targets=[];for(let i=0;i<24;i++){const pirate=i%3===0,m=mesh(new THREE.IcosahedronGeometry(pirate?3:5,0),pirate?0xf05268:0x9c8776);m.position.set(Math.cos(i*2.4)*(70+i*12),350+(i%5)*35,Math.sin(i*2.4)*(70+i*12));targets.push({m,pirate,hp:3})}
  const ship=new THREE.Group();group.add(ship);const body=mesh(new THREE.ConeGeometry(1.3,5,4),0xabc9dc,ship);body.rotation.x=-Math.PI/2;for(const x of [-1.8,1.8]){const wing=mesh(new THREE.BoxGeometry(2,.3,2.4),0x497b99,ship);wing.position.set(x,0,1)}
  const hud=document.createElement('div');hud.style.cssText='position:fixed;left:10px;top:48px;z-index:19;background:#10243ddd;color:#d9faff;padding:8px;border-radius:8px;display:none;font:12px system-ui;max-width:220px';document.body.append(hud);
