@@ -5,7 +5,7 @@ export function createOrbit(game){
  const mat=c=>new THREE.MeshBasicMaterial({color:c});
  const mesh=(geo,c,parent=group)=>{const m=new THREE.Mesh(geo,mat(c));parent.add(m);return m};
  const stars=new Float32Array(14400);for(let i=0;i<4800;i++){const a=i*2.399963,b=1-2*(i+.5)/4800,r=Math.sqrt(1-b*b);stars.set([450*r*Math.cos(a),450*b,450*r*Math.sin(a)],i*3)}
- const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(stars,3));const starColors=new Float32Array(stars.length);for(let i=0;i<stars.length/3;i++){const c=new THREE.Color().setHSL(i%3===0?.08:.59,.25,.65+(i%7)*.05);starColors.set([c.r,c.g,c.b],i*3);}sg.setAttribute('color',new THREE.BufferAttribute(starColors,3));const star=new THREE.Points(sg,new THREE.PointsMaterial({vertexColors:true,size:1.2,sizeAttenuation:false}));group.add(star);
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(stars,3));const starColors=new Float32Array(stars.length);for(let i=0;i<stars.length/3;i++){const c=new THREE.Color().setHSL([.08,.59,.12,.68,.52][i%5],.32,.65+(i%7)*.05);starColors.set([c.r,c.g,c.b],i*3);}sg.setAttribute('color',new THREE.BufferAttribute(starColors,3));const star=new THREE.Points(sg,new THREE.PointsMaterial({vertexColors:true,size:1.2,sizeAttenuation:false}));group.add(star);
  const planet=mesh(new THREE.SphereGeometry(65,48,32),0x376cba);planet.position.set(160,520,-240);
  const station=mesh(new THREE.TorusGeometry(14,2,8,32),0x79b8ca);station.position.set(0,350,0);
  // Voxel frontier islands: layered rock, alien vegetation and settlement silhouettes.
