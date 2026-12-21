@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=35';
+import { createOrbit } from './orbit.js?v=36';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -430,7 +430,7 @@ function menuFrame(dt) {
 function disposeMenuWorld() { if (menuWorld) { for (const [k, c] of [...menuWorld.chunks]) menuWorld.unload(k, c); menuWorld = null; } }
 let qualityClock=0,qualityFrames=0,qualityStart=0;
 function frame(now) {
- if(game.state==='play'&&!game.paused){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<28?Math.max(.75,ratio-.15):fps>52?Math.min(cap,ratio+.1):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
+ if(game.state==='play'&&!game.paused){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<32?Math.max(.75,ratio-.15):fps>55?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
