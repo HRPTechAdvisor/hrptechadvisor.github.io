@@ -591,7 +591,7 @@ local function spawnCar(player,id)
  local s=states[player]
  if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or humanoid.Health<=0 or humanoid.SeatPart then return end
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) or humanoid.SeatPart then return end
  if id<8 or id>10 then return end
  if s.lastCar and os.clock()-s.lastCar<5 then return end
  local previous=cars[player]
