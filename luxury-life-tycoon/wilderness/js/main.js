@@ -542,7 +542,7 @@ function frame(now) {
     game.env.tod = (game.env.tod + dt / 720) % 1;
     w.processFalls();
   }
-  const hyperReady=active&&!ui.isOpen&&!player.dead;
+  const hyperReady=active&&!ui.isOpen&&!player.dead&&!scuba;
   hyperButton.style.display=hyperReady?'block':'none';
   if(!hyperReady)hyperTime=0;
   if(hyperTime>0){orbit.launch();player.flying=true;player.fallDist=0;player.y+=Math.min(dt,hyperTime)*420;player.vy=0;hyperTime=Math.max(0,hyperTime-dt);}
