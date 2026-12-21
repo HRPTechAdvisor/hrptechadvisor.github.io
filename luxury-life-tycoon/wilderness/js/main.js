@@ -464,7 +464,7 @@ function frame(now) {
   hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent='DEPTH '+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/10*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air*10))+'%';}
+  if(!diveHUD.hidden){diveDepth.textContent=(player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/10*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air*10))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
