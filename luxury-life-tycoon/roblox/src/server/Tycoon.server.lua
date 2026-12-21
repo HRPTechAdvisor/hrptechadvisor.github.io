@@ -101,8 +101,7 @@ local function save(p,release)
  settleIncome(s,os.clock())
  s.saving=true
  local snapshot={cash=s.cash,owned=table.clone(s.owned),upgrades=table.clone(s.upgrades),session=s.session,lease=os.time()+180,deliveries=s.deliveries or 0,tours=s.tours or 0,incomeRemainder=s.incomeRemainder or 0,nextManagement=s.nextManagement or 0}
- -- Freeze the lease timestamp per successful UpdateAsync callback, not before a throttled request.
- local committedLease=nil
+ -- Renew inside the callback; use only the committed value returned by UpdateAsync.
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old,keyInfo)
@@ -110,13 +109,13 @@ local function save(p,release)
  local lease=old.lease
  if type(lease)~="number" or lease~=lease or lease==math.huge or lease%1~=0 or lease<=os.time() then return nil end
  local write=table.clone(snapshot)
- if not release then write.lease=os.time()+180;committedLease=write.lease end
+ if not release then write.lease=os.time()+180 end
  -- Preserve existing DataStore metadata and user associations on every write.
  return write,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
  end)
  end)
  s.saving=false
- if ok and result and not release then s.leaseDeadline=committedLease or result.lease end
+ if ok and result and not release then s.leaseDeadline=result.lease end
  if not ok or not result then
  warn("Tycoon save failed",p.UserId)
  if ok and not result and not release then
