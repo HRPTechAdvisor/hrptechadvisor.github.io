@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=7';
+import { createOrbit } from './orbit.js?v=8';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -424,14 +424,14 @@ function frame(now) {
   if (active) {
     const open = ui.isOpen || player.dead;
     input.fwd = open ? 0 : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); input.strafe = open ? 0 : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-    if(!open && keys.ArrowUp) game.enableFlight();
+    if(!open && keys.ArrowUp && !orbit.landed) game.enableFlight();
     input.jump = !open && !!(keys.Space || keys.ArrowUp); input.sneak = !open && (!!keys.KeyC || !!keys.ControlLeft || !!keys.ArrowDown); input.sprint = !open && (!!keys.ShiftLeft || !!keys.ShiftRight);
     input.left = !open && mouseL && controlOn(); input.right = !open && mouseR && controlOn(); input.rightPressed = rightPressed && !open; rightPressed = false;
     if (!open && lockFail && !locked() && mouseIn && !game.touchMode) { const dz = (v) => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * (a - 0.12) / 0.88; }; const nx = (mouseX - innerWidth / 2) / (innerWidth / 2), ny = (mouseY - innerHeight / 2) / (innerHeight / 2); player.yaw -= dz(nx) * 3.0 * dt * settings.sens / 100; player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch - dz(ny) * 2.0 * dt * settings.sens / 100)); }
     if (!open && (keys.ArrowLeft || keys.ArrowRight)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; }
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
-    if(player.y>=320) player.flying=true;
+    if(player.y>=320&&!orbit.landed) player.flying=true;
     if(orbit.landed) orbit.walk(dt,input); else player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
     if(!open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
