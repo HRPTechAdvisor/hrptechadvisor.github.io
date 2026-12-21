@@ -106,6 +106,16 @@ game.toggleFlight=()=>{if(game.state!=='play'||game.paused||game.ui.isOpen||play
 const flightButton=document.createElement('button');flightButton.style.cssText='position:fixed;left:10px;top:172px;z-index:18;background:#203e49;color:#d5f4eb;border:1px solid #a98b63;border-radius:8px;padding:9px;display:none;touch-action:manipulation';flightButton.addEventListener('pointerdown',e=>e.stopPropagation());flightButton.onclick=()=>game.toggleFlight();document.body.append(flightButton);
 setInterval(()=>{flightButton.style.display=game.state==='play'&&!game.paused&&!game.ui.isOpen&&!player.dead?'block':'none';flightButton.textContent=player.flying?'FLIGHT ON · F':'FLY · F';},200);
 const ui = game.ui = new UI(game);
+let hyperTime=0;
+const hyperButton=document.createElement('button');
+hyperButton.textContent='⚡ HYPER BOOST';
+hyperButton.style.cssText='position:fixed;left:10px;bottom:42%;z-index:18;background:linear-gradient(120deg,#233c77,#663ab0);color:white;border:2px solid #a6e8ff;border-radius:10px;padding:12px;font:bold 13px system-ui;touch-action:none;display:none';
+document.body.append(hyperButton);
+const hyperFX=document.createElement('div');hyperFX.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:14;display:none;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 17deg,#a6e8ff55 18deg 18.5deg,transparent 19deg 30deg);mask-image:radial-gradient(transparent 25%,black 90%)';document.body.append(hyperFX);
+function activateHyper(){if(game.state!=='play'||game.paused||ui.isOpen||player.dead||hyperTime>0)return;game.enableFlight();hyperTime=1.1;ui.toast('HYPER BOOST ENGAGED');}
+hyperButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateHyper()});
+window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat)activateHyper()});
+
 const orbit = createOrbit(game);
 sound.musicOn = !!settings.music;
 
@@ -406,7 +416,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
-  if (game.state === 'menu') { orbit.update(0,input); sky.clouds.visible=true; menuFrame(dt); return; }
+  if (game.state === 'menu') { hyperTime=0;hyperButton.style.display='none';hyperFX.style.display='none';orbit.update(0,input); sky.clouds.visible=true; menuFrame(dt); return; }
   if (game.state !== 'play') { return; }
   const w = game.world;
   const active = !game.paused;
@@ -432,6 +442,12 @@ function frame(now) {
     game.env.tod = (game.env.tod + dt / 720) % 1;
     w.processFalls();
   }
+  const hyperReady=active&&!ui.isOpen&&!player.dead;
+  hyperButton.style.display=hyperReady?'block':'none';
+  if(!hyperReady)hyperTime=0;
+  if(hyperTime>0){player.flying=true;player.fallDist=0;player.y+=Math.min(dt,hyperTime)*420;player.vy=0;hyperTime=Math.max(0,hyperTime-dt);}
+  hyperFX.style.display=hyperTime>0?'block':'none';
+  hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
