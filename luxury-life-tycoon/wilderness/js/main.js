@@ -10,7 +10,7 @@ import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native3';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=mobile23';
+import { initTouch } from './touch.js?v=mobile56';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
@@ -408,7 +408,7 @@ function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren()
 setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden)updateQuests()},1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
-const scubaButton=document.createElement('button');scubaButton.id='scuba-steve';scubaButton.className='field-item';scubaButton.textContent='🤿 Go Scuba Steve Diving';fieldBody.append(scubaButton);
+const scubaButton=document.createElement('button');scubaButton.id='scuba-steve';scubaButton.className='field-item';scubaButton.textContent='🤿 Go Scuba Steve Diving';fieldBody.prepend(scubaButton);
 let scuba=null;
 function stopScuba(message='🤿 Go Scuba Steve Diving'){scuba=null;scubaButton.textContent=message;scubaButton.setAttribute('aria-pressed','false');}
 scubaButton.setAttribute('aria-pressed','false');
