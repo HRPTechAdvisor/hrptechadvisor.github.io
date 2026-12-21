@@ -65,7 +65,7 @@ float hash(vec3 p){ p = fract(p*0.3183099+vec3(0.1,0.2,0.3)); p*=17.0; return fr
 void main(){
   vec3 d = normalize(vDir);
   float h = d.y;
-  float t = pow(clamp(h,0.0,1.0), 0.5);
+  float t = pow(clamp(h,0.0,1.0), 0.65);
   vec3 col = mix(uHorizon, uZenith, t);
   if (h < 0.0) col = mix(uHorizon, uHorizon*0.6, clamp(-h*4.0,0.0,1.0));
   float sd = max(dot(d, uSun), 0.0);
