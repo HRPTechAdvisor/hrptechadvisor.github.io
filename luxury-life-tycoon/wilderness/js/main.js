@@ -3,7 +3,7 @@ import { createOrbit } from './orbit.js?v=70';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js?v=abyss60';
 import { BIOME_NAMES } from './worldgen.js?v=abyss60';
-import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
+import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js?v=71';
 import { Sound } from './audio.js';
 import { Player } from './player.js?v=abyss69';
 import { UI } from './ui.js?v=inventory3';
