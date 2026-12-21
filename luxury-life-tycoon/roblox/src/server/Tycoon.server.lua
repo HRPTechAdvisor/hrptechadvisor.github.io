@@ -593,7 +593,11 @@ local function spawnCar(player,id)
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) or humanoid.SeatPart then return end
  if id<8 or id>10 then return end
- if s.lastCar and os.clock()-s.lastCar<5 then return end
+ -- Throttle failed spawn attempts too, before scanning cars or querying physics.
+ local now=os.clock()
+ if now-(s.lastCarAttempt or -10)<1 then return end
+ s.lastCarAttempt=now
+ if s.lastCar and now-s.lastCar<5 then return end
  local previous=cars[player]
  -- Do not replace a vehicle while anyone occupies it.
  if previous and previous.seat.Occupant then return end
