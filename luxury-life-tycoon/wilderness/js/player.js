@@ -84,7 +84,7 @@ export class Player {
     let speed = 4.3;
     if (this.sprinting) speed = 6.5; if (this.sneaking) speed = 1.6;
     if (this.flying) speed = this.sprinting ? 20 : 10.5;
-    if (this.inWater && !this.flying) speed *= 0.78;
+    if (this.inWater && !this.flying) speed *= 0.9;
     if (this.eatT > 0) speed *= 0.5;
     const tx = wx * speed, tz = wz * speed;
     const accel = this.flying ? 8 : this.onGround ? 14 : (this.inWater ? 5 : 2.6);
