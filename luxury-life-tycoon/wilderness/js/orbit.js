@@ -10,7 +10,7 @@ export function createOrbit(game){
  const station=mesh(new THREE.TorusGeometry(14,2,8,32),0x79b8ca);station.position.set(0,350,0);
  // Voxel frontier islands: layered rock, alien vegetation and settlement silhouettes.
  const islands=new THREE.Group();group.add(islands);
- const blocks=[];
+ const blocks=[], surfaces=new Map(), pads=[]; const key=(x,z)=>Math.round(x/4)+','+Math.round(z/4);
  function block(x,y,z,c,size=4){blocks.push({x,y,z,c,size})}
  for(let n=0;n<18;n++){
    const angle=n*2.399963,dist=n===0?35:95+n*22;
@@ -19,7 +19,7 @@ export function createOrbit(game){
    for(let x=-radius;x<=radius;x++)for(let z=-radius;z<=radius;z++){
      const d=Math.hypot(x,z);if(d>radius+.4*Math.sin(x*3+z*2))continue;
      const h=Math.floor(1.5*Math.sin(x*.7+n)+1.2*Math.cos(z*.8-n));
-     const top=cy+h*4;
+     const top=cy+h*4; surfaces.set(key(cx+x*4,cz+z*4),top+2);
      block(cx+x*4,top,cz+z*4,[0x477f91,0x7958a4,0x459a85][n%3]);
      for(let k=1;k<=Math.max(1,Math.floor((radius-d)*.8));k++)block(cx+x*4,top-k*4,cz+z*4,k===1?0x554961:0x343c58);
      if((x*17+z*31+n*13)%19===0&&d<radius-1){
@@ -27,11 +27,14 @@ export function createOrbit(game){
        for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)block(cx+x*4+a*3,top+13,cz+z*4+b*3, n%2?0xb987e9:0x62d9c9,3);
      }
    }
-   // Small modular outposts on selected islands.
+   const px=cx+radius*4-8,pz=cz;const py=cy+12;
+ for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){block(px+x*4,py,pz+z*4,Math.abs(x)===1||Math.abs(z)===1?0x4fe0ef:0x43556d);surfaces.set(key(px+x*4,pz+z*4),py+2)}
+ pads.push(new THREE.Vector3(px,py+2,pz));
+ // Small modular outposts on selected islands.
    if(n%3===0){for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){block(cx+x*4,cy+16,cz+z*4,0x8095a8);if(Math.abs(x)===2||Math.abs(z)===2)block(cx+x*4,cy+20,cz+z*4,0x526c88)}for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)block(cx+x*4,cy+24,cz+z*4,0x9cb7cb)}
  }
- const voxelMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff}),blocks.length);
- const dummy=new THREE.Object3D();for(let i=0;i<blocks.length;i++){const b=blocks[i];dummy.position.set(b.x,b.y,b.z);dummy.scale.setScalar(b.size);dummy.updateMatrix();voxelMesh.setMatrixAt(i,dummy.matrix);voxelMesh.setColorAt(i,new THREE.Color(b.c))}voxelMesh.instanceMatrix.needsUpdate=true;islands.add(voxelMesh);
+ const voxelMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),blocks.length);
+ const ambient=new THREE.AmbientLight(0xbacfff,1.5);group.add(ambient);const sun=new THREE.DirectionalLight(0xffe4c4,2);sun.position.set(100,200,70);group.add(sun);const dummy=new THREE.Object3D();for(let i=0;i<blocks.length;i++){const b=blocks[i];dummy.position.set(b.x,b.y,b.z);dummy.scale.setScalar(b.size);dummy.updateMatrix();voxelMesh.setMatrixAt(i,dummy.matrix);voxelMesh.setColorAt(i,new THREE.Color(b.c))}voxelMesh.instanceMatrix.needsUpdate=true;islands.add(voxelMesh);
  // Original procedural deep-space scenery, no external assets required.
  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const ctx=cv.getContext('2d');ctx.fillStyle='#030612';ctx.fillRect(0,0,1024,512);
  for(let i=0;i<42;i++){const x=(i*137.51)%1024,y=256+Math.sin(i*.53)*130,r=55+i%7*12;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%2?'rgba(92,45,155,.22)':'rgba(22,110,150,.22)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
@@ -50,6 +53,12 @@ export function createOrbit(game){
  function nearest(pirate){return targets.filter(t=>t.pirate===pirate&&t.m.position.distanceTo(pos())<75).sort((a,b)=>a.m.position.distanceTo(pos())-b.m.position.distanceTo(pos()))[0]}
  function action(a){if(!active||game.paused||game.ui.isOpen)return;if(a==='Fire'||a==='Mine'){if(cool>0)return;cool=.35;const t=nearest(a==='Fire');if(!t){notice='Approach a target within 75 blocks';return}if(--t.hp===0){t.hp=3;t.m.position.x+=60;if(t.pirate)credits+=150;else ore+=5;notice=t.pirate?'Bounty +150':'Ore +5'}else notice='Target hit: '+t.hp}else if(pos().distanceTo(station.position)>40)notice='Dock near Aster Gate (0,350,0)';else if(a==='Sell'){credits+=ore*25;ore=0;notice='Cargo sold'}else if(credits>=level*500&&level<5){credits-=level*500;level++;hull=100;notice='Scout upgraded'}}
  for(const a of ['Fire','Mine','Sell','Upgrade']){const b=document.createElement('button');b.textContent=a;b.style.cssText='margin:3px;padding:7px;background:#254e68;color:white;border:1px solid #8bbdc8;border-radius:5px';b.onclick=()=>action(a);hud.append(b)}
- let damage=0;
- return {get active(){return active},update(dt,input){const p=game.player;const on=game.state==='play'&&!p.dead&&p.y>=320;if(on&&!active){notice='Orbit reached — scout equipped';p.flying=true}active=on;group.visible=on;hud.style.display=on&&!game.paused&&!game.ui.isOpen?'block':'none';if(!on)return;p.flying=true;cool=Math.max(0,cool-dt);if(!game.paused&&!game.ui.isOpen){const boost=1+level*.8;p.x+=p.vx*dt*boost;p.z+=p.vz*dt*boost;p.y=Math.max(300,p.y+p.vy*dt*boost);damage+=dt;if(damage>1){damage=0;const t=nearest(true);if(t&&t.m.position.distanceTo(pos())<30){hull-=8;if(hull<=0){hull=100;p.x=0;p.y=350;p.z=20;notice='Scout recovered at Aster Gate'}}}if(input.left)action('Fire');if(input.rightPressed)action('Mine')}info.textContent='ORBIT • Scout Mk '+level+' | Alt '+Math.floor(p.y)+' | Credits '+credits+' | Ore '+ore+' | Hull '+hull+'% | '+notice},render(camera,sky,mats){const f=THREE.MathUtils.smoothstep(game.player.y,124,220);sky.uniforms.uZenith.value.lerp(new THREE.Vector3(.002,.004,.012),f);sky.uniforms.uHorizon.value.lerp(new THREE.Vector3(.003,.006,.018),f);sky.uniforms.uNight.value=Math.max(sky.uniforms.uNight.value,f);sky.clouds.visible=f<1;sky.cloudU.uAlpha.value*=1-f;sky.uniforms.uCloudy.value*=1-f;sky.uniforms.uSunset.value*=1-f;sky.fog=sky.fog.map(v=>v*(1-f)+.008*f);if(!active)return;star.position.copy(camera.position);nebula.position.copy(camera.position);ship.position.copy(camera.position).add(new THREE.Vector3(0,-2,-6).applyQuaternion(camera.quaternion));ship.quaternion.copy(camera.quaternion);mats.shared.uFogColor.value.set(.003,.006,.018)}};
+ let damage=0,landed=false;
+ const suit=new THREE.Group();group.add(suit);
+ for(const side of [-1,1]){const glove=mesh(new THREE.BoxGeometry(.34,.42,.75),0xd8e8f0,suit);glove.position.set(side*.62,-.52,-1.05);const cuff=mesh(new THREE.BoxGeometry(.38,.45,.18),0x38b9d7,suit);cuff.position.set(side*.62,-.52,-.72)}
+ const landButton=document.createElement('button');landButton.textContent='Land / EVA';landButton.style.cssText='margin:3px;padding:8px;background:#16788a;color:white;border:1px solid #9ff;border-radius:5px';hud.append(landButton);
+ landButton.onclick=()=>{if(!active||game.paused||game.ui.isOpen)return;const p=game.player;if(landed){landed=false;p.flying=true;p.y+=3;notice='Scout launched';return}const pad=pads.reduce((a,b)=>a.distanceTo(pos())<b.distanceTo(pos())?a:b);if(pad.distanceTo(pos())>100){notice='Approach a cyan landing pad within 100 blocks';return}p.x=pad.x;p.y=pad.y+.02;p.z=pad.z;p.vx=p.vy=p.vz=0;landed=true;notice='EVA suit equipped — explore on foot'};
+ function walk(dt,input){const p=game.player;const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),speed=input.sprint?7:4.5;const x=p.x+(-sy*input.fwd+cy*input.strafe)*speed*dt,z=p.z+(-cy*input.fwd-sy*input.strafe)*speed*dt;const floor=surfaces.get(key(x,z));if(floor!==undefined&&Math.abs(floor-p.y)<=4.1){p.x=x;p.z=z;p.y=floor+.02}p.vx=p.vy=p.vz=0;p.flying=true;p.fallDist=0;}
+ 
+ return {get active(){return active},get landed(){return landed},walk,launch(){landed=false},update(dt,input){const p=game.player;const on=game.state==='play'&&!p.dead&&p.y>=320;if(on&&!active){notice='Orbit reached — scout equipped';p.flying=true}active=on;if(!on)landed=false;group.visible=on;hud.style.display=on&&!game.paused&&!game.ui.isOpen?'block':'none';if(!on)return;landButton.textContent=landed?'Launch scout':'Land / EVA';if(landed){info.textContent='EVA • Oxygen stable | '+notice;return}p.flying=true;cool=Math.max(0,cool-dt);if(!game.paused&&!game.ui.isOpen){const boost=1+level*.8;p.x+=p.vx*dt*boost;p.z+=p.vz*dt*boost;p.y=Math.max(300,p.y+p.vy*dt*boost);damage+=dt;if(damage>1){damage=0;const t=nearest(true);if(t&&t.m.position.distanceTo(pos())<30){hull-=8;if(hull<=0){hull=100;p.x=0;p.y=350;p.z=20;notice='Scout recovered at Aster Gate'}}}if(input.left)action('Fire');if(input.rightPressed)action('Mine')}info.textContent='ORBIT • Scout Mk '+level+' | Alt '+Math.floor(p.y)+' | Credits '+credits+' | Ore '+ore+' | Hull '+hull+'% | '+notice},render(camera,sky,mats){const f=THREE.MathUtils.smoothstep(game.player.y,124,220);sky.uniforms.uZenith.value.lerp(new THREE.Vector3(.002,.004,.012),f);sky.uniforms.uHorizon.value.lerp(new THREE.Vector3(.003,.006,.018),f);sky.uniforms.uNight.value=Math.max(sky.uniforms.uNight.value,f);sky.clouds.visible=f<1;sky.cloudU.uAlpha.value*=1-f;sky.uniforms.uCloudy.value*=1-f;sky.uniforms.uSunset.value*=1-f;sky.fog=sky.fog.map(v=>v*(1-f)+.008*f);if(!active)return;star.position.copy(camera.position);nebula.position.copy(camera.position);ship.visible=!landed;suit.visible=landed;suit.position.copy(camera.position);suit.quaternion.copy(camera.quaternion);ship.position.copy(camera.position).add(new THREE.Vector3(0,-2,-6).applyQuaternion(camera.quaternion));ship.quaternion.copy(camera.quaternion);mats.shared.uFogColor.value.set(.003,.006,.018)}};
 }
