@@ -152,7 +152,7 @@ export class Sky {
     this.cloudU.uOff.value.set((this.clouds.position.x - this.cloudScroll) / 1536, -this.clouds.position.z / 1536);
     const cc = mix([0.14, 0.16, 0.26], [1, 1, 1], day); let cw = mix(cc, [1.0, 0.7, 0.55], sunset * 0.5); cw = mix(cw, mix([0.1, 0.11, 0.15], [0.52, 0.54, 0.6], day), cloudy * 0.85);
     this.cloudU.uColor.value.set(cw[0], cw[1], cw[2]); this.cloudU.uCam.value.copy(cam.position);
-    this.cloudU.uAlpha.value = 0.88 + cloudy * 0.12;
+    this.cloudU.uAlpha.value = 0.76 + cloudy * 0.24;
   }
 }
 
