@@ -502,7 +502,7 @@ function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);co
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
 window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldScroll.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
-const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter);document.body.append(diveHUD);
+const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter,diveNav);document.body.append(diveHUD);
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 
