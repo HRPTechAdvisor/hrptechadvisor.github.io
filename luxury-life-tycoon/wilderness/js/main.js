@@ -482,7 +482,7 @@ for(let n=0;n<128;n++){const g=new THREE.Group(),kind=n%8,scale=kind===7?3.4:kin
 }
 const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';scubaButton.after(realmButton);
 function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=oceanReturn||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;oceanReturn=null;return;}
- oceanReturn={x:player.x,y:Math.max(player.y,SEA+2),z:player.z};const x=14000.5,z=.5;if(!game.world.loaded(Math.floor(x),Math.floor(z)))game.world.generate(Math.floor(x/16),Math.floor(z/16));game.tp(x,27,z,0,-.25);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;if(scuba){scuba.target={x,z};scuba.phase='dive';scuba.clock=0;} }
+ oceanReturn={x:player.x,y:Math.max(player.y,SEA+2),z:player.z};const x=14000.5,z=.5;if(!game.world.loaded(Math.floor(x),Math.floor(z)))game.world.generate(Math.floor(x/16),Math.floor(z/16));game.tp(x,27,z,0,-.38);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;if(scuba){scuba.target={x,z};scuba.phase='dive';scuba.clock=0;} }
 realmButton.onclick=enterOcean;
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
