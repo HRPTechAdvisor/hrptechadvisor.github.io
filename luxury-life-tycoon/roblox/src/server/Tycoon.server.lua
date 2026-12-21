@@ -671,7 +671,10 @@ RunService.Heartbeat:Connect(function(dt)
  end
  end
  -- Reject non-finite or out-of-bounds candidate transforms before moving the vehicle.
- if not hit and not blocked and nextPos.Y==nextPos.Y and math.abs(nextPos.Y)<30 and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
+ -- Require road or terrain support at the destination; anchored cars must not float over voids.
+ local groundParams=RaycastParams.new();groundParams.FilterType=Enum.RaycastFilterType.Exclude;groundParams.FilterDescendantsInstances={car.model,player.Character};groundParams.RespectCanCollide=true
+ local support=not hit and not blocked and workspace:Raycast(nextPos+Vector3.new(0,1,0),Vector3.new(0,-6,0),groundParams)
+ if support and nextPos.Y==nextPos.Y and math.abs(nextPos.Y)<30 and math.abs(nextPos.X)<145 and math.abs(nextPos.Z)<145 then car.model:PivotTo(cf+delta) end
  end
  end
  end
