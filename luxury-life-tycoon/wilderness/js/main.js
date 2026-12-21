@@ -322,7 +322,7 @@ function startGame(cont, id) {
   if (save) { settings.mode = save.mode; settings.diff = save.diff; currentId = id; basePlayed = save.played || 0; const m = loadIndex().find((w) => w.id === id); currentName = m ? m.name : 'World'; }
   else { basePlayed = 0; currentId = 'w' + Date.now().toString(36); const n = loadIndex().length + 1; currentName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : 'World ' + n; }
   game.difficulty = [0, 1, 1.5][settings.diff];
-  if (touchMode) { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
+  if (touchMode) { try { document.documentElement.requestFullscreen && Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
   settings.sens=250;settings.fov=110;$('pSens').value=250;$('pFov').value=110;$('pFovV').textContent=110;saveSettings();
   $('menu').style.display = 'none'; $('loading').style.display = 'flex'; game.state = 'loading'; disposeMenuWorld(); camera.fov = settings.fov; camera.updateProjectionMatrix();
   const world = game.world = new World(seed, scene, mats);
