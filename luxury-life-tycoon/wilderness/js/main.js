@@ -408,6 +408,41 @@ function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren()
 setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden)updateQuests()},1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
+const scubaButton=document.createElement('button');scubaButton.id='scuba-steve';scubaButton.className='field-item';scubaButton.textContent='🤿 Go Scuba Steve Diving';fieldBody.append(scubaButton);
+let scuba=null;
+function stopScuba(message='🤿 Go Scuba Steve Diving'){scuba=null;scubaButton.textContent=message;scubaButton.setAttribute('aria-pressed','false');}
+scubaButton.setAttribute('aria-pressed','false');
+scubaButton.onclick=()=>{if(scuba){stopScuba();return;}if(!game.world||orbit.active||player.dead)return;scuba={world:game.world,originX:player.x,originZ:player.z,ring:0,target:null,phase:'search',clock:0,stuck:0,lastX:player.x,lastZ:player.z};scubaButton.setAttribute('aria-pressed','true');scubaButton.textContent='Finding ocean… · Stop';player.flying=false;};
+function scubaTick(dt,open){
+ if(!scuba)return;
+ if(scuba.world!==game.world||orbit.active||player.dead){stopScuba();return;}
+ if(open)return;
+ if(Math.abs(input.fwd)+Math.abs(input.strafe)>.1||input.jump||input.sneak||input.left||input.right){stopScuba();return;}
+ const a=scuba,p=player,w=game.world;
+ if(a.phase==='search'){
+  for(let budget=0;budget<2&&!a.target;budget++){
+   const radius=a.ring++*16;
+   if(radius>2048){stopScuba('No ocean found · Retry diving');return;}
+   const count=Math.max(1,Math.ceil(radius/12));
+   for(let i=0;i<count;i++){const angle=i*2*Math.PI/count,x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;const c=w.gen.column(Math.floor(x),Math.floor(z));if(c.h<SEA-8&&w.gen.column(Math.floor(x+5),Math.floor(z)).h<SEA-5&&w.gen.column(Math.floor(x),Math.floor(z+5)).h<SEA-5){a.target={x,z};a.phase='travel';break;}}
+  }
+  return;
+ }
+ const dx=a.target.x-p.x,dz=a.target.z-p.z,dist=Math.hypot(dx,dz);
+ if(a.phase==='travel'){
+  scubaButton.textContent='Ocean expedition · '+Math.round(dist)+'m · Stop';
+  p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=1;input.sprint=true;input.jump=!p.inWater;
+  a.clock+=dt;if(a.clock>2){a.stuck=Math.hypot(p.x-a.lastX,p.z-a.lastZ)<1?a.stuck+1:0;a.lastX=p.x;a.lastZ=p.z;a.clock=0;}
+  if(a.stuck>=3){stopScuba('Route blocked · Retry diving');return;}
+  if(dist<4&&p.inWater){a.phase='dive';a.clock=0;input.jump=false;}
+ }else{
+  a.clock+=dt;const surface=p.air<10||a.phase==='surface';
+  if(surface){a.phase='surface';input.jump=true;p.pitch=.35;scubaButton.textContent='Surfacing for oxygen · Stop';if(!p.headWater&&p.air>=28){a.phase='dive';a.clock=0;}}
+  else{p.pitch=-.45;input.fwd=.65;p.yaw+=dt*.35;input.jump=p.eyeY<SEA-13;scubaButton.textContent='Scuba Steve exploring · Stop';}
+  if(!p.inWater&&a.clock>8){stopScuba('Dive ended · Dive again');}
+ }
+}
+
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
 window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
@@ -449,6 +484,7 @@ function frame(now) {
     if (!open && (keys.ArrowLeft || keys.ArrowRight)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; }
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
+    scubaTick(dt,open);
     if(player.y>=320&&!orbit.landed) player.flying=true;
     if(orbit.landed) orbit.walk(dt,input); else player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
