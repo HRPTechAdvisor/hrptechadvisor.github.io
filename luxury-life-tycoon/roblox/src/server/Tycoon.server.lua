@@ -619,14 +619,15 @@ Players.PlayerAdded:Connect(watchCarLifecycle)
 for _,player in ipairs(Players:GetPlayers()) do watchCarLifecycle(player) end
 local function spawnCar(player,id)
  local s=states[player]
- if not active(s) or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
- local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) or humanoid.SeatPart then return end
- if id<8 or id>10 then return end
- -- Throttle failed spawn attempts too, before scanning cars or querying physics.
+ if not active(s) then return end
+ -- Budget every garage request before character lookup, proximity or physics work.
  local now=os.clock()
  if now-(s.lastCarAttempt or -10)<1 then return end
  s.lastCarAttempt=now
+ if typeof(id)~="number" or id%1~=0 or id<8 or id>10 then return end
+ if not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
+ local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+ if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) or humanoid.SeatPart then return end
  if s.lastCar and now-s.lastCar<5 then return end
  local previous=cars[player]
  -- Do not replace a vehicle while anyone occupies it.
