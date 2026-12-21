@@ -340,6 +340,7 @@ function startGame(cont, id) {
   }
   player.creative = settings.mode === 'c'; player.flying = false;
   if (!save) { ui.toast('Skyflight: F or double-tap jump to fly'); }
+  if (![player.x,player.y,player.z].every(Number.isFinite)) { const sp=world.gen.findSpawn(); player.x=sp.x;player.y=sp.y;player.z=sp.z;player.spawn={x:sp.x,y:sp.y,z:sp.z}; }
   const px = player.x, pz = player.z; const need = touchMode ? 1 : 2; let frames = 0;
   const prime = () => {
     try { world.update(px, pz, touchMode ? 2 : 6); world.flushUrgent(touchMode ? 2 : 6); } catch(err) { console.error('World generation failed',err); $('loading').querySelector('h2')?.replaceChildren('World generation failed'); const msg=document.createElement('p');msg.textContent=String(err.message||err);$('loading').append(msg);const retry=document.createElement('button');retry.textContent='Reload game';retry.onclick=()=>location.reload();$('loading').append(retry);return; }
