@@ -337,8 +337,20 @@ local function tourPrompt(pad,action,label)
  prompt.ActionText=action;prompt.ObjectText=label;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
  return prompt
 end
+-- Shared career ingress budget: bound rejected requests before proximity and route work.
+local function allowCareerAttempt(s)
+ if not active(s) then return false end
+ local now=os.clock()
+ local elapsed=math.max(0,now-(s.careerIngressTime or now))
+ s.careerIngressTime=now
+ s.careerIngressTokens=math.min(4,(s.careerIngressTokens or 4)+elapsed*2)
+ if s.careerIngressTokens<1 then return false end
+ s.careerIngressTokens-=1
+ return true
+end
 tourPrompt(tourStart,"Start city tour","Visit 3 landmarks for $600").Triggered:Connect(function(p)
  local s=states[p]
+ if not allowCareerAttempt(s) then return end
  local now=os.clock()
  if not active(s) or not nearby(p,tourStart.Position,12) or now<(s.nextTour or 0) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
@@ -365,6 +377,7 @@ for index,pos in ipairs(tourStops) do
  local pad=part("Tour Landmark "..index,pos,Vector3.new(7,.5,7),Color3.fromRGB(155,95,220))
  tourPrompt(pad,"Check in","Tour Landmark "..index).Triggered:Connect(function(p)
  local s=states[p]
+ if not allowCareerAttempt(s) then return end
  local tour=s and s.tour
  local now=os.clock()
  if not active(s) or not tour or tour.index~=index or tour.character~=p.Character or now>=tour.deadline or not nearby(p,pos,12) then return end
@@ -722,6 +735,7 @@ end
 local cancelPad=part("Career Help Desk",Vector3.new(-12,.3,16),Vector3.new(5,.5,5),Color3.fromRGB(120,130,150))
 jobPrompt(cancelPad,"Abandon career","Career Help Desk").Triggered:Connect(function(p)
  local s=states[p]
+ if not allowCareerAttempt(s) then return end
  if not active(s) or not nearby(p,cancelPad.Position,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
@@ -740,6 +754,7 @@ jobPrompt(cancelPad,"Abandon career","Career Help Desk").Triggered:Connect(funct
 end)
 jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  local s=states[p]
+ if not allowCareerAttempt(s) then return end
  if not active(s) or not nearby(p,depot.Position,12) then return end
  if s.tour then
  p:SetAttribute("TourStatus","Finish or abandon your city tour before accepting a delivery")
@@ -773,6 +788,7 @@ for id,pos in ipairs(destinations) do
  local pad=part("Courier Stop "..id,pos,Vector3.new(6,.5,6),Color3.fromRGB(70,190,220))
  jobPrompt(pad,"Deliver parcel","Courier Stop "..id).Triggered:Connect(function(p)
  local s=states[p]
+ if not allowCareerAttempt(s) then return end
  local job=s and s.delivery
  local now=os.clock()
  if not active(s) or not job or job.id~=id or job.character~=p.Character or now>=job.deadline or not nearby(p,pos,12) then return end
