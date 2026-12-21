@@ -613,6 +613,16 @@ local function spawnCar(player,id)
  for _,obstacle in ipairs(workspace:GetPartBoundsInBox(CFrame.new(pos+Vector3.new(0,.25,0)),Vector3.new(6,1.5,10),clearance)) do
  if obstacle.CanCollide then return end
  end
+ -- Apply the same ground-support rules at spawn as during driving.
+ local ground=RaycastParams.new();ground.FilterType=Enum.RaycastFilterType.Exclude;ground.FilterDescendantsInstances=excluded;ground.RespectCanCollide=true
+ local center=workspace:Raycast(pos+Vector3.new(0,1,0),Vector3.new(0,-6,0),ground)
+ if not center or center.Normal.Y<0.7 then return end
+ for _,x in ipairs({-2.5,2.5}) do
+ for _,z in ipairs({-3.5,3.5}) do
+ local wheel=workspace:Raycast(pos+Vector3.new(x,1,z),Vector3.new(0,-6,0),ground)
+ if not wheel or wheel.Normal.Y<0.7 or math.abs(wheel.Position.Y-center.Position.Y)>1.5 then return end
+ end
+ end
  local model=Instance.new("Model");model.Name="PersonalCar_"..player.UserId
  local seat=Instance.new("VehicleSeat");seat.Name="Driver";seat.Size=Vector3.new(3,1,3);seat.Anchored=true;seat.CFrame=CFrame.new(pos);seat.Parent=model
  model.PrimaryPart=seat
