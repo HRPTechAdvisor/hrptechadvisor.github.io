@@ -250,6 +250,11 @@ export class Gen {
         for (const [cx2, cz2] of [[1, 1], [5, 5]]) { const items = []; const n = 4 + Math.floor(cr() * 4); for (let i = 0; i < n; i++) { const it = rich[Math.floor(cr() * rich.length)]; items.push({ id: it[0], n: it[1] + Math.floor(cr() * (it[2] - it[1] + 1)) }); } chunk.loot.push({ x: ox + ax + cx2, y: ay, z: oz + az + cz2, items }); }
       }
     }
+    // Submerged ruins, mineral reefs and deep-ocean treasure sites.
+    const ar=mulberry(hash3(chunk.cx,chunk.cz,912,this.seed)*4294967296);
+    const putSea=(x,y,z,id)=>{if(x>=0&&x<16&&z>=0&&z<16&&y>1&&y<SEA)bl[x+(z<<4)+(y<<8)]=id;};
+    for(let i=0;i<12;i++){const x=2+Math.floor(ar()*12),z=2+Math.floor(ar()*12),k=x+z*16,y=heights[k];if(biomes[k]!==BIOME.OCEAN||y>SEA-5)continue;const n=1+Math.floor(ar()*3);for(let j=1;j<=n;j++)putSea(x,y+j,z,j===n?B.GOLD_ORE:B.STONE);}
+    if(ar()<.32){const x=8,z=8,y=heights[x+z*16];if(biomes[x+z*16]===BIOME.OCEAN&&y<SEA-7){for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){putSea(x+dx,y,z+dz,B.STONE_BRICKS);if(Math.abs(dx)===3&&Math.abs(dz)===3)for(let j=1;j<=4;j++)putSea(x+dx,y+j,z+dz,B.STONE_BRICKS);}putSea(x,y+1,z,B.CHEST);chunk.loot.push({x:ox+x,y:y+1,z:oz+z,items:[{id:B.GOLD_INGOT,n:3+Math.floor(ar()*5)},{id:B.IRON_INGOT,n:4},{id:B.DIAMOND,n:1}]});}}
     // passive mob spawn points
     chunk.spawns = [];
     const sr = mulberry(hash3(chunk.cx, chunk.cz, 13, this.seed) * 4294967296);
