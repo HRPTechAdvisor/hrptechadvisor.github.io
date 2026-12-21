@@ -8,7 +8,7 @@ export class Player {
     this.game = game;
     this.x = 0; this.y = 80; this.z = 0; this.vx = this.vy = this.vz = 0; this.hw = 0.3; this.h = 1.8;
     this.yaw = 0; this.pitch = 0; this.onGround = false; this.flying = false; this.creative = false;
-    this.health = 20; this.hunger = 20; this.sat = 5; this.exh = 0; this.air = 10; this.dead = false; this.invuln = 0;
+    this.health = 20; this.hunger = 20; this.sat = 5; this.exh = 0; this.air = 30; this.dead = false; this.invuln = 0;
     this.inv = new Array(36).fill(null); this.sel = 0; this.xp = 0; this.armor = [null, null, null, null]; this.drawT = 0;
     this.fallDist = 0; this.regenT = 0; this.starveT = 0; this.stepT = 0; this.bob = 0; this.hurtFlash = 0;
     this.mineT = 0; this.mineKey = ''; this.attackCd = 0; this.placeCd = 0; this.eatT = 0; this.swing = 0;
@@ -61,7 +61,7 @@ export class Player {
     g.ui.dirtyInv = true; g.onPlayerDeath();
   }
   respawn() {
-    this.dead = false; this.health = 20; this.hunger = 20; this.sat = 5; this.air = 10; this.vx = this.vy = this.vz = 0; this.kbx = this.kbz = 0; this.fireT = 0; this.fallDist = 0;
+    this.dead = false; this.health = 20; this.hunger = 20; this.sat = 5; this.air = 30; this.vx = this.vy = this.vz = 0; this.kbx = this.kbz = 0; this.fireT = 0; this.fallDist = 0;
     this.x = this.spawn.x; this.y = this.spawn.y; this.z = this.spawn.z;
   }
   // ------------------------------------------------------------ physics
@@ -84,7 +84,7 @@ export class Player {
     let speed = 4.3;
     if (this.sprinting) speed = 5.7; if (this.sneaking) speed = 1.6;
     if (this.flying) speed = this.sprinting ? 20 : 10.5;
-    if (this.inWater && !this.flying) speed *= 0.55;
+    if (this.inWater && !this.flying) speed *= 0.78;
     if (this.eatT > 0) speed *= 0.5;
     const tx = wx * speed, tz = wz * speed;
     const accel = this.flying ? 8 : this.onGround ? 14 : (this.inWater ? 5 : 2.6);
@@ -127,7 +127,7 @@ export class Player {
     if (this.y < -30) { this.hurt(4); this.x = this.spawn.x; this.y = this.spawn.y + 30; this.z = this.spawn.z; this.vy = 0; }
     // drowning + lava
     if (this.headWater && !this.creative) { this.air -= dt; if (this.air <= 0) { this.air = 0; this.drownT = (this.drownT || 0) + dt; if (this.drownT > 1) { this.drownT = 0; this.hurt(2); } } }
-    else { this.air = Math.min(10, this.air + dt * 6); this.drownT = 0; }
+    else { this.air = Math.min(30, this.air + dt * 9); this.drownT = 0; }
     if (inLava) { this.lavaT = (this.lavaT || 0) + dt; this.fireT = 6; if (this.lavaT > 0.4) { this.lavaT = 0; this.hurt(4); } }
     if (this.fireT > 0) { this.fireT -= dt; if (this.inWater) this.fireT = 0; this.fireDmgT = (this.fireDmgT || 0) + dt; if (this.fireDmgT > 1) { this.fireDmgT = 0; this.hurt(1); } }
     // cactus
