@@ -140,6 +140,21 @@ body.touch #hotbar{bottom:6px}
 #clock,#itemname,#mineinfo{font-family:system-ui;color:#d8f5ef}
 #inventoryClose{background:#285c65!important;border-color:#9fd6ce!important}
 @media(max-width:640px){#hotbar{gap:1px;padding:2px}#hotbar .slot{width:34px;height:36px}}
+
+/* Frontier interface: unified Earth and orbital design language */
+:root{--ui:#142331;--dark:#07121c;--hl:#c9f3ff;--sh:#38566a;--gold:#f6cf79}
+#panel{background:linear-gradient(145deg,#1c3040,#101b27);color:#e2f2fa;border:1px solid #5c8397;outline:0;border-radius:14px;box-shadow:0 18px 70px #000b}
+#panel h3{color:#d4f2ff;font-family:system-ui;letter-spacing:.05em}
+.slot,#hotbar .slot{border:1px solid #526b7c;border-radius:7px;background:#233645cc}
+#hotbar{border:1px solid #7393a566;border-radius:12px;background:#091723db;padding:5px;gap:4px}
+#hotbar .slot.sel{border-color:#9feaff;box-shadow:0 0 12px #61caff88;background:#35566c}
+#clock,#debug{background:#0b1828b8;border:1px solid #54778b66;border-radius:8px;padding:6px 9px;font-family:system-ui}
+#orbital-console{top:48px!important;max-width:min(270px,45vw)!important;max-height:46vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#0c2034f2,#101b2bea)!important;border:1px solid #6bb5d466;border-radius:12px!important;box-shadow:0 8px 24px #0008;touch-action:pan-y}
+#orbital-console button,#orbital-console select{font:600 11px system-ui!important;border-radius:7px!important;min-height:30px}
+#orbital-console .orbit-fold{display:block;width:100%;margin:0 0 5px;background:#173d54;color:#d9faff;border:1px solid #6bb5d4}
+#orbital-console .orbit-status{line-height:1.5;color:#d5f5ff;margin-bottom:5px}
+#orbital-console.compact>:not(.orbit-fold):not(.orbit-status){display:none!important}
+@media(max-width:600px){#orbital-console{top:35px!important;max-height:37vh;max-width:43vw!important}#hotbar{gap:2px;padding:3px}#panel{max-width:96vw;max-height:90vh;overflow:auto}}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="Wilderness Expeditions | Your World. Your Rules."><meta property="og:description" content="Explore, mine, craft, build and survive. Free to play. Created by Sean Jordan Smith — HRP Game Studios."><meta property="og:url" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/"><meta property="og:image" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/share-cover.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 </head>
@@ -188,6 +203,6 @@ body.touch #hotbar{bottom:6px}
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=orbit16"></script>
+<script type="module" src="./js/main.js?v=orbit17"></script>
 </body>
 </html>
