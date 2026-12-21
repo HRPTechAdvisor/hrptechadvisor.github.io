@@ -105,13 +105,14 @@ local function save(p,release)
  local committedLease=nil
  if release then snapshot.session=nil;snapshot.lease=0 end
  local ok,result=pcall(function()
- return store:UpdateAsync(tostring(p.UserId),function(old)
+ return store:UpdateAsync(tostring(p.UserId),function(old,keyInfo)
  if type(old)~="table" or old.session~=s.session then return nil end
  local lease=old.lease
  if type(lease)~="number" or lease~=lease or lease==math.huge or lease%1~=0 or lease<=os.time() then return nil end
  local write=table.clone(snapshot)
  if not release then write.lease=os.time()+180;committedLease=write.lease end
- return write
+ -- Preserve existing DataStore metadata and user associations on every write.
+ return write,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
  end)
  end)
  s.saving=false
@@ -458,7 +459,7 @@ local function add(p)
  for attempt=1,4 do
  if p.Parent~=Players or shuttingDown then states[p]=nil;return end
  ok,data=pcall(function()
- return store:UpdateAsync(tostring(p.UserId),function(old)
+ return store:UpdateAsync(tostring(p.UserId),function(old,keyInfo)
  -- Only a genuinely absent record may become a new profile. Preserve malformed records for recovery.
  if old==nil then old={} elseif type(old)~="table" then return nil end
  -- Reject corrupt lock metadata without silently overwriting a potentially live profile.
@@ -470,7 +471,7 @@ local function add(p)
  if old.session~=s.session and lease>os.time() then return nil end
  end
  old.session=s.session;old.lease=os.time()+180
- return old
+ return old,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
  end)
  end)
  if ok and data then break end
