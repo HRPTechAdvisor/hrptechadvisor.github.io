@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { createOrbit } from './orbit.js?v=48';
 import * as B from './blocks.js';
-import { World, CH, SEA } from './world.js';
-import { BIOME_NAMES } from './worldgen.js';
+import { World, CH, SEA } from './world.js?v=abyss60';
+import { BIOME_NAMES } from './worldgen.js?v=abyss60';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js';
 import { Sound } from './audio.js';
 import { Player } from './player.js?v=abyss27';
@@ -458,6 +458,31 @@ function scubaTick(dt,open){
  }
 }
 
+
+// Ocean realm: streamed terrain and a bounded pool of animated marine wildlife.
+const oceanRealm=(x,z)=>x>=12000&&x<16000&&z>=-2000&&z<2000;
+let oceanReturn=null,oceanEntry=0,oceanTime=0;
+const seaGroup=new THREE.Group();scene.add(seaGroup);seaGroup.visible=false;
+const seaBody=new THREE.SphereGeometry(1,12,8),seaTail=new THREE.ConeGeometry(.7,1.2,5),seaEye=new THREE.SphereGeometry(.12,6,4);
+const seaColors=[0x28c9b0,0xffa43d,0x9e70ef,0x36577c,0x73523c,0xf36fa8,0x9bbbc9,0x24323c];
+const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color}));
+const eyeMat=new THREE.MeshBasicMaterial({color:0x101820});
+const marine=[];
+for(let n=0;n<96;n++){const g=new THREE.Group(),kind=n%8,scale=kind===7?3.4:kind===6?2.2:kind===4?1.4:.45+(n%5)*.14;
+ const body=new THREE.Mesh(seaBody,seaMaterials[kind]);body.scale.set(1.5,.65,.48);g.add(body);
+ const tail=new THREE.Mesh(seaTail,seaMaterials[kind]);tail.rotation.z=-Math.PI/2;tail.position.x=-1.65;g.add(tail);
+ for(const sign of [-1,1]){const eye=new THREE.Mesh(seaEye,eyeMat);eye.position.set(.9,.18,sign*.42);g.add(eye);const fin=new THREE.Mesh(seaTail,seaMaterials[kind]);fin.scale.set(.55,.6,.55);fin.rotation.x=sign*Math.PI/2;fin.position.set(-.15,-.12,sign*.55);g.add(fin);}
+ g.scale.setScalar(scale);seaGroup.add(g);marine.push({g,tail,kind,phase:n*2.39996});
+}
+const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';fieldBody.prepend(realmButton);
+function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=oceanReturn||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;oceanReturn=null;return;}
+ oceanReturn={x:player.x,y:Math.max(player.y,SEA+2),z:player.z};const x=14000.5,z=.5;game.world.generate(Math.floor(x/16),Math.floor(z/16));game.tp(x,27,z,0,-.25);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;if(scuba){scuba.target={x,z};scuba.phase='dive';scuba.clock=0;} }
+realmButton.onclick=enterOcean;
+function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);realmButton.textContent=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';
+ if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
+ seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;oceanTime+=dt;
+ for(let n=0;n<marine.length;n++){const f=marine[n],a=f.phase+oceanTime*(.12+(n%4)*.025),rad=5+(n%16)*2.5,x=p.x+Math.cos(a)*rad,z=p.z+Math.sin(a)*rad;const floor=w.gen.column(Math.floor(x),Math.floor(z)).h,y=Math.max(floor+1.8,Math.min(28,19+Math.sin(a*1.7)*7));f.g.visible=w.loaded(Math.floor(x),Math.floor(z))&&w.getBlock(Math.floor(x),Math.floor(y),Math.floor(z))===B.WATER;f.g.position.set(x,y,z);f.g.rotation.y=-a-Math.PI/2;f.tail.rotation.y=Math.sin(oceanTime*6+f.phase)*.45;}
+}
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
 window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldScroll.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
@@ -518,8 +543,9 @@ function frame(now) {
   hyperFX.style.display=hyperTime>0?'block':'none';
   hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
+  if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
+  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?'OCEAN REALM · ':player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
