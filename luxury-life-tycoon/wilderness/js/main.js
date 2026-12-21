@@ -422,7 +422,7 @@ const scubaButton=document.createElement('button');scubaButton.id='scuba-steve';
 let scuba=null;
 function stopScuba(message='🤿 Go Scuba Steve Diving'){scuba=null;scubaButton.textContent=message;scubaButton.setAttribute('aria-pressed','false');}
 scubaButton.setAttribute('aria-pressed','false');
-scubaButton.onclick=()=>{if(scuba){stopScuba();return;}if(!game.world||orbit.active||player.dead)return;scuba={world:game.world,originX:player.x,originZ:player.z,ring:0,target:null,phase:'search',clock:0,stuck:0,lastX:player.x,lastZ:player.z};scubaButton.setAttribute('aria-pressed','true');scubaButton.textContent='Finding ocean… · Stop';player.flying=false;};
+scubaButton.onclick=()=>{if(scuba){stopScuba();return;}if(!game.world||orbit.active||player.dead)return;scuba={world:game.world,originX:player.x,originZ:player.z,ring:0,target:null,phase:'search',clock:0,stuck:0,lastX:player.x,lastZ:player.z};scubaButton.setAttribute('aria-pressed','true');scubaButton.textContent='Finding ocean… · Stop';player.flying=true;player.fallDist=0;};
 function scubaTick(dt,open){
  if(!scuba)return;
  if(scuba.world!==game.world||orbit.active||player.dead){stopScuba();return;}
@@ -430,6 +430,7 @@ function scubaTick(dt,open){
  if(Math.abs(input.fwd)+Math.abs(input.strafe)>.1||input.jump||input.sneak||input.left||input.right){stopScuba();return;}
  const a=scuba,p=player,w=game.world;
  if(a.phase==='search'){
+  p.flying=true;p.fallDist=0;input.jump=p.y<w.gen.column(Math.floor(p.x),Math.floor(p.z)).h+16;
   for(let budget=0;budget<160&&!a.target;budget++){
    const radius=a.ring*12,count=Math.max(1,Math.ceil(radius/12)),angle=(a.sample||0)*2*Math.PI/count;
    const x=Math.floor(a.originX+Math.cos(angle)*radius)+.5,z=Math.floor(a.originZ+Math.sin(angle)*radius)+.5;
@@ -443,13 +444,15 @@ function scubaTick(dt,open){
  }
  const dx=a.target.x-p.x,dz=a.target.z-p.z,dist=Math.hypot(dx,dz);
  if(a.phase==='travel'){
-  scubaButton.textContent='Autopilot · '+Math.round(dist)+'m to water · Stop';
+  scubaButton.textContent='Flight autopilot · '+Math.round(dist)+'m to water · Stop';
   p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=dist>2?1:0;input.sprint=true;input.jump=!p.inWater;
   a.clock+=dt;if(a.clock>2){a.stuck=Math.hypot(p.x-a.lastX,p.z-a.lastZ)<1?a.stuck+1:0;a.lastX=p.x;a.lastZ=p.z;a.clock=0;}
-  if(a.stuck>=2||dist>160){p.flying=true;a.stuck=0;}
-  if(p.flying){const ahead=Math.min(12,dist),ground=Math.max(w.gen.column(Math.floor(p.x),Math.floor(p.z)).h,w.gen.column(Math.floor(p.x+dx/Math.max(dist,1)*ahead),Math.floor(p.z+dz/Math.max(dist,1)*ahead)).h);const altitude=dist<5?SEA+1:ground+12;input.jump=p.y<altitude-1;input.sneak=p.y>altitude+1;if(dist<5&&p.y<=SEA+2){p.flying=false;p.fallDist=0;input.jump=false;input.sneak=false;}}
+  p.flying=true;p.fallDist=0;a.stuck=0;
+  if(p.flying){const ahead=Math.min(12,dist),ground=Math.max(w.gen.column(Math.floor(p.x),Math.floor(p.z)).h,w.gen.column(Math.floor(p.x+dx/Math.max(dist,1)*ahead),Math.floor(p.z+dz/Math.max(dist,1)*ahead)).h);const altitude=dist<5?SEA+1:Math.max(SEA+12,ground+18);input.jump=p.y<altitude-1;input.sneak=p.y>altitude+1;if(dist<5&&p.y<=SEA+2){p.flying=false;p.fallDist=0;input.jump=false;input.sneak=false;a.phase='splash';a.clock=0;}}
   if(dist<6&&p.inWater){a.phase='dive';a.clock=0;p.flying=false;input.jump=false;}
   else if(dist<3&&!p.inWater&&!p.flying){input.jump=false;}
+ }else if(a.phase==='splash'){
+  a.clock+=dt;p.fallDist=0;if(p.inWater){a.phase='dive';a.clock=0;}else if(a.clock>3){a.phase='travel';a.clock=0;}
  }else{
   a.clock+=dt;const surface=p.air<12||a.phase==='surface';
   if(surface){a.phase='surface';input.jump=true;p.pitch=.35;scubaButton.textContent='Surfacing for oxygen · Stop';if(!p.headWater&&p.air>=28){a.phase='dive';a.clock=0;}}
