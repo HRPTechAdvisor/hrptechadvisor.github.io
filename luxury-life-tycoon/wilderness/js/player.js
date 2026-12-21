@@ -87,7 +87,7 @@ export class Player {
     if (this.inWater && !this.flying) speed *= 0.9;
     if (this.eatT > 0) speed *= 0.5;
     const tx = wx * speed, tz = wz * speed;
-    const accel = this.flying ? 8 : this.onGround ? 14 : (this.inWater ? 5 : 2.6);
+    const accel = this.flying ? 8 : this.onGround ? 14 : (this.inWater ? 7 : 2.6);
     const k = Math.min(1, accel * dt);
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k;
     this.vx += this.kbx * dt * 6; this.vz += this.kbz * dt * 6; this.kbx *= Math.max(0, 1 - dt * 8); this.kbz *= Math.max(0, 1 - dt * 8);
