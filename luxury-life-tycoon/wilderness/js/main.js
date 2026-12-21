@@ -10,7 +10,7 @@ import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native1';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=skyflight2';
+import { initTouch } from './touch.js?v=mobile23';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
