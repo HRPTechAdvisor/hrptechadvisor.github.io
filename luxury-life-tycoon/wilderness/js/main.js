@@ -474,7 +474,7 @@ for(let n=0;n<128;n++){const g=new THREE.Group(),kind=n%8,scale=kind===7?3.4:kin
  for(const sign of [-1,1]){const eye=new THREE.Mesh(seaEye,eyeMat);eye.position.set(.9,.18,sign*.42);g.add(eye);const fin=new THREE.Mesh(seaTail,seaMaterials[kind]);fin.scale.set(.55,.6,.55);fin.rotation.x=sign*Math.PI/2;fin.position.set(-.15,-.12,sign*.55);g.add(fin);}
  if(kind===3||kind===6||kind===7){const dorsal=new THREE.Mesh(seaTail,seaMaterials[kind]);dorsal.scale.set(.65,.9,.35);dorsal.position.set(-.3,.7,0);g.add(dorsal);}g.scale.setScalar(scale);seaGroup.add(g);marine.push({g,tail,kind,phase:n*2.39996});
 }
-const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';fieldBody.prepend(realmButton);
+const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';scubaButton.after(realmButton);
 function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=oceanReturn||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;oceanReturn=null;return;}
  oceanReturn={x:player.x,y:Math.max(player.y,SEA+2),z:player.z};const x=14000.5,z=.5;if(!game.world.loaded(Math.floor(x),Math.floor(z)))game.world.generate(Math.floor(x/16),Math.floor(z/16));game.tp(x,27,z,0,-.25);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;if(scuba){scuba.target={x,z};scuba.phase='dive';scuba.clock=0;} }
 realmButton.onclick=enterOcean;
