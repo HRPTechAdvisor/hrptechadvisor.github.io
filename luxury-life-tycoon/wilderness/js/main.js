@@ -408,6 +408,16 @@ function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren()
 setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden)updateQuests()},1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
+const fieldScroll=document.createElement('div');fieldScroll.className='field-scroll-controls';fieldScroll.hidden=true;
+for(const [label,dir] of [['▲ Up',-1],['▼ Down',1]]){const btn=document.createElement('button');btn.textContent=label;btn.type='button';btn.onclick=()=>{fieldBody.scrollTop+=dir*Math.max(100,fieldBody.clientHeight*.75);};fieldScroll.append(btn);}
+fieldDock.append(fieldScroll);
+const toggleField=fieldToggle.onclick;fieldToggle.onclick=()=>{toggleField();fieldScroll.hidden=fieldBody.hidden;};
+let fieldFinger=null,fieldMoved=false;
+fieldBody.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;fieldFinger=e.touches[0].clientY;fieldMoved=false;e.stopPropagation();},{passive:true});
+fieldBody.addEventListener('touchmove',e=>{if(fieldFinger===null||e.touches.length!==1)return;const y=e.touches[0].clientY,dy=fieldFinger-y;if(Math.abs(dy)>2)fieldMoved=true;fieldBody.scrollTop+=dy;fieldFinger=y;if(e.cancelable)e.preventDefault();e.stopPropagation();},{passive:false});
+fieldBody.addEventListener('touchend',e=>{fieldFinger=null;if(fieldMoved&&e.cancelable)e.preventDefault();e.stopPropagation();},{passive:false});
+fieldBody.addEventListener('touchcancel',()=>{fieldFinger=null;});
+
 const scubaButton=document.createElement('button');scubaButton.id='scuba-steve';scubaButton.className='field-item';scubaButton.textContent='🤿 Go Scuba Steve Diving';fieldBody.prepend(scubaButton);
 let scuba=null;
 function stopScuba(message='🤿 Go Scuba Steve Diving'){scuba=null;scubaButton.textContent=message;scubaButton.setAttribute('aria-pressed','false');}
@@ -445,7 +455,7 @@ function scubaTick(dt,open){
 
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
-window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
+window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldScroll.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
 const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter);document.body.append(diveHUD);
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
