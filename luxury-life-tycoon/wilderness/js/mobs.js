@@ -93,9 +93,9 @@ function quad(kind) {
   const cfg = {
     pig: { c: [240, 160, 160], body: [10, 8, 16], by: 10, leg: [4, 6, 4], lx: 3, lz: 5, headP: [0, 12, 8], head: [8, 8, 8], legY: 6 },
     cow: { c: [80, 56, 40], body: [12, 10, 18], by: 17, leg: [4, 12, 4], lx: 4, lz: 6, headP: [0, 20, 9], head: [8, 8, 6], legY: 12 },
-    sheep: { c: [236, 236, 232], body: [10, 9, 16], by: 15, leg: [4, 12, 4], lx: 3, lz: 5, headP: [0, 18, 8], head: [6, 6, 8], legY: 12 },
+    sheep: { c: [76, 143, 65], body: [10, 9, 16], by: 15, leg: [4, 12, 4], lx: 3, lz: 5, headP: [0, 18, 8], head: [6, 6, 8], legY: 12 },
   }[kind];
-  const patch = kind === 'cow' ? (f, x, y, col) => (rnd(x + (f >> 1) * 3, y + (f & 1) * 5, 21) < 0.28 ? [232, 232, 226] : null) : null;
+  const patch = kind === 'cow' ? (f, x, y, col) => (rnd(x + (f >> 1) * 3, y + (f & 1) * 5, 21) < 0.28 ? [105, 174, 77] : null) : kind === 'sheep' ? (f,x,y)=>rnd(x+f*7,y,44)<.35?[125,190,87]:[48,108,49] : null;
   makePart(group, parts, 'body', cfg.body, [0, cfg.by, 0], [0, 0, 0], skin(cfg.c, { seed: 22, pattern: patch, jit: kind === 'sheep' ? 26 : 14 }));
   const faceFn = (c, o) => {
     if (kind === 'pig') { px(c, o, 1, 3, 2, 2, '#fff'); px(c, o, 2, 3, 1, 2, '#222'); px(c, o, 5, 3, 2, 2, '#fff'); px(c, o, 5, 3, 1, 2, '#222'); px(c, o, 2, 5, 4, 3, '#f0a0a0'); px(c, o, 3, 6, 1, 1, '#a04848'); px(c, o, 5, 6, 1, 1, '#a04848'); }
@@ -118,8 +118,8 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 // Wilderness-native species: original silhouettes and palettes, preserving animation joints.
 const nativeNames={pig:'Bristleback',cow:'Mossgrazer',sheep:'Cloudhorn',zombie:'Ashbound',skeleton:'Rune Sentinel',creeper:'Voltaic Pod',spider:'Silkstrider'};
 function nativeDesign(m,kind){
- const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x9a8bc5,0xf0d4ff],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
- const [base,accent]=palettes[kind];for(const p of Object.values(m.parts)){p.material.map=null;p.material.color.setHex(base);}
+ const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x4d9846,0x9cce65],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
+ const [base,accent]=palettes[kind];for(const p of Object.values(m.parts)){if(kind==='sheep'||kind==='cow'){p.material.color.setHex(0xffffff);}else{p.material.map=null;p.material.color.setHex(base);}p.material.needsUpdate=true;}
  function add(parent,geo,x,y,z){const a=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:accent}));a.position.set(x,y,z);parent.add(a);return a;}
  const head=m.parts.head||m.group;
  for(const side of [-1,1]){add(head,new THREE.OctahedronGeometry(.085),side*.14,.10,.26);const horn=add(head,new THREE.ConeGeometry(.075,.28,5),side*.19,.37,0);horn.rotation.z=side*-.35;}
