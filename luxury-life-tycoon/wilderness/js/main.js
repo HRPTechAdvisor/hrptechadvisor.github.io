@@ -407,6 +407,7 @@ fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
 window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
+const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter);document.body.append(diveHUD);
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 
@@ -462,6 +463,8 @@ function frame(now) {
   hyperFX.style.display=hyperTime>0?'block':'none';
   hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
+  diveHUD.hidden=orbit.active||!player.headWater||!active;
+  if(!diveHUD.hidden){diveDepth.textContent='DEPTH '+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/10*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air*10))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
