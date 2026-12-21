@@ -445,12 +445,15 @@ function scubaTick(dt,open){
  const dx=a.target.x-p.x,dz=a.target.z-p.z,dist=Math.hypot(dx,dz);
  if(a.phase==='travel'){
   scubaButton.textContent='Flight autopilot · '+Math.round(dist)+'m to water · Stop';
-  p.yaw=Math.atan2(-dx,-dz);p.pitch=0;input.fwd=dist>2?1:0;input.sprint=true;input.jump=!p.inWater;
-  a.clock+=dt;if(a.clock>2){a.stuck=Math.hypot(p.x-a.lastX,p.z-a.lastZ)<1?a.stuck+1:0;a.lastX=p.x;a.lastZ=p.z;a.clock=0;}
-  p.flying=true;p.fallDist=0;a.stuck=0;
-  if(p.flying){const ahead=Math.min(12,dist),ground=Math.max(w.gen.column(Math.floor(p.x),Math.floor(p.z)).h,w.gen.column(Math.floor(p.x+dx/Math.max(dist,1)*ahead),Math.floor(p.z+dz/Math.max(dist,1)*ahead)).h);const altitude=dist<5?SEA+1:Math.max(SEA+12,ground+18);input.jump=p.y<altitude-1;input.sneak=p.y>altitude+1;if(dist<5&&p.y<=SEA+2){p.flying=false;p.fallDist=0;input.jump=false;input.sneak=false;a.phase='splash';a.clock=0;}}
-  if(dist<6&&p.inWater){a.phase='dive';a.clock=0;p.flying=false;input.jump=false;}
-  else if(dist<3&&!p.inWater&&!p.flying){input.jump=false;}
+  p.flying=true;p.fallDist=0;p.yaw=Math.atan2(-dx,-dz);p.pitch=0;
+  const step=Math.min(dist,24*dt),nx=p.x+dx/Math.max(dist,.001)*step,nz=p.z+dz/Math.max(dist,.001)*step;
+  let ceiling=SEA+20;
+  for(let k=0;k<=4;k++){const ahead=Math.min(dist,k*8);ceiling=Math.max(ceiling,w.gen.column(Math.floor(p.x+dx/Math.max(dist,.001)*ahead),Math.floor(p.z+dz/Math.max(dist,.001)*ahead)).h+20);}
+  const altitude=dist<3?SEA+1:ceiling;
+  p.y+=Math.max(-12*dt,Math.min(24*dt,altitude-p.y));
+  if(p.y>=ceiling-2&&dist>=3){p.x=nx;p.z=nz;}
+  p.vx=p.vy=p.vz=0;input.fwd=input.strafe=0;input.jump=input.sneak=false;
+  if(dist<3&&p.y<=SEA+1.5){p.flying=false;p.fallDist=0;a.phase='splash';a.clock=0;}
  }else if(a.phase==='splash'){
   a.clock+=dt;p.fallDist=0;if(p.inWater){a.phase='dive';a.clock=0;}else if(a.clock>3){a.phase='travel';a.clock=0;}
  }else{
@@ -529,7 +532,7 @@ function frame(now) {
     if (game.force) Object.assign(input, game.force);
     scubaTick(dt,open);
     if(player.y>=320&&!orbit.landed) player.flying=true;
-    if(orbit.landed) orbit.walk(dt,input); else player.update(dt, input);
+    if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')) player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
     if(!scuba && !open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
       player.y=Math.min(320,player.y+110*dt);
