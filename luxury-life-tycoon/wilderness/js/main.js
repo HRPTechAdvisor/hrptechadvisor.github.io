@@ -549,7 +549,7 @@ function frame(now) {
   hyperFX.style.display=hyperTime>0?'block':'none';
   hyperButton.textContent=hyperTime>0?'⚡ HYPER ACTIVE':'⚡ HYPER BOOST';
   orbit.update(active ? dt : 0, input);
-  if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;
+  if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;seaSun.visible=seaLight.visible=seaGroup.visible;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
   if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
