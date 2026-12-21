@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=19';
+import { createOrbit } from './orbit.js?v=20';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -396,6 +396,17 @@ function trySpawnHostile() {
 // ---------------------------------------------------------------- main loop
 let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, camY = 1.62, fovNow = 110, rollNow = 0;
 const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, left: false, right: false, rightPressed: false };
+// Unified field dashboard: secondary actions no longer float across the game.
+const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
+const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
+const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+fieldDock.append(fieldToggle,fieldBody);document.body.append(fieldDock);
+for(const el of [frontierPanel,flightButton,campButton,expedition]){el.classList.add('field-item');fieldBody.append(el);}
+fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
+fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
+const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
+setInterval(fieldStatus,200);
+window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 
