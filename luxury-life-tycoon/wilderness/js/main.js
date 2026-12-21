@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=22';
+import { createOrbit } from './orbit.js?v=23';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js';
 import { BIOME_NAMES } from './worldgen.js';
@@ -402,6 +402,10 @@ const fieldToggle=document.createElement('button');fieldToggle.textContent='Fiel
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
 fieldDock.append(fieldToggle,fieldBody);document.body.append(fieldDock);
 for(const el of [frontierPanel,flightButton,campButton,expedition]){el.classList.add('field-item');fieldBody.append(el);}
+const questPanel=document.createElement('div');questPanel.className='field-quests';fieldBody.append(questPanel);
+const quests=[{id:'explore',label:'Discover 5 sectors',goal:5,value:()=>frontier.regions.length},{id:'craft',label:'Craft 10 items',goal:10,value:()=>frontier.crafted},{id:'defend',label:'Defeat 5 monsters',goal:5,value:()=>frontier.kills}];
+function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren();const title=document.createElement('strong');title.textContent='EXPEDITION QUESTS';questPanel.append(title);for(const q of quests){const btn=document.createElement('button'),done=frontier.claimedQuests.includes(q.id),n=Math.min(q.goal,q.value());btn.textContent=q.label+' · '+n+'/'+q.goal+(done?' ✓':n===q.goal?' · Claim 100 XP':'');btn.disabled=done||n<q.goal;btn.onclick=()=>{if(frontier.claimedQuests.includes(q.id)||q.value()<q.goal)return;frontier.claimedQuests.push(q.id);frontierXP(100);updateQuests();};questPanel.append(btn);}}
+setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden)updateQuests()},1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
