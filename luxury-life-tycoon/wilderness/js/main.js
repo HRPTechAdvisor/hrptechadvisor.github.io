@@ -496,6 +496,11 @@ function updateWrecks(p,w){const sx=Math.floor(p.x/96),sz=Math.floor(p.z/96),key
 const wreckJournal=new Set();try{for(const id of JSON.parse(localStorage.getItem('wilderness_wrecks_v1')||'[]'))if(typeof id==='string')wreckJournal.add(id);}catch{}
 const wreckStatus=document.createElement('div');wreckStatus.className='ocean-nav';wreckStatus.textContent='Wrecks surveyed: '+wreckJournal.size;
 function surveyWrecks(p){let nearest=Infinity;for(const g of wrecks){if(!g.visible)continue;const d=Math.hypot(p.x-g.position.x,p.y-g.position.y,p.z-g.position.z);nearest=Math.min(nearest,d);if(d<5){const id=g.position.x+':'+g.position.z;if(!wreckJournal.has(id)){wreckJournal.add(id);try{localStorage.setItem('wilderness_wrecks_v1',JSON.stringify([...wreckJournal]));}catch{}}}}const label='Wrecks surveyed: '+wreckJournal.size+(Number.isFinite(nearest)?' · Nearest '+Math.round(nearest)+' m':'');if(wreckStatus.textContent!==label)wreckStatus.textContent=label;}
+// Powered dive propulsion uses normal player collision and swimming physics.
+let diveAssist=false;
+const assistButton=document.createElement('button');assistButton.className='field-item';assistButton.textContent='Dive propulsion · Off';assistButton.setAttribute('aria-pressed','false');fieldBody.append(assistButton);
+function setDiveAssist(on){diveAssist=on;assistButton.textContent='Dive propulsion · '+(on?'On':'Off');assistButton.setAttribute('aria-pressed',String(on));}
+assistButton.onclick=()=>{if(!oceanRealm(player.x,player.z)||!player.headWater){ui.toast('Enter the ocean and submerge first');return;}stopScuba();setDiveAssist(!diveAssist);};
 const diveNav=document.createElement('div');diveNav.className='ocean-nav';diveNav.hidden=true;
 const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';scubaButton.after(realmButton);
 function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=oceanReturn||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;oceanReturn=null;return;}
@@ -549,7 +554,7 @@ function frame(now) {
     if (game.force) Object.assign(input, game.force);
     scubaTick(dt,open);
     if(player.y>=320&&!orbit.landed) player.flying=true;
-    if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')) player.update(dt, input);
+    if(diveAssist&&(!oceanRealm(player.x,player.z)||player.dead||orbit.active))setDiveAssist(false);if(diveAssist&&player.headWater){player.air=30;input.sprint=true;}if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')) player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
     if(!scuba && !open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
       player.y=Math.min(320,player.y+110*dt);
@@ -568,7 +573,7 @@ function frame(now) {
   orbit.update(active ? dt : 0, input);
   if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;seaSun.visible=seaLight.visible=seaGroup.visible;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent='OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
+  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
