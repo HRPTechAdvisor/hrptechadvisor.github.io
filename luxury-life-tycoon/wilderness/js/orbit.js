@@ -35,6 +35,7 @@ export function createOrbit(game){
  }
  // Three extensive explorable planetary surface zones, with distinct terrain and settlements.
  const worlds=[{name:'Verdant Prime',x:0,z:-850,y:400,colors:[0x416c65,0x658e75,0x354c59]},{name:'Ember Reach',x:850,z:0,y:440,colors:[0xa45d49,0xd49b65,0x573d48]},{name:'Cryon',x:-850,z:0,y:480,colors:[0x83b6cf,0xc5e4e8,0x4a6588]}];
+ worlds.push({name:'Obsidian Frontier',x:850,z:850,y:420,colors:[0x49435d,0x865c91,0x303044]},{name:'Azure Expanse',x:-850,z:-850,y:460,colors:[0x287c99,0x6cc9cf,0x23475f]},{name:'Solaris',x:0,z:850,y:440,colors:[0xb28a45,0xe0bf73,0x66523e]});
  for(const w of worlds){
  for(let x=-25;x<=25;x++)for(let z=-25;z<=25;z++){if(Math.hypot(x,z)>25)continue;const h=Math.round(2*Math.sin(x*.22)+2*Math.cos(z*.24)+Math.sin((x+z)*.55));const bx=w.x+x*4,bz=w.z+z*4,by=w.y+h*4;block(bx,by,bz,w.colors[(Math.abs(x*7+z*11))%3]);block(bx,by-4,bz,w.colors[2]);surfaces.set(key(bx,bz),by+2);if((x*31+z*17)%37===0){block(bx,by+4,bz,w.colors[2],2);block(bx,by+8,bz,w.colors[1],3);}}
  const py=w.y+20;for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){block(w.x+x*4,py,w.z+z*4,Math.abs(x)===2||Math.abs(z)===2?0x61e8ff:0x4d6179);surfaces.set(key(w.x+x*4,w.z+z*4),py+2);}
@@ -111,9 +112,9 @@ export function createOrbit(game){
  window.addEventListener('pagehide',saveProfile);
  
  function walk(dt,input){
- const p=game.player;const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),speed=input.sneak?1.6:input.sprint?5.7:4.3;
+ const p=game.player;const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),speed=input.sneak?2:input.sprint?8:5.2;
  let f=input.fwd||0,t=input.strafe||0;const len=Math.max(1,Math.hypot(f,t));f/=len;t/=len;
- const k=Math.min(1,dt*14);p.vx+=((-sy*f+cy*t)*speed-p.vx)*k;p.vz+=((-cy*f-sy*t)*speed-p.vz)*k;
+ const k=1-Math.exp(-dt*14);p.vx+=((-sy*f+cy*t)*speed-p.vx)*k;p.vz+=((-cy*f-sy*t)*speed-p.vz)*k;
  const floorAt=(x,z)=>surfaces.get(key(x,z));
  const floor=floorAt(p.x,p.z);const grounded=floor!==undefined&&p.y<=floor+.08&&p.vy<=0;
  if(grounded){p.y=floor+.02;p.vy=input.jump?17:0;}else p.vy=Math.max(-30,p.vy-32*dt);
