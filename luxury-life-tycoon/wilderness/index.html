@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Wilderness Expeditions | HRP Game Studios</title>
 <style>
 :root{--ui:#c6c6c6;--dark:#373737;--hl:#fff;--sh:#555;--gold:#ffd84a}
@@ -184,6 +184,24 @@ body.touch #hotbar{bottom:6px}
 #orbital-console .orbit-status{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 #orbital-console .orbit-nav{font-size:11px;padding:4px}
 @media(pointer:coarse){#orbital-console{max-height:40vh;max-width:38vw!important}#orbital-console .orbit-tabs button{min-height:28px;font-size:10px!important}#orbital-console .orbit-panel button{min-height:32px}}
+
+/* Adaptive mobile HUD: portrait and both landscape orientations */
+body.touch #touch{--edge: max(12px,env(safe-area-inset-right));--bottom:max(12px,env(safe-area-inset-bottom));}
+body.touch .tb{background:#10233499;border:1px solid #c3e4ef77;box-shadow:0 2px 8px #0005;border-radius:50%;color:#eaf8ff;font-family:system-ui}
+body.touch #tbJump{right:var(--edge);bottom:calc(var(--bottom) + 66px);width:62px;height:62px}
+body.touch #tbBreak{right:calc(var(--edge) + 72px);bottom:calc(var(--bottom) + 18px);width:58px;height:58px}
+body.touch #tbPlace{right:var(--edge);bottom:calc(var(--bottom) + 138px);width:48px;height:48px}
+body.touch #tbSneak{right:calc(var(--edge) + 72px);bottom:calc(var(--bottom) + 88px);width:44px;height:44px}
+body.touch #tbInv,body.touch #tbMenu,body.touch #tbDrop{top:max(8px,env(safe-area-inset-top));width:44px;height:44px}
+body.touch #tbInv{right:var(--edge)}body.touch #tbMenu{right:calc(var(--edge) + 50px)}body.touch #tbDrop{right:calc(var(--edge) + 100px)}
+body.touch #joybase{width:108px;height:108px}body.touch #joyknob{width:40px;height:40px;left:31px;top:31px}
+body.touch #hotbar{bottom:max(5px,env(safe-area-inset-bottom));max-width:96vw}
+body.touch #hotbar .slot{width:clamp(25px,5vw,40px);height:clamp(25px,5vw,40px)}
+body.touch #hotbar .slot img{width:80%;height:80%}
+body.touch #clock{top:56px;right:var(--edge,12px);font-size:10px}
+body.touch #orbital-console{left:max(8px,env(safe-area-inset-left))!important;max-height:35dvh}
+@media(orientation:portrait){body.touch #hotbar .slot{width:clamp(27px,9vw,42px);height:clamp(27px,9vw,42px)}body.touch #orbital-console{max-width:56vw!important;max-height:33dvh}body.touch #bars{width:90vw;bottom:58px}body.touch #air{width:90vw;bottom:80px}}
+@media(orientation:landscape) and (max-height:500px){body.touch #hotbar{max-width:46vw}body.touch #bars,body.touch #air{width:40vw;bottom:48px}body.touch #air{bottom:65px}body.touch #orbital-console{max-height:43dvh}body.touch #joyzone{width:36%;height:52%}}
 </style>
 <meta property="og:type" content="website"><meta property="og:title" content="Wilderness Expeditions | Your World. Your Rules."><meta property="og:description" content="Explore, mine, craft, build and survive. Free to play. Created by Sean Jordan Smith — HRP Game Studios."><meta property="og:url" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/"><meta property="og:image" content="https://hrptechadvisor.github.io/luxury-life-tycoon/wilderness/share-cover.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 </head>
@@ -222,7 +240,7 @@ body.touch #hotbar{bottom:6px}
   <div id="logo">WILDERNESS<span class="logo-sub">EXPEDITIONS</span><span id="splash">Explore!</span></div>
   <div id="tag">SURVIVAL / CREATION / GALACTIC EXPLORATION</div>
   <div class="box">
-    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V22</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
+    <div id="studioBrand"><strong>HRP GAME STUDIOS</strong><span class="release-tag">EARLY ACCESS · V23</span></div><div class="menu-intro"><h2>Your world. Your frontier.</h2><p>Build a civilization, explore the wilderness, and venture beyond the stars.</p></div><div id="worldlist"></div>
     <button class="btn" id="bNew" type="button">Create a new world <span aria-hidden="true">↗</span></button>
 <details class="advanced-settings"><summary>World settings</summary>    <div class="opt"><span>Game mode</span><div class="seg" id="mMode"><span data-v="s" class="on">Survival</span><span data-v="c">Creative</span></div></div>
     <div class="opt"><span>Difficulty</span><div class="seg" id="mDiff"><span data-v="0">Peaceful</span><span data-v="1" class="on">Normal</span><span data-v="2">Hard</span></div></div>
@@ -232,6 +250,6 @@ body.touch #hotbar{bottom:6px}
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=orbit22"></script>
+<script type="module" src="./js/main.js?v=orbit23"></script>
 </body>
 </html>
