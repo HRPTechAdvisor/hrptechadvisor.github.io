@@ -71,7 +71,7 @@ void main(){
   float sd = max(dot(d, uSun), 0.0);
   // sunset glow
   col = mix(col, vec3(1.0,0.52,0.22), uSunset * pow(sd, 3.0) * 0.75 * pow(1.0 - clamp(abs(h), 0.0, 1.0), 3.0));
-  col += vec3(1.0,0.75,0.45) * pow(sd, 24.0) * 0.35 * (1.0 - uNight);
+  col += vec3(1.0,0.75,0.45) * (pow(sd, 24.0) * 0.28 + pow(sd, 6.0)*0.08) * (1.0 - uNight);
   // sun disc (square-ish like the original)
   vec3 sunUp = normalize(cross(uSun, vec3(0.0,0.0,1.0)));
   vec3 sunRt = normalize(cross(uSun, sunUp));
