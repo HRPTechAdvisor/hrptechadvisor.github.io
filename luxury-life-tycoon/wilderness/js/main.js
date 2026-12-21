@@ -465,7 +465,7 @@ let oceanReturn=null,oceanEntry=0,oceanTime=0;
 const seaGroup=new THREE.Group();scene.add(seaGroup);seaGroup.visible=false;
 const seaBody=new THREE.SphereGeometry(1,24,16),seaTail=new THREE.ConeGeometry(.7,1.2,5),seaEye=new THREE.SphereGeometry(.12,6,4);
 const seaColors=[0x28c9b0,0xffa43d,0x9e70ef,0x36577c,0x73523c,0xf36fa8,0x9bbbc9,0x24323c];
-const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color}));
+const skinCanvas=document.createElement('canvas');skinCanvas.width=skinCanvas.height=64;const skinCtx=skinCanvas.getContext('2d');skinCtx.fillStyle='#ddd';skinCtx.fillRect(0,0,64,64);for(let y=0;y<64;y+=8)for(let x=0;x<64;x+=8){skinCtx.strokeStyle='#aaa';skinCtx.beginPath();skinCtx.arc(x+(y%16?4:0),y,4,0,Math.PI);skinCtx.stroke();}const skinTex=new THREE.CanvasTexture(skinCanvas);skinTex.colorSpace=THREE.SRGBColorSpace;const seaMaterials=seaColors.map(color=>new THREE.MeshBasicMaterial({color,map:skinTex}));
 const eyeMat=new THREE.MeshBasicMaterial({color:0x101820});
 const marine=[];
 for(let n=0;n<96;n++){const g=new THREE.Group(),kind=n%8,scale=kind===7?3.4:kind===6?2.2:kind===4?1.4:.45+(n%5)*.14;
