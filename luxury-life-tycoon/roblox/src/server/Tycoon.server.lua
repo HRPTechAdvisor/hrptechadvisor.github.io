@@ -171,12 +171,12 @@ end
 -- Shared cooldown across businesses prevents hopping between pads for instant payouts.
 local function manageBusiness(player,id)
  local s=states[player]
- if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
- local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
+ if not active(s) then return end
+ -- Charge the attempt budget before ownership and spatial checks, even on failure.
  local attemptTime=os.clock()
  if attemptTime-(s.lastManagementAttempt or -10)<.5 then return end
  s.lastManagementAttempt=attemptTime
+ if typeof(id)~="number" or id~=id or id%1~=0 or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
  local now=os.time()
  if now<(s.nextManagement or 0) then
   player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
