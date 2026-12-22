@@ -638,7 +638,7 @@ local function spawnCar(player,id)
  local now=os.clock()
  if now-(s.lastCarAttempt or -10)<1 then return end
  s.lastCarAttempt=now
- if typeof(id)~="number" or id%1~=0 or id<8 or id>10 then return end
+ if typeof(id)~="number" or id~=id or id<8 or id>10 or id%1~=0 then return end
  if not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id],12) then return end
  local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) or humanoid.SeatPart then return end
