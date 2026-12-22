@@ -77,10 +77,11 @@ local function purchase(p,s,id)
 end
 local function upgradeBusiness(p,id,pos)
  local s=states[p]
- if not active(s) or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
+ if not active(s) then return end
  local now=os.clock()
  if now-(s.lastUpgradeAttempt or -10)<.5 then return end
  s.lastUpgradeAttempt=now
+ if typeof(id)~="number" or id~=id or id%1~=0 or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
  local level=businessLevel(s,id)
  if level>=#multipliers then p:SetAttribute("BusinessStatus","Maximum business level reached");return end
  local cost=catalog[id][2]*level*5
