@@ -828,7 +828,7 @@ end
 
 -- Courier jobs: server-owned route and payout, no client-supplied rewards.
 local depot=part("Courier Depot",Vector3.new(-12,.3,8),Vector3.new(7,.5,7),Color3.fromRGB(230,170,55))
-local destinations={Vector3.new(18,.3,-65),Vector3.new(-18,.3,-30),Vector3.new(18,.3,65)}
+local destinations={Vector3.new(18,.3,-65),Vector3.new(-18,.3,-30),Vector3.new(18,.3,65),Vector3.new(-18,.3,65),Vector3.new(18,.3,-30)}
 local function jobPrompt(pad,action,object)
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText=action;prompt.ObjectText=object;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
