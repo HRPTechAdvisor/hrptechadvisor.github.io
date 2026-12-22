@@ -1,0 +1,3 @@
+export function marineIntent(kind,distance){if(kind===7&&distance<12&&distance>3)return {mode:'pursue',speed:2.6};if(kind===4&&distance<7&&distance>2)return {mode:'inspect',speed:.65};if(kind!==6&&kind!==7&&kind!==4&&distance<2.5)return {mode:'escape',speed:3.2};return {mode:'cruise',speed:kind===2?.55:kind===6?1.2:1.8};}
+export function turnToward(current,target,limit){const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+Math.max(-limit,Math.min(limit,delta));}
+export function currentAt(x,z,t){return {x:Math.sin(z*.035+t*.09)*.18,z:Math.cos(x*.035-t*.07)*.18};}
