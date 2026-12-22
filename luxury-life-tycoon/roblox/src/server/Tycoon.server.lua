@@ -49,7 +49,11 @@ local function businessLevel(s,id)
  return (s.upgrades and s.upgrades[tostring(id)]) or 1
 end
 local function settleIncome(s,now)
- local elapsed=math.max(0,now-(s.incomeClock or now))
+ -- Status handlers can pass a timestamp captured before another settlement.
+ -- Never rewind the income clock: doing so would credit the same interval twice.
+ local previous=s.incomeClock or now
+ if now<=previous then return end
+ local elapsed=now-previous
  s.incomeClock=now
  local rate=0
  for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3]*multipliers[businessLevel(s,id)] end
