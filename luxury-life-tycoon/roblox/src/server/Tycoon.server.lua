@@ -800,7 +800,7 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  return
  end
- if now<(s.nextDelivery or 0) or not nearby(p,depot.Position,12) then return end
+ if now<(s.nextDelivery or 0) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
  local id=math.random(1,#destinations)
