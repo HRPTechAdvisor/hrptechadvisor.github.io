@@ -830,11 +830,15 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  if now<(s.nextDelivery or 0) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
- local id=math.random(1,#destinations)
- -- Uniformly select among all stops except the previous one.
- if #destinations>1 and s.lastDeliveryStop then
-  id=math.random(1,#destinations-1)
-  if id>=s.lastDeliveryStop then id+=1 end
+ -- Select the route once, uniformly excluding the previous stop.
+ local count=#destinations
+ local previous=s.lastDeliveryStop
+ local id
+ if count>1 and previous and previous>=1 and previous<=count then
+  id=math.random(1,count-1)
+  if id>=previous then id+=1 end
+ else
+  id=math.random(1,count)
  end
  s.lastDeliveryStop=id
  s.delivery={id=id,start=now,deadline=now+120,character=p.Character,lastPosition=p.Character:GetPivot().Position,lastSample=now,travel=0}
