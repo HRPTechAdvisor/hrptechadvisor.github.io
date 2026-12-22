@@ -472,7 +472,20 @@ local function add(p)
  -- Retry transient load failures and short reconnect lock conflicts without creating fallback saves.
  local ok,data
  for attempt=1,4 do
- if p.Parent~=Players or shuttingDown then states[p]=nil;return end
+ if p.Parent~=Players or shuttingDown then
+ -- A failed response may hide a committed lock acquisition. Attempt to
+ -- release only our own token, without modifying the saved gameplay data.
+ pcall(function()
+ store:UpdateAsync(tostring(p.UserId),function(record,keyInfo)
+ if type(record)~="table" or record.session~=s.session then return nil end
+ local unlocked=table.clone(record)
+ unlocked.session=nil;unlocked.lease=0
+ return unlocked,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
+ end)
+ end)
+ if states[p]==s then states[p]=nil end
+ return
+ end
  ok,data=pcall(function()
  return store:UpdateAsync(tostring(p.UserId),function(old,keyInfo)
  -- Only a genuinely absent record may become a new profile. Preserve malformed records for recovery.
