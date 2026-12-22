@@ -150,6 +150,29 @@ local function part(name,pos,size,color)
 end
 part("City Ground",Vector3.new(0,-1,0),Vector3.new(300,2,300),Color3.fromRGB(65,105,75))
 part("Main Boulevard",Vector3.new(0,.1,0),Vector3.new(20,.2,280),Color3.fromRGB(45,48,55))
+-- Original boulevard streetscape: non-colliding landmarks preserve career routes.
+local streetscape=Instance.new("Folder")
+streetscape.Name="BoulevardStreetscape"
+streetscape.Parent=workspace
+local function streetDetail(name,pos,size,color,material)
+ local detail=Instance.new("Part")
+ detail.Name=name;detail.Anchored=true;detail.CanCollide=false
+ detail.CanTouch=false;detail.CanQuery=false;detail.CastShadow=false
+ detail.Position=pos;detail.Size=size;detail.Color=color;detail.Material=material
+ detail.Parent=streetscape
+ return detail
+end
+for _,side in ipairs({-1,1}) do
+ streetDetail("Pedestrian promenade",Vector3.new(side*13,.12,0),Vector3.new(5,.2,280),Color3.fromRGB(175,180,185),Enum.Material.Concrete)
+ streetDetail("Boulevard edge",Vector3.new(side*10,.22,0),Vector3.new(.3,.12,280),Color3.fromRGB(240,235,210),Enum.Material.SmoothPlastic)
+ for z=-120,120,30 do
+  streetDetail("Lamp post",Vector3.new(side*15,4,z),Vector3.new(.35,8,.35),Color3.fromRGB(45,52,65),Enum.Material.Metal)
+  streetDetail("Lamp lantern",Vector3.new(side*15,8,z),Vector3.new(1.4,.65,1.4),Color3.fromRGB(255,225,165),Enum.Material.Neon)
+ end
+end
+for z=-130,130,10 do
+ streetDetail("Lane marking",Vector3.new(0,.22,z),Vector3.new(.22,.06,4),Color3.fromRGB(245,210,100),Enum.Material.SmoothPlastic)
+end
 local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),Color3.fromRGB(65,160,220))
 -- Native proximity interaction supports touch, keyboard and gamepad without a custom UI.
 -- Shared ingress budget for economic and residential world prompts.
