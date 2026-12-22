@@ -173,6 +173,23 @@ end
 for z=-130,130,10 do
  streetDetail("Lane marking",Vector3.new(0,.22,z),Vector3.new(.22,.06,4),Color3.fromRGB(245,210,100),Enum.Material.SmoothPlastic)
 end
+-- Original wayfinding signs at boulevard approaches; no collision or external assets.
+for _,z in ipairs({-110,0,110}) do
+ for _,side in ipairs({-1,1}) do
+  local post=streetDetail("Wayfinding post",Vector3.new(side*14,2.5,z),Vector3.new(.25,5,.25),Color3.fromRGB(45,52,65),Enum.Material.Metal)
+  local board=streetDetail("District directory",post.Position+Vector3.new(0,2.8,0),Vector3.new(5,2.4,.25),Color3.fromRGB(24,39,56),Enum.Material.SmoothPlastic)
+  for _,face in ipairs({Enum.NormalId.Front,Enum.NormalId.Back}) do
+   local surface=Instance.new("SurfaceGui")
+   surface.Face=face;surface.CanvasSize=Vector2.new(500,240);surface.LightInfluence=0;surface.Parent=board
+   local label=Instance.new("TextLabel")
+   label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
+   label.TextColor3=Color3.fromRGB(255,235,175);label.Font=Enum.Font.GothamBold
+   label.TextScaled=true;label.TextWrapped=true
+   label.Text=z==0 and "CITY CENTER\nEmployment • Main Boulevard" or "MAIN BOULEVARD\nCity Center "..(z<0 and "+Z" or "-Z")
+   label.Parent=surface
+  end
+ end
+end
 local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),Color3.fromRGB(65,160,220))
 -- Native proximity interaction supports touch, keyboard and gamepad without a custom UI.
 -- Shared ingress budget for economic and residential world prompts.
