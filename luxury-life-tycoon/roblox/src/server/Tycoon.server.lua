@@ -81,7 +81,7 @@ local function upgradeBusiness(p,id,pos)
  local now=os.clock()
  if now-(s.lastUpgradeAttempt or -10)<.5 then return end
  s.lastUpgradeAttempt=now
- if typeof(id)~="number" or id~=id or id%1~=0 or id<1 or id>4 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
+ if typeof(id)~="number" or id~=id or id<1 or id>4 or id%1~=0 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
  local level=businessLevel(s,id)
  if level>=#multipliers then p:SetAttribute("BusinessStatus","Maximum business level reached");return end
  local cost=catalog[id][2]*level*5
@@ -177,7 +177,7 @@ local function manageBusiness(player,id)
  local attemptTime=os.clock()
  if attemptTime-(s.lastManagementAttempt or -10)<.5 then return end
  s.lastManagementAttempt=attemptTime
- if typeof(id)~="number" or id~=id or id%1~=0 or id<1 or id>4 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
+ if typeof(id)~="number" or id~=id or id<1 or id>4 or id%1~=0 or not s.owned[tostring(id)] or not locations[id] or not nearby(player,locations[id]+Vector3.new(0,-1.8,6),10) then return end
  local now=os.time()
  if now<(s.nextManagement or 0) then
   player:SetAttribute("BusinessStatus","Management shift available in "..math.ceil(s.nextManagement-now).."s")
