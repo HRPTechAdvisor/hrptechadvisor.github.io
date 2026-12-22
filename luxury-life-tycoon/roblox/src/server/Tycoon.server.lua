@@ -109,8 +109,12 @@ local function save(p,release)
  if type(old)~="table" or old.session~=s.session then return nil end
  local lease=old.lease
  if type(lease)~="number" or lease~=lease or lease==math.huge or lease%1~=0 or lease<=os.time() then return nil end
+ -- An autosave may have yielded before this callback runs. Keep its snapshot
+ -- but do not extend the lease once the final release owns the session.
  local write=table.clone(snapshot)
- if not release then write.lease=os.time()+180 end
+ if not release then
+ if s.closing then write.lease=lease else write.lease=os.time()+180 end
+ end
  -- Preserve existing DataStore metadata and user associations on every write.
  return write,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
  end)
