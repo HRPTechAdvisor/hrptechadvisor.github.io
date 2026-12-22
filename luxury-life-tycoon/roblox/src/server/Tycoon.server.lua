@@ -298,7 +298,7 @@ end
 local function guardInterior(player,state)
  local character=player.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
- if not root then return end
+ if not root or not root:IsA("BasePart") or not character:IsDescendantOf(workspace) then return end
  for id,room in pairs(interiors) do
  local offset=root.Position-room.center
  if math.abs(offset.X)<=25 and math.abs(offset.Z)<=16 and offset.Y>=-2 and offset.Y<=12 then
