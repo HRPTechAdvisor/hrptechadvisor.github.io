@@ -506,6 +506,16 @@ local function add(p)
  if attempt<4 then task.wait(2^(attempt-1)+math.random()*.25) end
  end
  if not ok or not data then
+ -- A failed response may hide a committed lock acquisition. Attempt to
+ -- release only our own token, without modifying the saved gameplay data.
+ pcall(function()
+ store:UpdateAsync(tostring(p.UserId),function(record,keyInfo)
+ if type(record)~="table" or record.session~=s.session then return nil end
+ local unlocked=table.clone(record)
+ unlocked.session=nil;unlocked.lease=0
+ return unlocked,keyInfo and keyInfo:GetUserIds() or {p.UserId},keyInfo and keyInfo:GetMetadata() or {}
+ end)
+ end)
  if p.Parent==Players then p:Kick("Unable to load your save safely. Please rejoin.") end
  states[p]=nil;return
  end
