@@ -61,11 +61,11 @@ local function settleIncome(s,now)
 end
 -- Both purchase entry points share the same authoritative balance and location checks.
 local function purchase(p,s,id)
- if not active(s) or typeof(id)~="number" or id%1~=0 then return false end
- if id~=id or id<1 or id>#catalog then return false end
+ if not active(s) then return false end
  local now=os.clock()
  if now-(s.lastPurchaseAttempt or -10)<.25 then return false end
  s.lastPurchaseAttempt=now
+ if typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0 then return false end
  local item=catalog[id]
  if not item or not locations[id] or not nearby(p,locations[id],12) or s.owned[tostring(id)] then return false end
  applySessionBonus(p,s)
