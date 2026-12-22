@@ -337,7 +337,10 @@ local function sampleTravel(route,position,now)
  local elapsed=now-route.lastSample
  -- Reject non-finite coordinates before bounds or distance calculations.
  if position.X~=position.X or position.Y~=position.Y or position.Z~=position.Z then return false end
- local distance=(position-route.lastPosition).Magnitude
+ -- Count horizontal progress only; jumping in place must not satisfy a route.
+ local displacement=position-route.lastPosition
+ local distance=displacement.Magnitude
+ local horizontal=Vector2.new(displacement.X,displacement.Z).Magnitude
  -- Career routes stay inside the playable city; vertical excursions cannot farm distance.
  if math.abs(position.X)>150 or math.abs(position.Z)>150 or position.Y < -5 or position.Y > 30 then return false end
  -- A long server stall must not grant an unlimited teleport allowance.
@@ -347,7 +350,7 @@ local function sampleTravel(route,position,now)
  if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge or distance>65*elapsed+credit then return false end
  route.movementCredit=math.min(12,credit+65*elapsed-distance)
  -- Bound cumulative travel to the maximum plausible distance of a 120-second route.
- route.travel=math.min(7812,route.travel+distance)
+ route.travel=math.min(7812,route.travel+horizontal)
  route.lastPosition=position;route.lastSample=now
  return true
 end
