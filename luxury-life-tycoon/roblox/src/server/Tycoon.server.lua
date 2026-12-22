@@ -94,7 +94,7 @@ local function upgradeBusiness(p,id,pos)
 end
 local function save(p,release)
  local s=states[p]
- if not s or not s.ready or s.saving then return false end
+ if not s or not s.ready or s.saving or (s.closing and not release) then return false end
  if not s.localOnly and os.time()>=(s.leaseDeadline or 0) then return false end
  if s.localOnly then return true end
  -- Capture earned rewards before any autosave or final release snapshot.
