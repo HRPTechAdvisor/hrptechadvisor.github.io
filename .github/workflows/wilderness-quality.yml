@@ -1,0 +1,21 @@
+name: Wilderness quality
+on:
+  push:
+    paths: ['luxury-life-tycoon/wilderness/**', '.github/workflows/wilderness-quality.yml']
+  pull_request:
+    paths: ['luxury-life-tycoon/wilderness/**']
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: luxury-life-tycoon/wilderness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - run: npm test
