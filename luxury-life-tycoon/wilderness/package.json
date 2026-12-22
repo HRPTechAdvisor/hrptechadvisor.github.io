@@ -1,0 +1,9 @@
+{
+  "name": "wilderness-expeditions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/marine-physics.test.mjs && node tests/marine-ecology.test.mjs",
+    "check": "node tests/check-source.mjs"
+  }
+}
