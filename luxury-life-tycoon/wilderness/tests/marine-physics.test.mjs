@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../js/marine-physics.js',import.meta.url),'utf8');
+const {marineIntent,turnToward,currentAt}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+assert.equal(marineIntent(7,8).mode,'pursue');
+assert.equal(marineIntent(4,4).mode,'inspect');
+assert.equal(marineIntent(0,1).mode,'escape');
+assert.equal(marineIntent(6,1).mode,'cruise');
+assert.ok(Math.abs(turnToward(0,Math.PI,.2))<=.2);
+assert.ok(Math.abs(currentAt(10,20,30).x)<=.18);
+console.log('6 marine behavior assertions passed');
