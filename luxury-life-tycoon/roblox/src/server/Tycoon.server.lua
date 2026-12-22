@@ -299,8 +299,11 @@ local function guardInterior(player,state)
  local character=player.Character
  local root=character and character:FindFirstChild("HumanoidRootPart")
  if not root or not root:IsA("BasePart") or not character:IsDescendantOf(workspace) then return end
+ local position=root.Position
+ -- Invalid replicated coordinates must not clear a legitimate interior authorization.
+ if not math.isfinite(position.X) or not math.isfinite(position.Y) or not math.isfinite(position.Z) then return end
  for id,room in pairs(interiors) do
- local offset=root.Position-room.center
+ local offset=position-room.center
  if math.abs(offset.X)<=25 and math.abs(offset.Z)<=16 and offset.Y>=-2 and offset.Y<=12 then
  if not active(state) or not state.owned[tostring(id)] or state.interior~=id then
  if state then state.interior=nil end
