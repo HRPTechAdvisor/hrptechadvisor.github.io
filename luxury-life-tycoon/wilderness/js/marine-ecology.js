@@ -1,0 +1,2 @@
+export function schoolVector(self,neighbors){let x=0,z=0,n=0;for(const other of neighbors){if(other===self||other.kind!==self.kind)continue;const dx=other.x-self.x,dz=other.z-self.z,d=Math.hypot(dx,dz);if(d<.001||d>8)continue;const k=d<1.5?-1/d:.12;x+=dx*k;z+=dz*k;n++;}return n?{x:x/n,z:z/n}:{x:0,z:0};}
+export function predatorDamage(distance,cooldown,dt){const remaining=Math.max(0,cooldown-dt);return distance<1.8&&remaining===0?{damage:2,cooldown:2}:{damage:0,cooldown:remaining};}
