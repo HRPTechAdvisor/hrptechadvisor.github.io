@@ -156,8 +156,13 @@ local function allowWorldPrompt(s)
 end
 local function performWork(player)
  local s=states[player]
- if not active(s) or not nearby(player,workPad.Position,12) or os.clock()-s.last<1 then return end
- s.last=os.clock()
+ if not active(s) then return end
+ local now=os.clock()
+ -- Throttle failed work attempts before character and distance inspection.
+ if now-(s.lastWorkAttempt or -10)<.25 then return end
+ s.lastWorkAttempt=now
+ if now-s.last<1 or not nearby(player,workPad.Position,12) then return end
+ s.last=now
  applySessionBonus(player,s)
  settleIncome(s,s.last)
  s.cash=math.min(1e12,s.cash+50)
