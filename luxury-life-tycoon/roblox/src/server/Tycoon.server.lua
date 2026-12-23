@@ -783,6 +783,8 @@ RunService.Heartbeat:Connect(function(dt)
  elseif occupant and (occupant.Parent~=player.Character or not occupant:IsDescendantOf(workspace) or not (occupant.Health>0 and occupant.Health<math.huge)) then
  occupant.Sit=false
  elseif occupant and occupant.SeatPart==seat and Players:GetPlayerFromCharacter(occupant.Parent)==player then
+ -- Ignore invalid heartbeat intervals before calculating vehicle transforms.
+ if dt~=dt or dt<=0 or dt==math.huge then continue end
  local step=math.min(dt,.05)
  -- Treat replicated driver controls as untrusted; never construct a non-finite CFrame.
  local steer,throttle=seat.SteerFloat,seat.ThrottleFloat
