@@ -916,7 +916,10 @@ for id,pos in ipairs(destinations) do
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  return
  end
- if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then return end
+ if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then
+ p:SetAttribute("DeliveryStatus","Route distance incomplete; continue travelling before delivering")
+ return
+ end
  s.delivery=nil;s.nextDelivery=now+5
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  local previousDeliveries=s.deliveries or 0
