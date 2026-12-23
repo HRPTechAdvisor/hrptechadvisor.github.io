@@ -390,7 +390,7 @@ end
 local function sampleTravel(route,position,now)
  local elapsed=now-route.lastSample
  -- Reject non-finite coordinates before bounds or distance calculations.
- if position.X~=position.X or position.Y~=position.Y or position.Z~=position.Z then return false end
+ if position.X~=position.X or position.Y~=position.Y or position.Z~=position.Z or math.abs(position.X)==math.huge or math.abs(position.Y)==math.huge or math.abs(position.Z)==math.huge then return false end
  -- Count horizontal progress only; jumping in place must not satisfy a route.
  local displacement=position-route.lastPosition
  local distance=displacement.Magnitude
@@ -400,6 +400,8 @@ local function sampleTravel(route,position,now)
  -- A long server stall must not grant an unlimited teleport allowance.
  if elapsed>5 then return false end
  local credit=route.movementCredit or 12
+ if credit~=credit or credit<0 or credit>12 then return false end
+ if route.travel~=route.travel or route.travel<0 or route.travel>7812 then return false end
  -- Reject non-finite samples before they can poison the accumulated route state.
  if elapsed~=elapsed or elapsed==math.huge or elapsed<0 or distance~=distance or distance==math.huge or distance>65*elapsed+credit then return false end
  route.movementCredit=math.min(12,credit+65*elapsed-distance)
