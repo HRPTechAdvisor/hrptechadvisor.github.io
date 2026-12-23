@@ -907,7 +907,11 @@ for id,pos in ipairs(destinations) do
  if not active(s) or not job or job.id~=id or job.character~=p.Character or now>=job.deadline or not nearby(p,pos,12) then return end
  local humanoid=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
  if not humanoid or not (humanoid.Health>0 and humanoid.Health<math.huge) then return end
- if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then return end
+ if now-job.start<math.max(2,(pos-depot.Position).Magnitude/65) then
+  job.distanceWarningUntil=now+6
+  p:SetAttribute("DeliveryStatus","Delivery too early; continue travelling")
+  return
+ end
  -- Require observed movement as well as elapsed time; endpoint proximity alone is insufficient.
  if job.invalidTravel then return end
  -- Count the final validated leg before checking the total distance.
