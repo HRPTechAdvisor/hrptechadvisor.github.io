@@ -786,6 +786,11 @@ RunService.Heartbeat:Connect(function(dt)
  -- Ignore invalid heartbeat intervals before calculating vehicle transforms.
  if dt~=dt or dt<=0 or dt==math.huge then continue end
  local step=math.min(dt,.05)
+ -- Recover cleanly if an externally removed vehicle or seat is still registered.
+ if not car.model:IsDescendantOf(workspace) or not seat:IsDescendantOf(car.model) then
+ removeCar(player)
+ continue
+ end
  -- Treat replicated driver controls as untrusted; never construct a non-finite CFrame.
  local steer,throttle=seat.SteerFloat,seat.ThrottleFloat
  if steer~=steer or throttle~=throttle or math.abs(steer)>1 or math.abs(throttle)>1 then continue end
