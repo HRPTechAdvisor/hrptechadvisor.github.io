@@ -1010,9 +1010,17 @@ remote.OnServerInvoke=function(p,action,id,...)
  if not active(s) then return nil end
  -- Bound malformed requests separately so they cannot bypass ingress throttling.
  local ingressNow=os.clock()
- local elapsed=math.max(0,ingressNow-(s.actionIngressTime or ingressNow))
+ local previous=s.actionIngressTime or ingressNow
+ local tokens=s.actionIngressTokens or 12
+ -- Fail closed on corrupted limiter state rather than allowing unlimited requests.
+ if type(previous)~="number" or not (previous>=0 and previous<=ingressNow) or type(tokens)~="number" or not (tokens>=0 and tokens<=12) then
  s.actionIngressTime=ingressNow
- s.actionIngressTokens=math.min(12,(s.actionIngressTokens or 12)+elapsed*10)
+ s.actionIngressTokens=0
+ return nil
+ end
+ local elapsed=ingressNow-previous
+ s.actionIngressTime=ingressNow
+ s.actionIngressTokens=math.min(12,tokens+elapsed*10)
  if s.actionIngressTokens<1 then return nil end
  s.actionIngressTokens-=1
  if select("#",...)~=0 then return nil end
