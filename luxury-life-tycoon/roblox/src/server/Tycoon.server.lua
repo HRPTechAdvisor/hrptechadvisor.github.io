@@ -59,6 +59,13 @@ local function settleIncome(s,now)
  for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3]*multipliers[businessLevel(s,id)] end
  -- Carry fractional currency, not fractional time, across ownership changes.
  local accrued=(s.incomeRemainder or 0)+rate*elapsed
+ -- Saturate before rounding so overflow cannot poison fractional carry.
+ if accrued>=1e12-s.cash then
+  s.cash=1e12
+  s.incomeRemainder=0
+  return
+ end
+ if not math.isfinite(accrued) or accrued<0 then return end
  local whole=math.floor(accrued)
  s.cash=math.min(1e12,s.cash+whole)
  s.incomeRemainder=s.cash<1e12 and accrued-whole or 0
