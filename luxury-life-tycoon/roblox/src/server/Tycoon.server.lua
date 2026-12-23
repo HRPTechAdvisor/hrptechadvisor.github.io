@@ -829,6 +829,8 @@ end
 -- Courier jobs: server-owned route and payout, no client-supplied rewards.
 local depot=part("Courier Depot",Vector3.new(-12,.3,8),Vector3.new(7,.5,7),Color3.fromRGB(230,170,55))
 local destinations={Vector3.new(18,.3,-65),Vector3.new(-18,.3,-30),Vector3.new(18,.3,65),Vector3.new(-18,.3,65),Vector3.new(18,.3,-30)}
+-- Distinct district names make courier destinations recognizable on mobile.
+local destinationNames={"North East Boulevard","West Market","South East Boulevard","South West Boulevard","East Market"}
 local function jobPrompt(pad,action,object)
  local prompt=Instance.new("ProximityPrompt")
  prompt.ActionText=action;prompt.ObjectText=object;prompt.MaxActivationDistance=9;prompt.HoldDuration=.5;prompt.Parent=pad
@@ -886,14 +888,16 @@ jobPrompt(depot,"Accept delivery","Courier Depot").Triggered:Connect(function(p)
  end
  s.lastDeliveryStop=id
  s.delivery={id=id,start=now,deadline=now+120,character=p.Character,lastPosition=p.Character:GetPivot().Position,lastSample=now,travel=0}
- p:SetAttribute("DeliveryStatus","Deliver to stop "..id.." (120s)")
+ p:SetAttribute("DeliveryStatus","Deliver to "..destinationNames[id].." (120s)")
  p:SetAttribute("DeliveryDeadline",workspace:GetServerTimeNow()+120)
  p:SetAttribute("DeliveryTargetPosition",destinations[id])
  p:SetAttribute("DeliveryTarget",id)
 end)
 for id,pos in ipairs(destinations) do
  local pad=part("Courier Stop "..id,pos,Vector3.new(6,.5,6),Color3.fromRGB(70,190,220))
- jobPrompt(pad,"Deliver parcel","Courier Stop "..id).Triggered:Connect(function(p)
+ local marker=Instance.new("BillboardGui");marker.Name="CourierDistrict";marker.Size=UDim2.fromOffset(160,36);marker.StudsOffset=Vector3.new(0,3,0);marker.MaxDistance=45;marker.Parent=pad
+ local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundColor3=Color3.fromRGB(20,35,48);label.BackgroundTransparency=.15;label.TextColor3=Color3.fromRGB(255,255,255);label.TextScaled=true;label.Text=destinationNames[id];label.Parent=marker
+ jobPrompt(pad,"Deliver parcel",destinationNames[id]).Triggered:Connect(function(p)
  local s=states[p]
  if not allowCareerAttempt(s) then return end
  local job=s and s.delivery
@@ -945,7 +949,7 @@ task.spawn(function()
  p:SetAttribute("DeliveryStatus","Delivery cancelled: route interrupted")
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
- p:SetAttribute("DeliveryStatus",string.format("Deliver to stop %d (%ds)",job.id,math.ceil(job.deadline-now)))
+ p:SetAttribute("DeliveryStatus",string.format("Deliver to %s (%ds)",destinationNames[job.id],math.ceil(job.deadline-now)))
  end
  end
  end
