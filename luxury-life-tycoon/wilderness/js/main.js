@@ -534,9 +534,45 @@ function hrpMarineStrike(dt,input){hrpMarineStrikeCooldown=Math.max(0,hrpMarineS
 let hrpSchoolSnapshot=[];const hrpMarinePlayerPos=new THREE.Vector3();let hrpMarineWorld=null;
 function hrpMarineWater(w,x,y,z){return oceanRealm(x,z)&&w.loaded(Math.floor(x),Math.floor(z))&&w.getBlock(Math.floor(x),Math.floor(y),Math.floor(z))===B.WATER;}
 function hrpMarineSim(f,n,p,w,dt){let q=f.swim;if(!q||Math.hypot(q.x-p.x,q.z-p.z)>75){const a=n*2.39996,r=6+n%16*2.5,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(!w.loaded(Math.floor(x),Math.floor(z))){f.g.visible=false;return;}const y=Math.min(SEA-2,Math.max(w.gen.column(Math.floor(x),Math.floor(z)).h+2,p.eyeY+Math.sin(n)*5));if(!hrpMarineWater(w,x,y,z)){f.g.visible=false;return;}q=f.swim={x,y,z,heading:a,homeX:x,homeZ:z};}const distance=Math.hypot(q.x-p.x,q.y-p.eyeY,q.z-p.z),intent=marineIntent(f.kind,distance);let heading=q.heading+Math.sin(oceanTime*.25+f.phase)*.5*dt;if(Math.hypot(q.x-q.homeX,q.z-q.homeZ)>15)heading=Math.atan2(q.homeZ-q.z,q.homeX-q.x);if(f.kind===7&&distance<12&&distance>1.1)heading=Math.atan2(p.z-q.z,p.x-q.x);else if(intent.mode==='pursue'||intent.mode==='inspect')heading=Math.atan2(p.z-q.z,p.x-q.x);else if(intent.mode==='escape')heading=Math.atan2(q.z-p.z,q.x-p.x);if(intent.mode==='cruise'&&f.kind<2){const flock=schoolVector({kind:f.kind,x:q.x,z:q.z},hrpSchoolSnapshot);heading=Math.atan2(Math.sin(heading)+flock.z,Math.cos(heading)+flock.x);} heading=turnToward(q.heading,heading,2.5*dt);const flow=currentAt(q.x,q.z,oceanTime),x=q.x+(Math.cos(heading)*intent.speed+flow.x)*dt,z=q.z+(Math.sin(heading)*intent.speed+flow.z)*dt,y=q.y+(f.kind===7&&distance<12?Math.max(-1.4,Math.min(1.4,p.eyeY-q.y)):Math.sin(oceanTime*.8+f.phase)*.35)*dt;if(hrpMarineWater(w,x,y,z)){q.x=x;q.y=y;q.z=z;q.heading=heading;}else q.heading+=2*dt;f.g.visible=hrpMarineWater(w,q.x,q.y,q.z);f.g.position.set(q.x,q.y,q.z);f.g.rotation.y=-q.heading;f.g.rotation.z=Math.sin(oceanTime*1.8+f.phase)*.06;}
+// Renewable oxygen caches: shared geometry, bounded streamed pool and world-local cooldowns.
+const airCachePool=[], airCacheCooldowns=new Map();
+let airCacheWorld=null, airCacheClock=0;
+const airBoxGeo=new THREE.BoxGeometry(1,1,1), airBubbleGeo=new THREE.SphereGeometry(.23,12,8);
+const airShell=new THREE.MeshStandardMaterial({color:0x164b68,metalness:.65,roughness:.35});
+const airTrim=new THREE.MeshBasicMaterial({color:0x70fff0});
+const airBubbleMat=new THREE.MeshBasicMaterial({color:0xa5faff,transparent:true,opacity:.65,depthWrite:false});
+for(let i=0;i<75;i++){
+ const g=new THREE.Group(), chest=new THREE.Mesh(airBoxGeo,airShell);
+ chest.scale.set(.85,.55,.65);g.add(chest);
+ const lid=new THREE.Mesh(airBoxGeo,airTrim);lid.scale.set(.9,.09,.7);lid.position.y=.32;g.add(lid);
+ const bubble=new THREE.Mesh(airBubbleGeo,airBubbleMat);bubble.position.y=.85;g.add(bubble);
+ g.visible=false;seaGroup.add(g);airCachePool.push({g,bubble});
+}
+function updateAirCaches(p,w,dt){
+ if(airCacheWorld!==w){airCacheWorld=w;airCacheCooldowns.clear();airCacheClock=0;}
+ airCacheClock+=dt;
+ for(const [key,until] of airCacheCooldowns)if(until<=airCacheClock)airCacheCooldowns.delete(key);
+ const sx=Math.floor(p.x/8),sz=Math.floor(p.z/8);let n=0;
+ for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let layer=0;layer<3;layer++){
+  const cache=airCachePool[n++],x=(sx+dx)*8+4,z=(sz+dz)*8+4;
+  cache.g.visible=false;
+  if(!oceanRealm(x,z)||!w.loaded(x,z))continue;
+  const floor=w.gen.column(x,z).h;
+  const y=layer===0?floor+2:layer===1?Math.max(floor+3,SEA-12):SEA-5;
+  if(y>=SEA-1||!hrpMarineWater(w,x,y,z))continue;
+  const key=x+':'+z+':'+layer;
+  if(airCacheCooldowns.has(key))continue;
+  cache.g.position.set(x,y,z);cache.g.visible=true;
+  cache.bubble.position.y=.85+(oceanMotion.matches?0:Math.sin(airCacheClock*3+n)*.22);
+  if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-x,p.eyeY-y,p.z-z)<2.2){
+   p.air=30;airCacheCooldowns.set(key,airCacheClock+30);cache.g.visible=false;
+   ui.toast('Oxygen cache collected · AIR 100%');
+  }
+ }
+}
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);updateOceanTelemetry(p,dt,inside);hrpOceanSurveyControls(p,w,inside);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
- diveNav.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
+ diveNav.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateAirCaches(p,w,dt);updateWrecks(p,w);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
  hrpSchoolSnapshot=marine.filter(f=>f.swim&&!(f.deadUntil>oceanTime)).map(f=>({kind:f.kind,x:f.swim.x,z:f.swim.z}));
  for(let n=0;n<marine.length;n++){const f=marine[n];if(f.deadUntil>oceanTime){f.g.visible=false;continue;}if(f.deadUntil){f.deadUntil=0;f.hp=undefined;f.swim=null;}hrpMarineSim(f,n,p,w,dt);if(!f.g.visible)continue;const d=f.g.position.distanceTo(hrpMarinePlayerPos);if(f.kind===7&&d<10&&oceanTime>(f.warningAt||0)){f.warningAt=oceanTime+12;ui.toast('Predator nearby — keep your distance');}if(f.kind===7&&!p.dead&&!p.creative){const hit=predatorDamage(d,f.biteCooldown||0,dt);f.biteCooldown=hit.cooldown;if(hit.damage){p.hurt(hit.damage,f.g.position.x,f.g.position.z);ui.toast('Marine predator attack');}}if(d<12&&!oceanJournal.has(f.kind)){oceanJournal.add(f.kind);marineProgress.value=oceanJournal.size;try{localStorage.setItem('wilderness_marine_v1',JSON.stringify([...oceanJournal]));}catch{}oceanJournalLabel.textContent='Marine journal · '+oceanJournal.size+' / 8 · '+marineNames[f.kind];}f.tail.rotation.y=Math.sin(oceanTime*(3+f.kind*.6)+f.phase)*(.25+(f.kind%3)*.12);for(let j=0;j<f.limbs.length;j++)f.limbs[j].rotation.x=Math.sin(oceanTime*2+j*.7)*.4;}
 }
