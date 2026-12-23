@@ -56,7 +56,14 @@ local function settleIncome(s,now)
  local elapsed=now-previous
  s.incomeClock=now
  local rate=0
- for id in pairs(s.owned) do rate+=catalog[tonumber(id)][3]*multipliers[businessLevel(s,id)] end
+ for id,owned in pairs(s.owned) do
+  -- Ignore malformed ownership entries rather than terminating the income loop.
+  local item=catalog[tonumber(id)]
+  local multiplier=multipliers[businessLevel(s,id)]
+  if owned==true and item and multiplier then
+   rate+=item[3]*multiplier
+  end
+ end
  -- Carry fractional currency, not fractional time, across ownership changes.
  local accrued=(s.incomeRemainder or 0)+rate*elapsed
  -- Saturate before rounding so overflow cannot poison fractional carry.
