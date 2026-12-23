@@ -982,6 +982,8 @@ remote.OnServerInvoke=function(p,action,id)
  s.actionIngressTokens-=1
  -- Reject unknown actions before consuming the shared action cooldown.
  if typeof(action)~="string" or (action~="work" and action~="buy" and action~="status") then return nil end
+ -- Reject extraneous payloads on no-argument actions; avoid accepting arbitrary tables.
+ if action~="buy" and id~=nil then return nil end
  if action=="buy" and (typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0) then return nil end
  if os.clock()-s.request<0.15 then return nil end
  s.request=os.clock()
