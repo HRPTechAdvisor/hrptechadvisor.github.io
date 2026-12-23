@@ -52,7 +52,7 @@ local function settleIncome(s,now)
  -- Status handlers can pass a timestamp captured before another settlement.
  -- Never rewind the income clock: doing so would credit the same interval twice.
  local previous=s.incomeClock or now
- if now<=previous then return end
+ if not math.isfinite(now) or not math.isfinite(previous) or now<=previous then return end
  local elapsed=now-previous
  s.incomeClock=now
  local rate=0
