@@ -956,13 +956,14 @@ end)
 -- Read-only asynchronous portfolio endpoint; legacy actions remain compatible.
 local statusRemote=Instance.new("RemoteEvent")
 statusRemote.Name="TycoonStatus"
-statusRemote.OnServerEvent:Connect(function(p,token)
+statusRemote.OnServerEvent:Connect(function(p,token,...)
  local s=states[p]
  if not active(s) then return end
  local now=os.clock()
  -- Limit all status ingress, including malformed tokens, independently of gameplay actions.
  if now-(s.lastStatusRequest or -10)<.75 then return end
  s.lastStatusRequest=now
+ if select("#",...)~=0 then return end
  if typeof(token)~="number" or token~=token or token<1 or token>9e15 or token%1~=0 then return end
  applySessionBonus(p,s)
  settleIncome(s,now)
@@ -970,7 +971,7 @@ statusRemote.OnServerEvent:Connect(function(p,token)
 end)
 statusRemote.Parent=ReplicatedStorage
 
-remote.OnServerInvoke=function(p,action,id)
+remote.OnServerInvoke=function(p,action,id,...)
  local s=states[p]
  if not active(s) then return nil end
  -- Bound malformed requests separately so they cannot bypass ingress throttling.
@@ -980,6 +981,7 @@ remote.OnServerInvoke=function(p,action,id)
  s.actionIngressTokens=math.min(12,(s.actionIngressTokens or 12)+elapsed*10)
  if s.actionIngressTokens<1 then return nil end
  s.actionIngressTokens-=1
+ if select("#",...)~=0 then return nil end
  -- Reject unknown actions before consuming the shared action cooldown.
  if typeof(action)~="string" or (action~="work" and action~="buy" and action~="status") then return nil end
  -- Reject extraneous payloads on no-argument actions; avoid accepting arbitrary tables.
