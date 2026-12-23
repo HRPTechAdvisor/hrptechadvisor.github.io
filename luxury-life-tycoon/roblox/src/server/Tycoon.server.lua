@@ -71,12 +71,20 @@ local function purchase(p,s,id)
  s.lastPurchaseAttempt=now
  if typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0 then return false end
  local item=catalog[id]
- if not item or not locations[id] or not nearby(p,locations[id],12) or s.owned[tostring(id)] then return false end
+ if not item or not locations[id] or not nearby(p,locations[id],12) then return false end
+ if s.owned[tostring(id)] then
+  p:SetAttribute("BusinessStatus",item[1].." already owned")
+  return false
+ end
  applySessionBonus(p,s)
  settleIncome(s,os.clock())
- if s.cash<item[2] then return false end
+ if s.cash<item[2] then
+  p:SetAttribute("BusinessStatus",string.format("%s requires $%d more",item[1],math.ceil(item[2]-s.cash)))
+  return false
+ end
  s.cash-=item[2]
  s.owned[tostring(id)]=true
+ p:SetAttribute("BusinessStatus",item[1].." purchased")
  return true
 end
 local function upgradeBusiness(p,id,pos)
