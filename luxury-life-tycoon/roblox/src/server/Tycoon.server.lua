@@ -917,7 +917,8 @@ for id,pos in ipairs(destinations) do
  return
  end
  if job.travel < math.max(0,(pos-depot.Position).Magnitude-24) then
- p:SetAttribute("DeliveryStatus","Route distance incomplete; continue travelling before delivering")
+ job.distanceWarningUntil=now+6
+  p:SetAttribute("DeliveryStatus","Route distance incomplete; continue travelling before delivering")
  return
  end
  s.delivery=nil;s.nextDelivery=now+5
@@ -952,7 +953,12 @@ task.spawn(function()
  p:SetAttribute("DeliveryStatus","Delivery cancelled: route interrupted")
  p:SetAttribute("DeliveryDeadline",nil);p:SetAttribute("DeliveryTargetPosition",nil);p:SetAttribute("DeliveryTarget",nil)
  else
- p:SetAttribute("DeliveryStatus",string.format("Deliver to %s (%ds)",destinationNames[job.id],math.ceil(job.deadline-now)))
+ local remaining=math.ceil(job.deadline-now)
+  if now<(job.distanceWarningUntil or 0) then
+   p:SetAttribute("DeliveryStatus",string.format("Keep travelling: %s (%ds)",destinationNames[job.id],remaining))
+  else
+   p:SetAttribute("DeliveryStatus",string.format("Deliver to %s (%ds)",destinationNames[job.id],remaining))
+  end
  end
  end
  end
