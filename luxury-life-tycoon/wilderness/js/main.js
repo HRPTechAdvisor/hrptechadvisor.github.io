@@ -280,8 +280,9 @@ const IDX_KEY = 'vc_index_v1'; let currentId = null;
 function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); } catch (e) {} }
 function loadIndex() {
   let a = []; try { a = JSON.parse(localStorage.getItem(IDX_KEY) || '[]'); } catch (e) {}
+  if(!Array.isArray(a))a=[];a=a.filter(w=>w&&typeof w.id==='string');
   try { const old = localStorage.getItem(SAVE_KEY); if (old) { localStorage.setItem('llt_wilderness_world_legacy', old); localStorage.removeItem(SAVE_KEY); if (!a.some((w) => w.id === 'legacy')) a.push({ id: 'legacy', name: 'Old World', date: Date.now(), mode: 's' }); saveIndex(a); } } catch (e) {}
-  return a.filter((w) => localStorage.getItem('llt_wilderness_world_' + w.id));
+  return (Array.isArray(a)?a:[]).filter(w=>w&&typeof w.id==='string'&&localStorage.getItem('llt_wilderness_world_'+w.id));
 }
 function renderWorlds() {
   const el = $('worldlist'), list = loadIndex().sort((a, b) => b.date - a.date);
@@ -317,11 +318,11 @@ window.addEventListener('beforeunload', () => { if (game.state === 'play') saveG
 let currentName = 'World', basePlayed = 0;
 function startGame(cont, id) {
   let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
-  if (cont && !save) return;
+  if(cont&&(!save||typeof save!=='object'||!Number.isFinite(save.seed)||!save.player||!Array.isArray(save.player.inv))){ui.toast('World save is invalid; original data preserved');return;}
   frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
   const seedStr = $('mSeed').value.trim();
   let seed = save ? save.seed : (seedStr ? (/^-?\d+$/.test(seedStr) ? parseInt(seedStr, 10) : [...seedStr].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7)) : Math.floor(Math.random() * 1e9));
-  if (save) { settings.mode = save.mode; settings.diff = save.diff; currentId = id; basePlayed = save.played || 0; const m = loadIndex().find((w) => w.id === id); currentName = m ? m.name : 'World'; }
+  if (save) { settings.mode = save.mode==='c'?'c':'s'; settings.diff = [0,1,2].includes(save.diff)?save.diff:1; currentId = id; basePlayed = save.played || 0; const m = loadIndex().find((w) => w.id === id); currentName = m ? m.name : 'World'; }
   else { basePlayed = 0; currentId = 'w' + Date.now().toString(36); const n = loadIndex().length + 1; currentName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : 'World ' + n; }
   game.difficulty = [0, 1, 1.5][settings.diff];
   if (touchMode) { try { document.documentElement.requestFullscreen && Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
@@ -334,8 +335,8 @@ function startGame(cont, id) {
     if (c.loot) for (const l of c.loot) { const k = l.x + ',' + l.y + ',' + l.z; if (ui.containers.has(k)) continue; const slots = new Array(27).fill(null); for (const it of l.items.slice(0,27)) { let i = Math.floor(Math.random() * 27); while (slots[i]) i = (i + 1) % 27; slots[i] = { id: it.id, n: it.n }; } ui.containers.set(k, { type: 'chest', slots }); }
     if (!c.spawns) return; for (const s of c.spawns) if (game.mobs.length < 60) game.mobs.push(new Mob(game, s.kind, s.x, s.y, s.z)); };
   if (save) {
-    for (const k in save.edits) { const a = save.edits[k], m = new Map(); for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); world.edits.set(+k, m); }
-    ui.restore(save.containers); Object.assign(player, save.player); player.inv = save.player.inv; game.env.tod = save.tod; game.adv = new Set(save.adv || []);
+    for (const k in save.edits) { const a = save.edits[k], m = new Map(); if(!Array.isArray(a)||!Number.isFinite(+k))continue; for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); world.edits.set(+k, m); }
+    ui.restore(save.containers); Object.assign(player, save.player); player.inv = save.player.inv; game.env.tod = Number.isFinite(save.tod)?save.tod:.05; game.adv = new Set(Array.isArray(save.adv)?save.adv:[]);
   } else {
     const sp = world.gen.findSpawn(); player.x = sp.x; player.y = sp.y; player.z = sp.z; player.spawn = { x: sp.x, y: sp.y, z: sp.z };
     game.env.tod = 0.05;
@@ -628,7 +629,7 @@ let qualityClock=0,qualityFrames=0,qualityStart=0;
 function frame(now) {
  if(game.state==='play'&&!game.paused){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<35?Math.max(.75,ratio-.15):fps>57?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
   requestAnimationFrame(frame);
-  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let dt = Math.max(0,Math.min(0.05, (now - last) / 1000)); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
   if (game.state === 'menu') { hyperTime=0;hyperButton.style.display='none';hyperFX.style.display='none';orbit.update(0,input); sky.clouds.visible=true; menuFrame(dt); return; }
   if (game.state !== 'play') { return; }
