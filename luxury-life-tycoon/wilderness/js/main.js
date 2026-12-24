@@ -537,7 +537,8 @@ function hrpMarineSim(f,n,p,w,dt){let q=f.swim;if(!q||Math.hypot(q.x-p.x,q.z-p.z
 // Renewable oxygen caches: shared geometry, bounded streamed pool and world-local cooldowns.
 const airCacheGroup=new THREE.Group();scene.add(airCacheGroup);airCacheGroup.visible=false;
 const airCachePool=[], airCacheCooldowns=new Map();
-let airCacheWorld=null, airCacheClock=0;
+let airCacheWorld=null, airCacheClock=0, nearestAir=null;
+const airNav=document.createElement('div');airNav.className='ocean-nav';airNav.setAttribute('role','status');
 const airBoxGeo=new THREE.BoxGeometry(1,1,1), airBubbleGeo=new THREE.SphereGeometry(.38,12,8);
 const airShell=new THREE.MeshStandardMaterial({color:0x164b68,metalness:.65,roughness:.35});
 const airTrim=new THREE.MeshBasicMaterial({color:0x70fff0});
@@ -551,7 +552,7 @@ for(let i=0;i<75;i++){
 }
 function updateAirCaches(p,w,dt){
  if(airCacheWorld!==w){airCacheWorld=w;airCacheCooldowns.clear();airCacheClock=0;}
- airCacheClock+=dt;
+ airCacheClock+=dt;nearestAir=null;
  for(const [key,until] of airCacheCooldowns)if(until<=airCacheClock)airCacheCooldowns.delete(key);
  const sx=Math.floor(p.x/6),sz=Math.floor(p.z/6);let n=0;
  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let layer=0;layer<3;layer++){
@@ -569,6 +570,7 @@ function updateAirCaches(p,w,dt){
   const base=chestMode?.45:0;
   cache.bubble.position.y=base+(w.getBlock(bx,Math.floor(y+.5+base+rise),bz)===B.WATER?rise:0);
   cache.bubble.scale.setScalar(.85+phase*.3);
+  const ax=bx+.5-p.x,ay=y+.5+cache.bubble.position.y-p.eyeY,az=bz+.5-p.z,dist=Math.hypot(ax,ay,az);if(!nearestAir||dist<nearestAir.dist)nearestAir={dist,ax,ay,az};
   for(let j=0;j<cache.trail.length;j++){const mote=cache.trail[j],h=((phase+j*.37)%1)*1.3; mote.position.set(j===0?-.18:.18,h,0);mote.visible=!oceanMotion.matches&&w.getBlock(bx,Math.floor(y+.5+h),bz)===B.WATER;}
   if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5-cache.bubble.position.y,p.z-bz-.5)<1.8){
    p.air=30;airCacheCooldowns.set(key,airCacheClock+18);cache.g.visible=false;
@@ -585,7 +587,7 @@ function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);up
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
 setInterval(fieldStatus,200);
 window.addEventListener('orientationchange',()=>{fieldBody.hidden=true;fieldScroll.hidden=true;fieldToggle.setAttribute('aria-expanded','false');requestAnimationFrame(resize);});
-const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter,diveNav,wreckStatus,oceanTelemetry);document.body.append(diveHUD);
+const diveHUD=document.createElement('div');diveHUD.id='dive-hud';diveHUD.hidden=true;const diveDepth=document.createElement('strong'),diveAir=document.createElement('span'),diveMeter=document.createElement('div'),diveFill=document.createElement('i');diveMeter.append(diveFill);diveHUD.append(diveDepth,diveAir,diveMeter,airNav,diveNav,wreckStatus,oceanTelemetry);document.body.append(diveHUD);
 function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); handCam.aspect = w / h; handCam.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 
@@ -644,7 +646,7 @@ function frame(now) {
   orbit.update(active ? dt : 0, input);
   airCacheGroup.visible=!!(active&&!orbit.active&&game.world&&player.headWater&&!player.dead);if(airCacheGroup.visible)updateAirCaches(player,game.world,dt);if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;seaSun.visible=seaLight.visible=seaGroup.visible;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';diveFill.style.background=player.air<=6?'#ff5252':player.air<=12?'#ffbf47':'';}
+  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';diveFill.style.background=player.air<=6?'#ff5252':player.air<=12?'#ffbf47':'';airNav.hidden=player.air>18; if(!airNav.hidden){const a=nearestAir;let label='AIR LOW · Search for bubbles or ascend';if(a){const angle=Math.atan2(-a.ax,-a.az)-player.yaw,turn=Math.atan2(Math.sin(angle),Math.cos(angle));label='AIR '+Math.ceil(a.dist)+' m · '+(Math.abs(turn)<.4?'Ahead':turn>0?'Turn left':'Turn right')+(a.ay>1?' · Above':a.ay< -1?' · Below':'');}if(airNav.textContent!==label)airNav.textContent=label;}}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
