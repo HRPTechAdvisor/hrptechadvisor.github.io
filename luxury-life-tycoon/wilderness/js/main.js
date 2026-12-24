@@ -10,7 +10,7 @@ import { Sound } from './audio.js';
 import { Player } from './player.js?v=abyss101';
 import { UI } from './ui.js?v=inventory102';
 import { Mob } from './mobs.js?v=native102';
-import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
+import { ItemEntity, FallingBlock, PrimedTNT, disposeEntityMesh } from './entities.js?v=103';
 import { Weather } from './weather.js';
 import { initTouch } from './touch.js?v=mobile69';
 
@@ -246,7 +246,7 @@ handScene.add(arm); arm.visible = false;
 function updateHeldMesh() {
   const s = player.held(), id = s ? s.id : -1;
   if (id === hand.id) return; hand.id = id; hand.equip = 0.6;
-  if (hand.mesh) { hand.group.remove(hand.mesh); hand.mesh = null; }
+  if (hand.mesh) { disposeEntityMesh(hand.mesh); hand.mesh = null; }
   if (id < 0) { arm.visible = true; return; }
   arm.visible = false;
   const isBlock = id < 256 && B.BLOCKS[id] && B.SHAPE[id] !== 1 && B.SHAPE[id] !== 2;
