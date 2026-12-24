@@ -81,7 +81,12 @@ end
 local function purchase(p,s,id)
  if not active(s) then return false end
  local now=os.clock()
- if now-(s.lastPurchaseAttempt or -10)<.25 then return false end
+ local last=s.lastPurchaseAttempt or -10
+ if typeof(last)~="number" or not math.isfinite(last) or last>now then
+  s.lastPurchaseAttempt=now
+  return false
+ end
+ if now-last<.25 then return false end
  s.lastPurchaseAttempt=now
  if typeof(id)~="number" or id~=id or id<1 or id>#catalog or id%1~=0 then return false end
  local item=catalog[id]
@@ -105,7 +110,12 @@ local function upgradeBusiness(p,id,pos)
  local s=states[p]
  if not active(s) then return end
  local now=os.clock()
- if now-(s.lastUpgradeAttempt or -10)<.5 then return end
+ local last=s.lastUpgradeAttempt or -10
+ if typeof(last)~="number" or not math.isfinite(last) or last>now then
+  s.lastUpgradeAttempt=now
+  return
+ end
+ if now-last<.5 then return end
  s.lastUpgradeAttempt=now
  if typeof(id)~="number" or id~=id or id<1 or id>4 or id%1~=0 or not s.owned[tostring(id)] or not nearby(p,pos,10) then return end
  local level=businessLevel(s,id)
