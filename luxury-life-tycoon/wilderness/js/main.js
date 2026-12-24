@@ -625,9 +625,9 @@ function menuFrame(dt) {
   renderer.info.reset(); renderer.clear(); renderer.render(scene, camera);
 }
 function disposeMenuWorld() { if (menuWorld) { for (const [k, c] of [...menuWorld.chunks]) menuWorld.unload(k, c); menuWorld = null; } }
-let qualityClock=0,qualityFrames=0,qualityStart=0;const compactAlive=a=>{let n=0;for(let i=0;i<a.length;i++)if(!a[i].dead)a[n++]=a[i];a.length=n;};
+let qualityClock=0,qualityFrames=0,qualityStart=0;let ultraRender=false;const qualityButton=document.createElement('button');qualityButton.className='field-item';qualityButton.textContent='Graphics · Adaptive';fieldBody.append(qualityButton);qualityButton.onclick=()=>{ultraRender=!ultraRender;qualityButton.textContent=ultraRender?'Graphics · Ultra adaptive':'Graphics · Adaptive';qualityStart=0;qualityFrames=0;ui.toast(ultraRender?'Ultra quality enabled; resolution adapts to performance':'Balanced quality enabled');};const compactAlive=a=>{let n=0;for(let i=0;i<a.length;i++)if(!a[i].dead)a[n++]=a[i];a.length=n;};
 function frame(now) {
- if(game.state==='play'&&!game.paused&&!document.hidden){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<40?Math.max(.65,ratio-.15):fps>58?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
+ if(game.state==='play'&&!game.paused&&!document.hidden){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=ultraRender?Math.max(.65,Math.min(7680/Math.max(1,innerWidth),4320/Math.max(1,innerHeight),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight),4)):touchMode?1.25:1.75;const next=Math.min(cap,fps<40?Math.max(.65,ratio-.15):fps>58?Math.min(cap,ratio+.05):ratio);if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
   requestAnimationFrame(frame);
   let dt = Math.max(0,Math.min(0.05, (now - last) / 1000)); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
