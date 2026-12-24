@@ -438,6 +438,8 @@ for (let k = 0; k < 4; k++) for (let t = 0; t < 4; t++) {
     kind: k, tierIdx: t,
   });
 }
+export const ABYSS_BLADE=324;
+item(ABYSS_BLADE,'Abyss Blade',{stack:1,tool:{type:'sword',tier:3,speed:8,dur:1800,dmg:9},kind:3,tierIdx:3});
 export const itemName = (id) => (ITEMS[id] ? ITEMS[id].name : '?');
 export const SMELT = new Map([
   [IRON_ORE, IRON_INGOT], [GOLD_ORE, GOLD_INGOT], [SAND, GLASS], [COBBLE, STONE], [LOG, COAL], [BIRCH_LOG, COAL], [SPRUCE_LOG, COAL],
@@ -584,6 +586,7 @@ function outlineBuf(buf) {
   }
   return out;
 }
+function drawAbyssBlade(){const b=newBuf();bline(b,4,11,13,2,hex('#713bce'),2);bline(b,5,10,13,2,hex('#71f8ff'));bline(b,4,8,8,12,hex('#ffd166'),1);bline(b,2,14,4,12,hex('#40315f'),1);return outlineBuf(b);}
 function drawToolBuf(k, t) {
   const buf = newBuf(), T = TIERS[t], m = hex(T.mat), d = hex(T.dark), h = hex('#7a5a2e'), hd = hex('#54391a');
   if (k === 3) { // sword
@@ -653,7 +656,7 @@ export function itemIcon(id) {
   else {
     const c = document.createElement('canvas'); c.width = c.height = 16;
     const ctx = c.getContext('2d'); const im = ctx.createImageData(16, 16);
-    const buf = it && it.tool ? drawToolBuf(it.kind, it.tierIdx) : it && it.armor ? drawArmorBuf(it.armor.slot, it.armor.tier) : drawItemBuf(id);
+    const buf = id===ABYSS_BLADE?drawAbyssBlade():it && it.tool ? drawToolBuf(it.kind, it.tierIdx) : it && it.armor ? drawArmorBuf(it.armor.slot, it.armor.tier) : drawItemBuf(id);
     im.data.set(buf); ctx.putImageData(im, 0, 0);
     canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
     const c2 = canvas.getContext('2d'); c2.imageSmoothingEnabled = false; c2.drawImage(c, 0, 0, 32, 32);
