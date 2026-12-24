@@ -538,7 +538,7 @@ function hrpMarineSim(f,n,p,w,dt){let q=f.swim;if(!q||Math.hypot(q.x-p.x,q.z-p.z
 const airCacheGroup=new THREE.Group();scene.add(airCacheGroup);airCacheGroup.visible=false;
 const airCachePool=[], airCacheCooldowns=new Map();
 let airCacheWorld=null, airCacheClock=0;
-const airBoxGeo=new THREE.BoxGeometry(1,1,1), airBubbleGeo=new THREE.SphereGeometry(.23,12,8);
+const airBoxGeo=new THREE.BoxGeometry(1,1,1), airBubbleGeo=new THREE.SphereGeometry(.38,12,8);
 const airShell=new THREE.MeshStandardMaterial({color:0x164b68,metalness:.65,roughness:.35});
 const airTrim=new THREE.MeshBasicMaterial({color:0x70fff0});
 const airBubbleMat=new THREE.MeshBasicMaterial({color:0xa5faff,transparent:true,opacity:.65,depthWrite:false});
@@ -547,26 +547,28 @@ for(let i=0;i<75;i++){
  chest.scale.set(.85,.55,.65);g.add(chest);
  const lid=new THREE.Mesh(airBoxGeo,airTrim);lid.scale.set(.9,.09,.7);lid.position.y=.32;g.add(lid);
  const bubble=new THREE.Mesh(airBubbleGeo,airBubbleMat);bubble.position.y=.85;g.add(bubble);
- g.visible=false;airCacheGroup.add(g);airCachePool.push({g,bubble});
+ g.visible=false;airCacheGroup.add(g);airCachePool.push({g,bubble,chest,lid});
 }
 function updateAirCaches(p,w,dt){
  if(airCacheWorld!==w){airCacheWorld=w;airCacheCooldowns.clear();airCacheClock=0;}
  airCacheClock+=dt;
  for(const [key,until] of airCacheCooldowns)if(until<=airCacheClock)airCacheCooldowns.delete(key);
- const sx=Math.floor(p.x/4),sz=Math.floor(p.z/4);let n=0;
+ const sx=Math.floor(p.x/2),sz=Math.floor(p.z/2);let n=0;
  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let layer=0;layer<3;layer++){
-  const cache=airCachePool[n++],x=(sx+dx)*4+2,z=(sz+dz)*4+2;
+  const cache=airCachePool[n++],x=(sx+dx)*2,z=(sz+dz)*2;
   cache.g.visible=false;
   if(!w.loaded(x,z))continue;
-  const y=Math.floor(p.eyeY/4)*4+2+(layer-1)*4;
-  if(w.getBlock(x,y,z)!==B.WATER)continue;
-  const key=x+':'+y+':'+z;
+  let y=Math.floor(p.eyeY/2)*2+(layer-1)*2;
+  let bx=x,bz=z;
+  if(w.getBlock(bx,y,bz)!==B.WATER){let found=false;for(let oy=0;oy<=1&&!found;oy++)for(let oz=0;oz<=1&&!found;oz++)for(let ox=0;ox<=1&&!found;ox++){if(w.loaded(x+ox,z+oz)&&w.getBlock(x+ox,y+oy,z+oz)===B.WATER){bx=x+ox;bz=z+oz;y+=oy;found=true;}}if(!found)continue;}
+  const key=bx+':'+y+':'+bz;
   if(airCacheCooldowns.has(key))continue;
-  cache.g.position.set(x,y,z);cache.g.visible=true;
-  cache.bubble.position.y=.85+(oceanMotion.matches?0:Math.sin(airCacheClock*3+n)*.22);
-  if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-x,p.eyeY-y,p.z-z)<2.2){
-   p.air=30;airCacheCooldowns.set(key,airCacheClock+30);cache.g.visible=false;
-   ui.toast('Oxygen cache collected · AIR 100%');
+  const chestMode=(Math.abs(bx*31+y*17+bz*13)%7===0);cache.chest.visible=cache.lid.visible=chestMode;
+  cache.g.position.set(bx+.5,y+.5,bz+.5);cache.g.visible=true;
+  cache.bubble.position.y=(chestMode?.45:0)+(oceanMotion.matches?0:Math.sin(airCacheClock*3+n)*.12);
+  if(!p.dead&&p.headWater&&p.air<24&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5,p.z-bz-.5)<1.8){
+   p.air=30;airCacheCooldowns.set(key,airCacheClock+8);cache.g.visible=false;
+   ui.toast('Air collected · OXYGEN 100%');
   }
  }
 }
