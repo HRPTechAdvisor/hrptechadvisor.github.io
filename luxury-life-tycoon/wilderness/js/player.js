@@ -84,20 +84,20 @@ export class Player {
     let speed = 4.3;
     if (this.sprinting) speed = 6.5; if (this.sneaking) speed = 1.6;
     if (this.flying) speed = this.sprinting ? 20 : 10.5;
-    if (this.inWater && !this.flying) speed *= 0.9;
+    if (this.inWater && !this.flying) speed *= this.sprinting?1.15:.9;
     if (this.eatT > 0) speed *= 0.5;
     const tx = wx * speed, tz = wz * speed;
     const accel = this.flying ? 8 : this.onGround ? 14 : (this.inWater ? 7 : 2.6);
-    const k = Math.min(1, accel * dt);
+    const k = 1-Math.exp(-accel*dt);
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k;
     this.vx += this.kbx * dt * 6; this.vz += this.kbz * dt * 6; this.kbx *= Math.max(0, 1 - dt * 8); this.kbz *= Math.max(0, 1 - dt * 8);
     // vertical
     if (this.flying) {
       const t = (input.jump ? 1 : 0) - (input.sneak ? 1 : 0);
-      this.vy += (t * (this.sprinting ? 14 : 8) - this.vy) * Math.min(1, dt * 9);
+      this.vy += (t * (this.sprinting ? 14 : 8) - this.vy) * (1-Math.exp(-dt*9));
     } else if (this.inWater || inLava) {
       this.vy -= (inLava ? 12 : 9) * dt; this.vy *= Math.pow(inLava ? 0.05 : 0.02, dt);
-      if (input.jump) this.vy = Math.min(this.vy + 34 * dt, inLava ? 2.5 : 3.8);
+      if (input.jump) this.vy = Math.min(this.vy + 34 * dt, inLava ? 2.5 : 3.8);else if(input.sneak&&this.inWater)this.vy=Math.max(-4,this.vy-18*dt);
       if (this.onGround && input.jump && this.inWater && !this.headWater) this.vy = Math.max(this.vy, 6.5);
     } else {
       this.vy -= 32 * dt; if (this.vy < -60) this.vy = -60;
@@ -120,7 +120,7 @@ export class Player {
     // fall damage
     if (!this.onGround && this.vy < 0 && !this.inWater && !this.flying) this.fallDist += py0 - this.y;
     if (this.onGround || this.inWater || this.flying) {
-      if (this.fallDist > 3.2 && !this.creative && !this.inWater) { const dmg = Math.ceil(this.fallDist - 3); this.hurt(dmg); g.sound.play('hit'); }
+      if (this.fallDist > 3.2 && !this.creative && !this.inWater && !this.flying) { const dmg = Math.ceil(this.fallDist - 3); this.hurt(dmg); g.sound.play('hit'); }
       if (this.onGround && this.fallDist > 2.5) g.particles.burst(this.x, this.y + 0.1, this.z, [150, 140, 120], 6, 2.5);
       this.fallDist = 0;
     }
