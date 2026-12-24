@@ -547,7 +547,7 @@ for(let i=0;i<75;i++){
  chest.scale.set(.85,.55,.65);g.add(chest);
  const lid=new THREE.Mesh(airBoxGeo,airTrim);lid.scale.set(.9,.09,.7);lid.position.y=.32;g.add(lid);
  const bubble=new THREE.Mesh(airBubbleGeo,airBubbleMat);bubble.position.y=.85;g.add(bubble);
- g.visible=false;airCacheGroup.add(g);airCachePool.push({g,bubble,chest,lid});
+ const trail=[];for(let j=0;j<2;j++){const mote=new THREE.Mesh(airBubbleGeo,airBubbleMat);mote.scale.setScalar(.24+j*.12);g.add(mote);trail.push(mote);}g.visible=false;airCacheGroup.add(g);airCachePool.push({g,bubble,chest,lid,trail});
 }
 function updateAirCaches(p,w,dt){
  if(airCacheWorld!==w){airCacheWorld=w;airCacheCooldowns.clear();airCacheClock=0;}
@@ -565,8 +565,12 @@ function updateAirCaches(p,w,dt){
   if(airCacheCooldowns.has(key))continue;
   const chestMode=(Math.abs(bx*31+y*17+bz*13)%11===0);cache.chest.visible=cache.lid.visible=chestMode;
   cache.g.position.set(bx+.5,y+.5,bz+.5);cache.g.visible=true;
-  cache.bubble.position.y=(chestMode?.45:0)+(oceanMotion.matches?0:Math.sin(airCacheClock*3+n)*.12);
-  if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5,p.z-bz-.5)<1.8){
+  const phase=((airCacheClock*.35+Math.abs(bx*13+y*7+bz*3)*.071)%1);const rise=oceanMotion.matches?0:phase*1.6;
+  const base=chestMode?.45:0;
+  cache.bubble.position.y=base+(w.getBlock(bx,Math.floor(y+.5+base+rise),bz)===B.WATER?rise:0);
+  cache.bubble.scale.setScalar(.85+phase*.3);
+  for(let j=0;j<cache.trail.length;j++){const mote=cache.trail[j],h=((phase+j*.37)%1)*1.3; mote.position.set(j===0?-.18:.18,h,0);mote.visible=!oceanMotion.matches&&w.getBlock(bx,Math.floor(y+.5+h),bz)===B.WATER;}
+  if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5-cache.bubble.position.y,p.z-bz-.5)<1.8){
    p.air=30;airCacheCooldowns.set(key,airCacheClock+18);cache.g.visible=false;
    ui.toast('Air collected · OXYGEN 100%');
   }
@@ -640,7 +644,7 @@ function frame(now) {
   orbit.update(active ? dt : 0, input);
   airCacheGroup.visible=!!(active&&!orbit.active&&game.world&&player.headWater&&!player.dead);if(airCacheGroup.visible)updateAirCaches(player,game.world,dt);if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;seaSun.visible=seaLight.visible=seaGroup.visible;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';}
+  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';diveFill.style.background=player.air<=6?'#ff5252':player.air<=12?'#ffbf47':'';}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
