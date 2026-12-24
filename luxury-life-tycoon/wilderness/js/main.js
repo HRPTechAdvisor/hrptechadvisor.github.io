@@ -553,21 +553,21 @@ function updateAirCaches(p,w,dt){
  if(airCacheWorld!==w){airCacheWorld=w;airCacheCooldowns.clear();airCacheClock=0;}
  airCacheClock+=dt;
  for(const [key,until] of airCacheCooldowns)if(until<=airCacheClock)airCacheCooldowns.delete(key);
- const sx=Math.floor(p.x/2),sz=Math.floor(p.z/2);let n=0;
+ const sx=Math.floor(p.x/6),sz=Math.floor(p.z/6);let n=0;
  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let layer=0;layer<3;layer++){
-  const cache=airCachePool[n++],x=(sx+dx)*2,z=(sz+dz)*2;
+  const cache=airCachePool[n++],x=(sx+dx)*6+3,z=(sz+dz)*6+3;
   cache.g.visible=false;
   if(!w.loaded(x,z))continue;
-  let y=Math.floor(p.eyeY/2)*2+(layer-1)*2;
+  let y=Math.floor(p.eyeY/6)*6+3+(layer-1)*6;
   let bx=x,bz=z;
   if(w.getBlock(bx,y,bz)!==B.WATER){let found=false;for(let oy=0;oy<=1&&!found;oy++)for(let oz=0;oz<=1&&!found;oz++)for(let ox=0;ox<=1&&!found;ox++){if(w.loaded(x+ox,z+oz)&&w.getBlock(x+ox,y+oy,z+oz)===B.WATER){bx=x+ox;bz=z+oz;y+=oy;found=true;}}if(!found)continue;}
   const key=bx+':'+y+':'+bz;
   if(airCacheCooldowns.has(key))continue;
-  const chestMode=(Math.abs(bx*31+y*17+bz*13)%7===0);cache.chest.visible=cache.lid.visible=chestMode;
+  const chestMode=(Math.abs(bx*31+y*17+bz*13)%11===0);cache.chest.visible=cache.lid.visible=chestMode;
   cache.g.position.set(bx+.5,y+.5,bz+.5);cache.g.visible=true;
   cache.bubble.position.y=(chestMode?.45:0)+(oceanMotion.matches?0:Math.sin(airCacheClock*3+n)*.12);
-  if(!p.dead&&p.headWater&&p.air<24&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5,p.z-bz-.5)<1.8){
-   p.air=30;airCacheCooldowns.set(key,airCacheClock+8);cache.g.visible=false;
+  if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5,p.z-bz-.5)<1.8){
+   p.air=30;airCacheCooldowns.set(key,airCacheClock+18);cache.g.visible=false;
    ui.toast('Air collected · OXYGEN 100%');
   }
  }
