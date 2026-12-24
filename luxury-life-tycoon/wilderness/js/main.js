@@ -7,7 +7,7 @@ import { World, CH, SEA } from './world.js?v=abyss60';
 import { BIOME_NAMES } from './worldgen.js?v=abyss60';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js?v=71';
 import { Sound } from './audio.js';
-import { Player } from './player.js?v=abyss69';
+import { Player } from './player.js?v=abyss99';
 import { UI } from './ui.js?v=inventory3';
 import { Mob } from './mobs.js?v=native4';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
