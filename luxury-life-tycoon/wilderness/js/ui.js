@@ -32,7 +32,7 @@ export const IMG = {
 export class UI {
   constructor(game) {
     this.game = game; this.dirtyInv = true; this.scr = null; this.cursor = null; this.containers = new Map();
-    this.hb = $('hotbar'); this.hbEls = [];
+    this.hb = $('hotbar'); this.hbEls = [];this.hbSignatures=[];
     for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'slot'; this.hb.appendChild(d); this.hbEls.push(d); }
     this.hoverSlot = null; this.lastSel = -1; this.sig = '';
     const panel = $('panel');
@@ -58,13 +58,13 @@ export class UI {
     if (!s) return '';
     const it = B.ITEMS[s.id]; let h = `<img class="pix" src="${B.iconURL(s.id)}" draggable="false">`;
     if (s.n > 1) h += `<span class="n">${s.n}</span>`;
-    if (it && it.tool && s.d !== undefined && s.d < it.tool.dur) { const f = s.d / it.tool.dur; h += `<div class="d"><i style="width:${f * 100}%;background:hsl(${f * 120},90%,50%)"></i></div>`; }
+    if (it && it.tool && s.d !== undefined && s.d < it.tool.dur) { const f = Math.max(0,Math.min(1,s.d / it.tool.dur)); h += `<div class="d"><i style="width:${f * 100}%;background:hsl(${f * 120},90%,50%)"></i></div>`; }
     return h;
   }
   updateHud(dt) {
     const p = this.game.player;
     if (this.dirtyInv || this.lastSel !== p.sel) {
-      for (let i = 0; i < 9; i++) { this.hbEls[i].innerHTML = this.slotHTML(p.inv[i]); this.hbEls[i].classList.toggle('sel', i === p.sel); }
+      for (let i = 0; i < 9; i++) { const slot=p.inv[i],sig=slot?`${slot.id}:${slot.n}:${slot.d}`:'';if(this.hbSignatures[i]!==sig){this.hbSignatures[i]=sig;this.hbEls[i].innerHTML=this.slotHTML(slot);this.hbEls[i].setAttribute('aria-label',slot?`${B.itemName(slot.id)}, ${slot.n}`:'Empty slot');}this.hbEls[i].classList.toggle('sel', i === p.sel); }
       if (this.lastSel !== p.sel || this.lastHeldId !== (p.inv[p.sel] && p.inv[p.sel].id)) {
         const s = p.inv[p.sel], el = $('itemname'); if (s) { el.textContent = B.itemName(s.id); el.style.opacity = 1; this.namePop = 2.2; } else el.style.opacity = 0;
       }
@@ -79,7 +79,7 @@ export class UI {
       const hp = Math.ceil(p.health);
       for (let i = 0; i < 10; i++) { const v = hp - i * 2; h += `<img class="pix" src="${v >= 2 ? IMG.h1 : v === 1 ? IMG.h05 : IMG.h0}">`; const fv = p.hunger - i * 2; f += `<img class="pix" src="${fv >= 2 ? IMG.f1 : fv === 1 ? IMG.f05 : IMG.f0}">`; }
       $('hearts').innerHTML = h; $('food').innerHTML = f;
-      let a = ''; if (p.headWater && !p.creative) for (let i = 0; i < Math.ceil(p.air); i++) a += `<img class="pix" src="${IMG.air}">`;
+      let a = ''; if (p.headWater && !p.creative) for (let i = 0; i < Math.max(0,Math.min(10,Math.ceil(p.air/3))); i++) a += `<img class="pix" src="${IMG.air}">`;
       $('air').innerHTML = a;
     }
     const pts = p.armorPts(), asig = pts + '|' + p.creative;
@@ -91,8 +91,8 @@ export class UI {
     const mi = $('mineinfo'); if (p.target && !p.creative && p.mineProgress > 0) mi.textContent = '';
   }
   // -------------------------------------------------------------- screens
-  openInventory() { this.scr = { type: 'inv', craft: new Array(4).fill(null), w: 2, h: 2 }; this.show(); }
-  openContainer(block, x, y, z) {
+  openInventory() { if(this.scr)return;this.scr = { type: 'inv', craft: new Array(4).fill(null), w: 2, h: 2 }; this.show(); }
+  openContainer(block, x, y, z) { if(this.scr)return;
     if (block === B.CHEST && this.game.achieve) this.game.achieve('treasure');
     if (block === B.CRAFTING) this.scr = { type: 'table', craft: new Array(9).fill(null), w: 3, h: 3 };
     else {
@@ -103,7 +103,7 @@ export class UI {
     this.game.sound.play('click'); this.show();
   }
   show() {
-    this.lastToggle = performance.now(); $('screen').style.display = 'flex'; $('inventoryClose').hidden = false; this.game.releasePointer(); this.cursor = null; this.render(); this.game.paused = false;
+    this.lastToggle = performance.now(); $('screen').style.display = 'flex'; $('inventoryClose').hidden = false; this.game.releasePointer(); if(this.game.touchEl)this.game.touchEl.style.display='none';this.cursor = null; this.render(); this.game.paused = false;
   }
   close() {
     if (!this.scr) return;
