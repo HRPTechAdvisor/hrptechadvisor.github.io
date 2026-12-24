@@ -144,7 +144,7 @@ export class Mob {
     game.scene.add(this.shadow);
     if (kind === 'sheep') this.wool = true;
   }
-  remove() { this.dead = true; this.game.scene.remove(this.group); this.game.scene.remove(this.shadow); this.shadow.geometry.dispose(); this.shadow.material.dispose(); }
+  remove() { if(this.removed)return;this.removed=true;this.dead = true; this.game.scene.remove(this.group); this.game.scene.remove(this.shadow);const geometries=new Set(),materials=new Set(),textures=new Set();this.group.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){materials.add(o.material);if(o.material.map)textures.add(o.material.map);}});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();this.shadow.geometry.dispose(); this.shadow.material.dispose(); }
   hurt(dmg, sx, sz, byPlayer) {
     if (this.dead || this.deadT > 0) return;
     this.hp -= dmg; this.hurtT = 0.4;
