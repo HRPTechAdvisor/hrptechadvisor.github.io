@@ -581,26 +581,26 @@ function updateAirCaches(p,w,dt){
   if(!w.loaded(x,z))continue;
   let y=Math.floor(p.eyeY/6)*6+3+(layer-1)*6;
   let bx=x,bz=z;
-  if(w.getBlock(bx,y,bz)!==B.WATER){let found=false;for(let oy=0;oy<=1&&!found;oy++)for(let oz=0;oz<=1&&!found;oz++)for(let ox=0;ox<=1&&!found;ox++){if(w.loaded(x+ox,z+oz)&&w.getBlock(x+ox,y+oy,z+oz)===B.WATER){bx=x+ox;bz=z+oz;y+=oy;found=true;}}if(!found)continue;}
+  if(w.getBlock(bx,y,bz)!==B.WATER){let found=false;for(let oy=0;oy<=1&&!found;oy++)for(let oz=0;oz<=1&&!found;oz++)for(let ox=0;ox<=1&&!found;ox++){if(w.loaded(x+ox,z+oz)&&w.getBlock(x+ox,y+oy,z+oz)===B.WATER){bx=x+ox;bz=z+oz;y+=oy;found=true;}}if(!found&&dx===0&&dz===0&&layer===1){const px=Math.floor(p.x),py=Math.floor(p.eyeY),pz=Math.floor(p.z);for(const [ox,oy,oz] of [[0,0,-3],[0,0,3],[-3,0,0],[3,0,0],[0,2,0],[0,-2,0]]){if(w.loaded(px+ox,pz+oz)&&w.getBlock(px+ox,py+oy,pz+oz)===B.WATER){bx=px+ox;y=py+oy;bz=pz+oz;found=true;break;}}}if(!found)continue;}
   const key=bx+':'+y+':'+bz;
   if(airCacheCooldowns.has(key))continue;
   const chestMode=(Math.abs(bx*31+y*17+bz*13)%11===0);cache.chest.visible=cache.lid.visible=chestMode;
   cache.g.position.set(bx+.5,y+.5,bz+.5);cache.g.visible=true;
   const phase=((airCacheClock*.35+Math.abs(bx*13+y*7+bz*3)*.071)%1);const rise=oceanMotion.matches?0:phase*1.6;
-  const base=chestMode?.45:0;
-  cache.bubble.position.y=base+(w.getBlock(bx,Math.floor(y+.5+base+rise),bz)===B.WATER?rise:0);
+  const base=chestMode&&w.getBlock(bx,y+1,bz)===B.WATER?.45:0;
+  let safeRise=0;for(let h=.1;h<=rise;h+=.1){if(w.getBlock(bx,Math.floor(y+.5+base+h+.38),bz)!==B.WATER)break;safeRise=h;}cache.bubble.position.y=base+safeRise;
   cache.bubble.scale.setScalar(.85+phase*.3);
-  const ax=bx+.5-p.x,ay=y+.5+cache.bubble.position.y-p.eyeY,az=bz+.5-p.z,dist=Math.hypot(ax,ay,az);if(!nearestAir||dist<nearestAir.dist)nearestAir={dist,ax,ay,az};
+  const ax=bx+.5-p.x,ay=y+.5+cache.bubble.position.y-p.eyeY,az=bz+.5-p.z,dist=Math.hypot(ax,ay,az);
   for(let j=0;j<cache.trail.length;j++){const mote=cache.trail[j],h=((phase+j*.37)%1)*1.3; mote.position.set(j===0?-.18:.18,h,0);mote.visible=!oceanMotion.matches&&w.getBlock(bx,Math.floor(y+.5+h),bz)===B.WATER;}
   if(!p.dead&&p.headWater&&p.air<27&&Math.hypot(p.x-bx-.5,p.eyeY-y-.5-cache.bubble.position.y,p.z-bz-.5)<1.8){
    p.air=30;airCacheCooldowns.set(key,airCacheClock+18);cache.g.visible=false;
    ui.toast('Air collected · OXYGEN 100%');
-  }
+  }else if(!nearestAir||dist<nearestAir.dist)nearestAir={dist,ax,ay,az};
  }
 }
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);updateOceanTelemetry(p,dt,inside);hrpOceanSurveyControls(p,w,inside);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
- diveNav.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);updateAtlantis(p,w);animateAtlantis(dt,p);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
+ diveNav.hidden=!inside;wreckStatus.hidden=!inside;salvageHUD.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);updateAtlantis(p,w);animateAtlantis(dt,p);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
  hrpSchoolSnapshot=marine.filter(f=>f.swim&&!(f.deadUntil>oceanTime)).map(f=>({kind:f.kind,x:f.swim.x,z:f.swim.z}));
  for(let n=0;n<marine.length;n++){const f=marine[n];if(f.deadUntil>oceanTime){f.g.visible=false;continue;}if(f.deadUntil){f.deadUntil=0;f.hp=undefined;f.swim=null;}hrpMarineSim(f,n,p,w,dt);if(!f.g.visible)continue;const d=f.g.position.distanceTo(hrpMarinePlayerPos);if(f.kind===7&&d<10&&oceanTime>(f.warningAt||0)){f.warningAt=oceanTime+12;ui.toast('Predator nearby — keep your distance');}if(f.kind===7&&!p.dead&&!p.creative){const hit=predatorDamage(d,f.biteCooldown||0,dt);f.biteCooldown=hit.cooldown;if(hit.damage){p.hurt(hit.damage,f.g.position.x,f.g.position.z);ui.toast('Marine predator attack');}}if(d<12&&!oceanJournal.has(f.kind)){oceanJournal.add(f.kind);marineProgress.value=oceanJournal.size;try{localStorage.setItem('wilderness_marine_v1',JSON.stringify([...oceanJournal]));}catch{}oceanJournalLabel.textContent='Marine journal · '+oceanJournal.size+' / 8 · '+marineNames[f.kind];}f.tail.rotation.y=Math.sin(oceanTime*(3+f.kind*.6)+f.phase)*(.25+(f.kind%3)*.12);for(let j=0;j<f.limbs.length;j++)f.limbs[j].rotation.x=Math.sin(oceanTime*2+j*.7)*.4;}
 }
@@ -647,7 +647,7 @@ function frame(now) {
     if (game.force) Object.assign(input, game.force);
     scubaTick(dt,open);
     if(player.y>=320&&!orbit.landed) player.flying=true;
-    if(diveAssist&&(!oceanRealm(player.x,player.z)||player.dead||orbit.active))setDiveAssist(false);if(diveAssist&&player.headWater){player.air=30;input.sprint=true;}if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')) player.update(dt, input);
+    if(diveAssist&&(!oceanRealm(player.x,player.z)||player.dead||orbit.active))setDiveAssist(false);if(diveAssist&&player.headWater){player.air=30;if(!open)input.sprint=true;}if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')) player.update(dt, input);
     // Fast continuous ascent once safely above the local terrain.
     if(!scuba && !open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
       player.y=Math.min(320,player.y+110*dt);
