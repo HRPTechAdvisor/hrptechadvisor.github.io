@@ -1,14 +1,14 @@
 import { schoolVector, predatorDamage } from './marine-ecology.js?v=87';
 import { marineIntent, turnToward, currentAt } from './marine-physics.js?v=86';
 import * as THREE from 'three';
-import { createOrbit } from './orbit.js?v=109';
+import { createOrbit } from './orbit.js?v=111';
 import * as B from './blocks.js';
 import { World, CH, SEA } from './world.js?v=abyss104';
 import { BIOME_NAMES } from './worldgen.js?v=abyss60';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js?v=71';
 import { Sound } from './audio.js?v=104';
 import { Player } from './player.js?v=abyss108';
-import { UI } from './ui.js?v=inventory106';
+import { UI } from './ui.js?v=inventory111';
 import { Mob } from './mobs.js?v=native102';
 import { ItemEntity, FallingBlock, PrimedTNT, disposeEntityMesh } from './entities.js?v=103';
 import { Weather } from './weather.js';
@@ -536,7 +536,7 @@ function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanR
 realmButton.onclick=enterOcean;
 // Depth-aware optical absorption and marine illumination.
 const oceanShallowColor=new THREE.Color(0x167e91),oceanDeepColor=new THREE.Color(0x071b38),oceanFogColor=new THREE.Color();
-function applyOceanOptics(p){const depth=Math.max(0,SEA-p.eyeY),t=Math.min(1,depth/28);oceanFogColor.copy(oceanShallowColor).lerp(oceanDeepColor,t);oceanFogColor.multiplyScalar(.45+.55*Math.max(0,Math.min(1,game.env.dayLight||0)));mats.shared.uFogColor.value.copy(oceanFogColor);mats.shared.uFogNear.value=.7;mats.shared.uFogFar.value=48-30*t;seaLight.intensity=1.4-.85*t;}
+function applyOceanOptics(p){const depth=Math.max(0,SEA-p.eyeY),t=Math.min(1,depth/28);oceanFogColor.copy(oceanShallowColor).lerp(oceanDeepColor,t);oceanFogColor.multiplyScalar(.45+.55*Math.max(0,Math.min(1,game.env.dayLight||0)));mats.shared.uFogColor.value.copy(oceanFogColor);mats.shared.uFogNear.value=.7;mats.shared.uFogFar.value=48-30*t;seaLight.intensity=1.4-.85*t;seaSun.color.copy(oceanShallowColor).lerp(oceanDeepColor,t*.65);}
 const oceanGlowGeometry=new THREE.SphereGeometry(.13,8,6);
 const oceanGlowMaterial=new THREE.MeshBasicMaterial({color:0x6fffe1,transparent:true,opacity:.75});
 const oceanGlow=new THREE.InstancedMesh(oceanGlowGeometry,oceanGlowMaterial,96);
@@ -601,7 +601,7 @@ function updateAirCaches(p,w,dt){
 }
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);updateOceanTelemetry(p,dt,inside);hrpOceanSurveyControls(p,w,inside);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
- diveNav.hidden=!inside;wreckStatus.hidden=!inside;salvageHUD.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);updateAtlantis(p,w);animateAtlantis(dt,p);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){const dustCount=renderer.getPixelRatio()<.9?256:768;oceanDust.geometry.setDrawRange(0,dustCount);for(let n=0;n<dustCount;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
+ diveNav.hidden=!inside;wreckStatus.hidden=!inside;salvageHUD.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);updateAtlantis(p,w);animateAtlantis(dt,p);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){const dustCount=renderer.getPixelRatio()<.9?256:renderer.getPixelRatio()<1.2?512:768;oceanDust.geometry.setDrawRange(0,dustCount);for(let n=0;n<dustCount;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
  let schoolCount=0;for(const f of marine){if(!f.swim||f.deadUntil>oceanTime)continue;const q=hrpSchoolSnapshot[schoolCount]||(hrpSchoolSnapshot[schoolCount]={});q.kind=f.kind;q.x=f.swim.x;q.z=f.swim.z;schoolCount++;}hrpSchoolSnapshot.length=schoolCount;
  for(let n=0;n<marine.length;n++){const f=marine[n];if(f.deadUntil>oceanTime){f.g.visible=false;continue;}if(f.deadUntil){f.deadUntil=0;f.hp=undefined;f.swim=null;}hrpMarineSim(f,n,p,w,dt);if(!f.g.visible)continue;f.hitFlash=Math.max(0,(f.hitFlash||0)-dt);f.g.rotation.z=f.hitFlash>0?Math.sin(f.hitFlash*40)*.18:0;const d=f.g.position.distanceTo(hrpMarinePlayerPos);if(f.kind===7&&d<10&&oceanTime>(f.warningAt||0)){f.warningAt=oceanTime+12;ui.toast('Predator nearby — keep your distance');}if(f.kind===7&&!p.dead&&!p.creative){const hit=predatorDamage(d,f.biteCooldown||0,dt);f.biteCooldown=hit.cooldown;if(hit.damage){p.hurt(hit.damage,f.g.position.x,f.g.position.z);ui.toast('Marine predator attack');}}if(d<12&&!oceanJournal.has(f.kind)){oceanJournal.add(f.kind);marineProgress.value=oceanJournal.size;try{localStorage.setItem('wilderness_marine_v1',JSON.stringify([...oceanJournal]));}catch{}oceanJournalLabel.textContent='Marine journal · '+oceanJournal.size+' / 8 · '+marineNames[f.kind];}f.tail.rotation.y=Math.sin(oceanTime*(3+f.kind*.6)+f.phase)*(.25+(f.kind%3)*.12);for(let j=0;j<f.limbs.length;j++)f.limbs[j].rotation.x=Math.sin(oceanTime*2+j*.7)*.4;}
 }
