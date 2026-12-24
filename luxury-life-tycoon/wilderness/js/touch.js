@@ -18,7 +18,7 @@ export function initTouch(game, player, ui, hooks) {
   const jend = (e) => { if (e.pointerId !== jid) return; jid = null; T.fwd = T.strafe = 0; T.sprint = false; base.style.display = 'none'; };
   jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend); jz.addEventListener('lostpointercapture',jend);
   // ---- look zone
-  const lz = $('lookzone'); let lid = null, lx = 0, ly = 0, t0 = 0, moved = 0, holdTimer = null;
+  const lz = $('lookzone'); let lid = null, lx = 0, ly = 0, t0 = 0, moved = 0, holdTimer = null, tapTimer=null;
   lz.addEventListener('pointerdown', (e) => {
     if (lid !== null) return; lid = e.pointerId; lz.setPointerCapture(lid); lx = e.clientX; ly = e.clientY; t0 = performance.now(); moved = 0;
     holdTimer = setTimeout(() => { if (moved < 12) T.left = true; }, 320); e.preventDefault();
@@ -30,9 +30,9 @@ export function initTouch(game, player, ui, hooks) {
   });
   const lend = (e) => {
     if (e.pointerId !== lid) return; lid = null; clearTimeout(holdTimer);
-    if (T.left) T.left = false; else if (performance.now() - t0 < 260 && moved < 14) { T.right = true; T.rightPressed = true; setTimeout(() => { T.right = false; }, 110); }
+    if (T.left) T.left = false; else if (performance.now() - t0 < 260 && moved < 14) { T.right = true; T.rightPressed = true; clearTimeout(tapTimer);tapTimer=setTimeout(() => { T.right = false; }, 110); }
   };
-  lz.addEventListener('pointerup', lend); lz.addEventListener('pointercancel', e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}});
+  lz.addEventListener('pointerup', lend); const cancelLook=e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}};lz.addEventListener('pointercancel',cancelLook);lz.addEventListener('lostpointercapture',cancelLook);
   // ---- buttons
   const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture',up); };
   hold('tbJump', () => { game.enableFlight(); T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
@@ -45,20 +45,19 @@ export function initTouch(game, player, ui, hooks) {
     if (e.cancelable) e.preventDefault();
     e.stopPropagation();
     if (ui.isOpen || game.paused || player.dead) return;
-    T.fwd = T.strafe = 0; T.left = T.right = T.rightPressed = T.jump = false;
-    clearTimeout(holdTimer);
+    reset();
     ui.openInventory();
   };
   invButton.addEventListener('touchstart', openInv, { passive: false });
   invButton.addEventListener('pointerdown', openInv);
   invButton.addEventListener('click', openInv);
   invButton.addEventListener('contextmenu', e => e.preventDefault());
-  tap('tbMenu', () => hooks.pause());
-  tap('tbDrop', () => { const s = player.held(); if (!s) return; const cp = Math.cos(player.pitch); game.spawnItem(s.id, 1, player.x, player.eyeY - 0.3, player.z, s.d, [-Math.sin(player.yaw) * cp * 5, Math.sin(player.pitch) * 5 + 1.5, -Math.cos(player.yaw) * cp * 5]); s.n--; if (s.n <= 0) player.inv[player.sel] = null; ui.dirtyInv = true; });
+  tap('tbMenu', () => {reset();hooks.pause();});
+  tap('tbDrop', () => { if(game.paused||ui.isOpen||player.dead)return;const s = player.held(); if (!s) return; const cp = Math.cos(player.pitch); game.spawnItem(s.id, 1, player.x, player.eyeY - 0.3, player.z, s.d, [-Math.sin(player.yaw) * cp * 5, Math.sin(player.pitch) * 5 + 1.5, -Math.cos(player.yaw) * cp * 5]); s.n--; if (s.n <= 0) player.inv[player.sel] = null; ui.dirtyInv = true; });
   // ---- tappable hotbar (sits above the touch layer)
   const hb = $('hotbar'); hb.style.pointerEvents = 'auto'; hb.style.zIndex = 16;
   [...hb.children].forEach((el, i) => { el.style.pointerEvents = 'auto'; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); player.sel = i; }); });
-  const reset=()=>{jid=lid=null;clearTimeout(holdTimer);Object.assign(T,{fwd:0,strafe:0,jump:false,left:false,right:false,rightPressed:false,sprint:false,sneak:false});base.style.display='none';root.querySelectorAll('.down,.on').forEach(e=>e.classList.remove('down','on'));};
+  const reset=()=>{jid=lid=null;clearTimeout(holdTimer);clearTimeout(tapTimer);Object.assign(T,{fwd:0,strafe:0,jump:false,left:false,right:false,rightPressed:false,sprint:false,sneak:false});base.style.display='none';root.querySelectorAll('.down,.on').forEach(e=>e.classList.remove('down','on'));};
   window.addEventListener('orientationchange',reset);window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   const mq=matchMedia('(orientation: portrait)');if(mq.addEventListener)mq.addEventListener('change',reset);
   document.addEventListener('gesturestart', (e) => e.preventDefault());
