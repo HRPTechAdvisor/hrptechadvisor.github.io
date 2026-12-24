@@ -24,16 +24,18 @@ export class Player {
     for (const s of this.inv) if (!s || (s.id === id && s.n < ms)) return true; return false;
   }
   addItem(id, n, d) {
+    if(!B.ITEMS[id]||!Number.isFinite(n)||n<=0)return n;
+    n=Math.floor(n);const initial=n;
     const ms = this.maxStack(id);
     if (ms > 1) for (let i = 0; i < 36 && n > 0; i++) { const s = this.inv[i]; if (s && s.id === id && s.n < ms) { const t = Math.min(n, ms - s.n); s.n += t; n -= t; } }
     for (let i = 0; i < 36 && n > 0; i++) if (!this.inv[i]) { const t = Math.min(n, ms); this.inv[i] = { id, n: t }; if (d !== undefined) this.inv[i].d = d; n -= t; }
     this.game.ui.dirtyInv = true;
-    if (this.game.onGet) this.game.onGet(id);
+    if (n<initial&&this.game.onGet) this.game.onGet(id);
     return n;
   }
   countItem(id) { let c = 0; for (const s of this.inv) if (s && s.id === id) c += s.n; return c; }
   takeItem(id) { for (let i = 0; i < 36; i++) { const s = this.inv[i]; if (s && s.id === id) { s.n--; if (s.n <= 0) this.inv[i] = null; this.game.ui.dirtyInv = true; return true; } } return false; }
-  armorPts() { let p = 0; for (const a of this.armor) if (a) p += B.ITEMS[a.id].armor.pts; return p; }
+  armorPts() { let p = 0; for (const a of this.armor) if (a) p += B.ITEMS[a.id]?.armor?.pts||0; return p; }
   useHeld(dur = 1) {
     const s = this.held(); if (!s || this.creative) return;
     const it = B.ITEMS[s.id]; if (!it || !it.tool) return;
