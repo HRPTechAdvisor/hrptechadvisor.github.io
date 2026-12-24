@@ -218,9 +218,17 @@ local workPad=part("Employment Center",Vector3.new(8,.3,8),Vector3.new(5,.5,5),C
 local function allowWorldPrompt(s)
  if not active(s) then return false end
  local now=os.clock()
- local elapsed=math.max(0,now-(s.worldPromptTime or now))
+ local previous=s.worldPromptTime or now
+ local tokens=s.worldPromptTokens or 6
+ -- Fail closed on invalid clock or token state; recover through normal refill.
+ if type(previous)~="number" or not (previous>=0 and previous<=now) or type(tokens)~="number" or not (tokens>=0 and tokens<=6) then
  s.worldPromptTime=now
- s.worldPromptTokens=math.min(6,(s.worldPromptTokens or 6)+elapsed*4)
+ s.worldPromptTokens=0
+ return false
+ end
+ local elapsed=now-previous
+ s.worldPromptTime=now
+ s.worldPromptTokens=math.min(6,tokens+elapsed*4)
  if s.worldPromptTokens<1 then return false end
  s.worldPromptTokens-=1
  return true
@@ -442,9 +450,17 @@ end
 local function allowCareerAttempt(s)
  if not active(s) then return false end
  local now=os.clock()
- local elapsed=math.max(0,now-(s.careerIngressTime or now))
+ local previous=s.careerIngressTime or now
+ local tokens=s.careerIngressTokens or 4
+ -- Fail closed on invalid clock or token state; recover through normal refill.
+ if type(previous)~="number" or not (previous>=0 and previous<=now) or type(tokens)~="number" or not (tokens>=0 and tokens<=4) then
  s.careerIngressTime=now
- s.careerIngressTokens=math.min(4,(s.careerIngressTokens or 4)+elapsed*2)
+ s.careerIngressTokens=0
+ return false
+ end
+ local elapsed=now-previous
+ s.careerIngressTime=now
+ s.careerIngressTokens=math.min(4,tokens+elapsed*2)
  if s.careerIngressTokens<1 then return false end
  s.careerIngressTokens-=1
  return true
