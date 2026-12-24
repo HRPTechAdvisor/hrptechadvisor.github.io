@@ -1,3 +1,4 @@
+import {multiplayer} from './multiplayer.mjs';
 import {steering,smoothing,targetDistance} from './transport-math.mjs';
 import { schoolVector, predatorDamage } from './marine-ecology.js?v=87';
 import { marineIntent, turnToward, currentAt } from './marine-physics.js?v=86';
@@ -405,6 +406,7 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+const multiplayerTick=multiplayer(THREE,scene,fieldBody,game,player);
 const transport=new THREE.Group();scene.add(transport);transport.visible=false;
 const plane=new THREE.Group(),boat=new THREE.Group();transport.add(plane,boat);
 const vehicleGeo=new THREE.BoxGeometry(1,1,1),vehicleMat=new THREE.MeshStandardMaterial({color:0xe4edf5,roughness:.35,metalness:.35}),trimMat=new THREE.MeshStandardMaterial({color:0x2478b5}),woodMat=new THREE.MeshStandardMaterial({color:0x986239});
@@ -677,7 +679,7 @@ function frame(now) {
     if (game.force) Object.assign(input, game.force);
     scubaTick(dt,open);
     if(player.y>=320&&!orbit.landed) player.flying=true;
-    if(diveAssist&&(!oceanRealm(player.x,player.z)||player.dead||orbit.active))setDiveAssist(false);if(diveAssist&&player.headWater){player.air=30;if(!open)input.sprint=true;}if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')&&!rideTick(dt,input)) player.update(dt, input);waterfallTick(player,game.world);dogfightTick(dt,input);blastTick(dt);
+    if(diveAssist&&(!oceanRealm(player.x,player.z)||player.dead||orbit.active))setDiveAssist(false);if(diveAssist&&player.headWater){player.air=30;if(!open)input.sprint=true;}if(orbit.landed) orbit.walk(dt,input); else if(!(scuba&&scuba.phase==='travel')&&!rideTick(dt,input)) player.update(dt, input);waterfallTick(player,game.world);multiplayerTick(dt);dogfightTick(dt,input);blastTick(dt);
     // Fast continuous ascent once safely above the local terrain.
     if(!scuba && !open && player.flying && input.jump && !input.sneak && player.y>= (player.spawn?.y ?? 80)+8 && player.y<320) {
       player.y=Math.min(320,player.y+110*dt);
