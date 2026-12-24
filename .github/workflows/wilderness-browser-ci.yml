@@ -1,0 +1,27 @@
+name: Wilderness browser QA
+on:
+  push:
+    paths:
+      - 'luxury-life-tycoon/wilderness/**'
+      - '.github/workflows/wilderness-browser-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wilderness-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8080 > /tmp/wilderness-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/luxury-life-tycoon/wilderness/ >/dev/null && break; sleep 1; done
+          node luxury-life-tycoon/wilderness/tests/browser-smoke.cjs
