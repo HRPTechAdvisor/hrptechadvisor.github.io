@@ -25,22 +25,22 @@ export class Sound {
     return Math.max(0, 1 / (1 + d * d * 0.02)) * (d > 40 ? 0 : 1);
   }
   burst(freq, dur, gain, opts = {}) {
-    const c = this.ctx; if (!c || gain <= 0.005) return;
+    const c = this.ctx; if (!c || c.state!=='running' || gain <= 0.005) return;
     const src = c.createBufferSource(); src.buffer = this.noise; src.playbackRate.value = opts.rate || 1;
     const f = c.createBiquadFilter(); f.type = opts.type || 'lowpass'; f.frequency.value = freq; f.Q.value = opts.q || 0.8;
     if (opts.sweep) f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * opts.sweep), c.currentTime + dur);
     const g = c.createGain(); const t = c.currentTime;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + Math.min(0.01, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    src.connect(f); f.connect(g); g.connect(this.sfx); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+    src.connect(f); f.connect(g); g.connect(this.sfx); src.onended=()=>{src.disconnect();f.disconnect();g.disconnect();};src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
   }
   tone(freq, dur, gain, opts = {}) {
-    const c = this.ctx; if (!c || gain <= 0.005) return;
+    const c = this.ctx; if (!c || c.state!=='running' || gain <= 0.005) return;
     const o = c.createOscillator(); o.type = opts.type || 'sine'; const t = c.currentTime + (opts.delay || 0);
     o.frequency.setValueAtTime(freq, t); if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t + dur);
-    if (opts.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = opts.vib; lg.gain.value = freq * 0.05; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.1); }
+    if (opts.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = opts.vib; lg.gain.value = freq * 0.05; l.connect(lg); lg.connect(o.frequency); l.onended=()=>{l.disconnect();lg.disconnect();};l.start(t); l.stop(t + dur + 0.1); }
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + (opts.atk || 0.01)); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
     let last = o; if (opts.filter) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opts.filter; o.connect(f); last = f; }
-    last.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + dur + 0.05);
+    last.connect(g); g.connect(this.sfx);o.onended=()=>{o.disconnect();if(last!==o)last.disconnect();g.disconnect();}; o.start(t); o.stop(t + dur + 0.05);
   }
   mat(sound) {
     return ({ stone: [1400, 'lowpass'], dirt: [700, 'lowpass'], grass: [1100, 'lowpass'], sand: [2600, 'bandpass'], gravel: [1800, 'bandpass'],
@@ -101,6 +101,6 @@ export class Sound {
     o.frequency.value = f; o2.frequency.value = f * 2.005; const g = c.createGain(), g2 = c.createGain();
     g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.5, when + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, when + 3.5);
     g2.gain.value = 0.12; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.music); g.connect(this.verb);
-    o.start(when); o2.start(when); o.stop(when + 3.6); o2.stop(when + 3.6);
+    let ended=0;const cleanup=()=>{if(++ended===2){o.disconnect();o2.disconnect();g2.disconnect();g.disconnect();}};o.onended=cleanup;o2.onended=cleanup;o.start(when); o2.start(when); o.stop(when + 3.6); o2.stop(when + 3.6);
   }
 }
