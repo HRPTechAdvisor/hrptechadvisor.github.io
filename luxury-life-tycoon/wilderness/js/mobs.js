@@ -119,7 +119,7 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 const nativeNames={pig:'Bristleback',cow:'Mossgrazer',sheep:'Cloudhorn',zombie:'Ashbound',skeleton:'Rune Sentinel',creeper:'Voltaic Pod',spider:'Silkstrider'};
 function nativeDesign(m,kind){
  const palettes={pig:[0x9c6038,0xe7b56b],cow:[0x45664e,0xc4a66b],sheep:[0x4d9846,0xed76b9],zombie:[0x594358,0xffa45b],skeleton:[0x274c65,0x74e8df],creeper:[0x533c79,0xffc35b],spider:[0x34465d,0x66e5b8]};
- const [base,accent]=palettes[kind];for(const p of Object.values(m.parts)){if(kind==='sheep'||kind==='cow'){p.material.color.setHex(0xffffff);}else{p.material.map=null;p.material.color.setHex(base);}p.material.needsUpdate=true;}
+ const [base,accent]=palettes[kind];for(const [name,p] of Object.entries(m.parts)){if(kind==='sheep'||kind==='cow'){p.material.color.setHex(0xffffff);}else{p.material.color.setHex(name==='head'?accent:base);if(name.startsWith('leg'))p.material.color.multiplyScalar(.72);if(name.startsWith('arm'))p.material.color.lerp(new THREE.Color(accent),.35);}p.material.needsUpdate=true;}
  function add(parent,geo,x,y,z){const a=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:accent}));a.position.set(x,y,z);parent.add(a);return a;}
  const head=m.parts.head||m.group;
  for(const side of [-1,1]){add(head,new THREE.OctahedronGeometry(.085),side*.14,.10,.26);const horn=add(head,new THREE.ConeGeometry(.075,.28,5),side*.19,.37,0);horn.rotation.z=side*-.35;}
@@ -138,7 +138,7 @@ export class Mob {
     this.cool = 0; this.fuse = -1; this.shootT = 1 + Math.random() * 2; this.fireT = 0; this.soundT = 3 + Math.random() * 8; this.age = 0; this.strafe = Math.random() < 0.5 ? 1 : -1;
     const m = kind === 'zombie' || kind === 'skeleton' ? humanoid(kind) : kind === 'creeper' ? creeper() : kind === 'spider' ? spider() : quad(kind);
     nativeDesign(m,kind); this.displayName=nativeNames[kind]; this.group = m.group; this.parts = m.parts; game.scene.add(this.group);
-    this.mats = []; this.group.traverse((o) => { if (o.material) this.mats.push(o.material); });
+    this.mats = []; this.group.traverse((o) => { if (o.material) {o.material.userData.nativeColor=o.material.color.clone();this.mats.push(o.material);} });
     // blob shadow
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(sp.hw * 1.15, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     game.scene.add(this.shadow);
@@ -257,7 +257,7 @@ export class Mob {
     let l = this.lightColor(), r = l, gg = l, b = l;
     if (this.hurtT > 0) { gg *= 0.35; b *= 0.35; r = Math.min(1.4, r * 1.3); }
     if (this.fuse >= 0) { const f = Math.floor(this.fuse * 8) % 2 === 0 ? 1.8 : 1; r *= f; gg *= f; b *= f; }
-    for (const m of this.mats) m.color.setRGB(r, gg, b);
+    for (const m of this.mats) {const c=m.userData.nativeColor;m.color.setRGB(c.r*r,c.g*gg,c.b*b);}
     this.setShadow();
     // ambient sound
     this.soundT -= dt; if (this.soundT <= 0) { this.soundT = 6 + Math.random() * 12; if (dist < 18 && !(sp.creeper)) g.sound.play(sp.snd, { pos: this, vol: 0.9 }); }
