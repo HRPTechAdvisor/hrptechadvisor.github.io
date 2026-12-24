@@ -201,10 +201,10 @@ const quickNav=document.createElement('button');quickNav.textContent='Navigate';
  editCooldown=Math.max(0,editCooldown-dt);
  if(editCooldown<=0&&(input.left||input.rightPressed)){
  const origin=new THREE.Vector3(p.x,p.eyeY,p.z),direction=new THREE.Vector3(-Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),-Math.cos(p.yaw)*Math.cos(p.pitch));
- ray.set(origin,direction);const hit=ray.intersectObjects([voxelMesh,...placed.values()],false)[0];
+ ray.set(origin,direction);const hit=ray.intersectObjects([voxelMesh,...placed.values()],false).find(h=>h.object!==voxelMesh||!blocks[h.instanceId]?.removed);
  if(hit&&hit.distance<=7){
  if(input.left&&hit.object===voxelMesh&&hit.instanceId!==undefined){const i=hit.instanceId,b=blocks[i],k=key(b.x,b.z);if(b.size===4&&Math.abs(b.y+2-(surfaces.get(k)??-999))<.01&&Math.hypot(p.x-b.x,p.z-b.z)>2.4){dummy.position.set(b.x,-10000,b.z);dummy.scale.setScalar(.001);dummy.updateMatrix();voxelMesh.setMatrixAt(i,dummy.matrix);voxelMesh.instanceMatrix.needsUpdate=true;surfaces.delete(k);for(const other of blocks){if(other!==b&&!other.removed&&other.size===4&&other.x===b.x&&other.z===b.z&&other.y<b.y)surfaces.set(k,Math.max(surfaces.get(k)??-999,other.y+2));}b.removed=true;rock++;notice='Alien rock mined • '+rock;editCooldown=.35;}}
- else if(input.left&&hit.object!==voxelMesh){const k=hit.object.userData.cell;surfaces.set(k,hit.object.userData.previous);group.remove(hit.object);placed.delete(k);rock++;editCooldown=.35;}
+ else if(input.left&&hit.object!==voxelMesh){const k=hit.object.userData.cell;surfaces.set(k,hit.object.userData.previous);group.remove(hit.object);hit.object.geometry.dispose();hit.object.material.dispose();placed.delete(k);rock++;editCooldown=.35;}
  else if(input.rightPressed&&rock>0&&hit.face){const q=hit.point.clone().addScaledVector(hit.face.normal,.1),x=Math.round(q.x/4)*4,z=Math.round(q.z/4)*4,k=key(x,z),floor=surfaces.get(k);if(floor!==undefined&&!placed.has(k)&&Math.hypot(p.x-x,p.z-z)>3){const b=mesh(new THREE.BoxGeometry(4,4,4),0x627e98);b.position.set(x,floor+2,z);b.userData.cell=k;b.userData.previous=floor;placed.set(k,b);surfaces.set(k,floor+4);rock--;notice='Alien rock placed';editCooldown=.3;}}
  }else if(input.rightPressed)scan.onclick();
  }
