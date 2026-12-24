@@ -91,7 +91,7 @@ export function createOrbit(game){
  const suit=new THREE.Group();group.add(suit);
  for(const side of [-1,1]){const glove=mesh(new THREE.BoxGeometry(.34,.42,.75),0xd8e8f0,suit);glove.position.set(side*.62,-.52,-1.05);const cuff=mesh(new THREE.BoxGeometry(.38,.45,.18),0x38b9d7,suit);cuff.position.set(side*.62,-.52,-.72)}
  const landButton=document.createElement('button');landButton.textContent='Land / EVA';landButton.style.cssText='margin:3px;padding:8px;background:#16788a;color:white;border:1px solid #9ff;border-radius:5px';hud.append(landButton);
- landButton.onclick=()=>{if(!active||game.paused||game.ui.isOpen)return;const p=game.player;if(landed){landed=false;p.flying=true;p.y+=3;notice='Scout launched';return}const pad=pads.reduce((a,b)=>a.distanceTo(pos())<b.distanceTo(pos())?a:b);if(pad.distanceTo(pos())>100){notice='Approach a cyan landing pad within 100 blocks';return}p.x=pad.x;p.y=pad.y+.02;p.z=pad.z;p.vx=p.vy=p.vz=0;p.flying=false;landed=true;notice='EVA suit equipped — explore on foot'};
+ landButton.onclick=()=>{if(!active||game.paused||game.ui.isOpen)return;const p=game.player;if(landed){landed=false;p.flying=true;p.y+=3;p.vx=p.vy=p.vz=0;notice='Scout launched';return}const pad=pads.reduce((a,b)=>a.distanceTo(pos())<b.distanceTo(pos())?a:b);if(pad.distanceTo(pos())>100){notice='Approach a cyan landing pad within 100 blocks';return}p.x=pad.x;p.y=pad.y+.02;p.z=pad.z;p.vx=p.vy=p.vz=0;p.flying=false;landed=true;notice='EVA suit equipped — explore on foot'};
  // Lightweight exploration progression and navigational HUD.
  let discovered=new Set(),lastDiscovery=-1,radarClock=.15;
  const radar=document.createElement('canvas');radar.width=160;radar.height=110;radar.style.cssText='display:block;width:128px;height:88px;margin-top:5px;border:1px solid #467a9b;border-radius:8px';hud.append(radar);
@@ -196,7 +196,7 @@ const quickNav=document.createElement('button');quickNav.textContent='Navigate';
  const ny=p.y+p.vy*dt;
  for(const axis of ['x','z']){const x=p.x+(axis==='x'?p.vx*dt:0),z=p.z+(axis==='z'?p.vz*dt:0),h=floorAt(x,z);if(h!==undefined&&h<=Math.max(p.y,ny)+.6){p[axis]=axis==='x'?x:z;}else p[axis==='x'?'vx':'vz']=0;}
  const next=floorAt(p.x,p.z);p.y=next!==undefined&&ny<=next+.02&&p.vy<=0?next+.02:ny;if(next!==undefined&&p.y<=next+.03&&p.vy<=0)p.vy=0;
- if(next===undefined&&p.vy<0){landed=false;p.flying=true;p.vy=0;notice='Safety thrusters activated';}p.onGround=next!==undefined&&p.y<=next+.08;p.sneaking=!!input.sneak;p.sprinting=!!input.sprint;p.flying=false;p.fallDist=0;
+ if(next===undefined&&p.vy<0){landed=false;p.flying=true;p.vy=0;notice='Safety thrusters activated';}p.onGround=next!==undefined&&p.y<=next+.08;p.sneaking=!!input.sneak;p.sprinting=!!input.sprint;p.flying=!landed;p.fallDist=0;
  // Aim-based voxel editing with the existing attack and placement controls.
  editCooldown=Math.max(0,editCooldown-dt);
  if(editCooldown<=0&&(input.left||input.rightPressed)){
