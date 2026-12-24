@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -25,3 +25,10 @@ jobs:
           python3 -m http.server 8080 > /tmp/wilderness-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8080/luxury-life-tycoon/wilderness/ >/dev/null && break; sleep 1; done
           node luxury-life-tycoon/wilderness/tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wilderness-browser-diagnostics
+          path: wilderness-qa/
+          if-no-files-found: ignore
+          retention-days: 7
