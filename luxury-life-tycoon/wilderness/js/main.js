@@ -9,7 +9,7 @@ import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setI
 import { Sound } from './audio.js';
 import { Player } from './player.js?v=abyss69';
 import { UI } from './ui.js?v=inventory3';
-import { Mob } from './mobs.js?v=native3';
+import { Mob } from './mobs.js?v=native4';
 import { ItemEntity, FallingBlock, PrimedTNT } from './entities.js';
 import { Weather } from './weather.js';
 import { initTouch } from './touch.js?v=mobile69';
@@ -511,7 +511,8 @@ function atlantisMesh(g,geo,mat,x,y,z,sx,sy,sz){const m=new THREE.Mesh(geo,mat);
 for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const x=(j%2)*8-4,z=Math.floor(j/2)*8-4;atlantisMesh(g,atlantisBlock,atlantisStone,x,.3,z,5,.6,5);for(const side of [-1,1])atlantisMesh(g,atlantisBlock,atlantisStone,x+side*2,2,z, .5,4,.5);atlantisMesh(g,atlantisDome,atlantisStone,x,4,z,2.6,1.5,2.6);atlantisMesh(g,atlantisBlock,atlantisLight,x,4.2,z, .3,1,.3);}atlantisMesh(g,atlantisBlock,atlantisStone,0,.1,0,3,.2,12);atlantisGroup.add(g);atlantisSites.push(g);}
 // Living settlement patrols: bounded procedural marine inhabitants.
 const atlantisCitizenGeo=new THREE.SphereGeometry(1,12,8),atlantisCitizenMat=new THREE.MeshStandardMaterial({color:0x36a9b8,emissive:0x124a55,roughness:.45});
-for(const g of atlantisSites){g.userData.citizens=[];for(let i=0;i<3;i++){const c=new THREE.Group();atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,0,0,.32,.48,.28);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.55,0,.26,.27,.25);atlantisMesh(c,atlantisCitizenGeo,atlantisVisor,0,.56,.19,.22,.12,.09);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.08,0,.35,.31,.28);for(const side of [-1,1]){atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.34,.2,0,.15,.17,.16);const arm=atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,side*.42,-.05,0,.12,.31,.12);arm.rotation.z=side*.45;const fin=atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.18,-.85,-.13,.13,.12,.32);fin.rotation.y=side*.25;}atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,-.55,0,.18,.45,.18);g.add(c);g.userData.citizens.push(c);}}
+const atlantisCitizenArmorVariants=[0x147e9c,0x9d315d,0x6854bb].map(color=>{const m=atlantisArmor.clone();m.color.setHex(color);return m;});
+for(const g of atlantisSites){g.userData.citizens=[];for(let i=0;i<3;i++){const c=new THREE.Group();atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,0,0,.32,.48,.28);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.55,0,.26,.27,.25);atlantisMesh(c,atlantisCitizenGeo,atlantisVisor,0,.56,.19,.22,.12,.09);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.08,0,.35,.31,.28);for(const side of [-1,1]){atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.34,.2,0,.15,.17,.16);const arm=atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,side*.42,-.05,0,.12,.31,.12);arm.rotation.z=side*.45;const fin=atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.18,-.85,-.13,.13,.12,.32);fin.rotation.y=side*.25;}atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,-.55,0,.18,.45,.18);c.traverse(o=>{if(o.isMesh&&o.material===atlantisArmor){o.material=atlantisCitizenArmorVariants[i];}});c.scale.setScalar([1,1.13,.86][i]);g.add(c);g.userData.citizens.push(c);}}
 let atlantisLifeClock=0;
 function animateAtlantis(dt,p){atlantisLifeClock+=dt;for(const g of atlantisSites){if(!g.visible)continue;for(let i=0;i<g.userData.citizens.length;i++){const c=g.userData.citizens[i],a=atlantisLifeClock*.32+i*2.094;c.position.set(Math.cos(a)*5,2.1+Math.sin(a*2)*.45,Math.sin(a)*5);c.rotation.y=-a;}}}
 const salvageGeo=new THREE.BoxGeometry(.7,.45,.5),salvageMat=new THREE.MeshStandardMaterial({color:0xffc45c,metalness:.65,roughness:.35,emissive:0x553300});
