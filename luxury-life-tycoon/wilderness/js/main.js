@@ -500,7 +500,8 @@ const wreckJournal=new Set();try{for(const id of JSON.parse(localStorage.getItem
 const wreckStatus=document.createElement('div');wreckStatus.className='ocean-nav';wreckStatus.textContent='Wrecks surveyed: '+wreckJournal.size;
 // Streamed Atlantis settlements and persistent salvage progression.
 const atlantisGroup=new THREE.Group();seaGroup.add(atlantisGroup);
-const atlantisStone=new THREE.MeshStandardMaterial({color:0x426b79,roughness:.8});
+const atlantisStone=new THREE.MeshStandardMaterial({color:0x426b79,roughness:.68,map:skinTex,bumpMap:skinTex,bumpScale:.08});
+const atlantisArmor=new THREE.MeshStandardMaterial({color:0x193e68,metalness:.55,roughness:.32});const atlantisGold=new THREE.MeshStandardMaterial({color:0xf0b64d,metalness:.65,roughness:.35});const atlantisVisor=new THREE.MeshStandardMaterial({color:0x64eaff,emissive:0x187aab,metalness:.45,roughness:.15});
 const atlantisLight=new THREE.MeshBasicMaterial({color:0x55ffdc});
 const atlantisBlock=new THREE.BoxGeometry(1,1,1),atlantisDome=new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2);
 const atlantisSites=[];let atlantisKey='',atlantisWorld=null;
@@ -510,7 +511,7 @@ function atlantisMesh(g,geo,mat,x,y,z,sx,sy,sz){const m=new THREE.Mesh(geo,mat);
 for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const x=(j%2)*8-4,z=Math.floor(j/2)*8-4;atlantisMesh(g,atlantisBlock,atlantisStone,x,.3,z,5,.6,5);for(const side of [-1,1])atlantisMesh(g,atlantisBlock,atlantisStone,x+side*2,2,z, .5,4,.5);atlantisMesh(g,atlantisDome,atlantisStone,x,4,z,2.6,1.5,2.6);atlantisMesh(g,atlantisBlock,atlantisLight,x,4.2,z, .3,1,.3);}atlantisMesh(g,atlantisBlock,atlantisStone,0,.1,0,3,.2,12);atlantisGroup.add(g);atlantisSites.push(g);}
 // Living settlement patrols: bounded procedural marine inhabitants.
 const atlantisCitizenGeo=new THREE.SphereGeometry(1,12,8),atlantisCitizenMat=new THREE.MeshStandardMaterial({color:0x36a9b8,emissive:0x124a55,roughness:.45});
-for(const g of atlantisSites){g.userData.citizens=[];for(let i=0;i<3;i++){const c=new THREE.Group();atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,0,0,.32,.48,.28);atlantisMesh(c,atlantisCitizenGeo,atlantisLight,0,.55,0,.22,.22,.22);atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,-.55,0,.18,.45,.18);g.add(c);g.userData.citizens.push(c);}}
+for(const g of atlantisSites){g.userData.citizens=[];for(let i=0;i<3;i++){const c=new THREE.Group();atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,0,0,.32,.48,.28);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.55,0,.26,.27,.25);atlantisMesh(c,atlantisCitizenGeo,atlantisVisor,0,.56,.19,.22,.12,.09);atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,0,.08,0,.35,.31,.28);for(const side of [-1,1]){atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.34,.2,0,.15,.17,.16);const arm=atlantisMesh(c,atlantisCitizenGeo,atlantisArmor,side*.42,-.05,0,.12,.31,.12);arm.rotation.z=side*.45;const fin=atlantisMesh(c,atlantisCitizenGeo,atlantisGold,side*.18,-.85,-.13,.13,.12,.32);fin.rotation.y=side*.25;}atlantisMesh(c,atlantisCitizenGeo,atlantisCitizenMat,0,-.55,0,.18,.45,.18);g.add(c);g.userData.citizens.push(c);}}
 let atlantisLifeClock=0;
 function animateAtlantis(dt,p){atlantisLifeClock+=dt;for(const g of atlantisSites){if(!g.visible)continue;for(let i=0;i<g.userData.citizens.length;i++){const c=g.userData.citizens[i],a=atlantisLifeClock*.32+i*2.094;c.position.set(Math.cos(a)*5,2.1+Math.sin(a*2)*.45,Math.sin(a)*5);c.rotation.y=-a;}}}
 const salvageGeo=new THREE.BoxGeometry(.7,.45,.5),salvageMat=new THREE.MeshStandardMaterial({color:0xffc45c,metalness:.65,roughness:.35,emissive:0x553300});
@@ -560,12 +561,12 @@ const airNav=document.createElement('div');airNav.className='ocean-nav';airNav.s
 const airBoxGeo=new THREE.BoxGeometry(1,1,1), airBubbleGeo=new THREE.SphereGeometry(.38,12,8);
 const airShell=new THREE.MeshStandardMaterial({color:0x164b68,metalness:.65,roughness:.35});
 const airTrim=new THREE.MeshBasicMaterial({color:0x70fff0});
-const airBubbleMat=new THREE.MeshBasicMaterial({color:0xa5faff,transparent:true,opacity:.65,depthWrite:false});
+const airBubbleMat=new THREE.MeshPhongMaterial({color:0xa5faff,emissive:0x23576b,specular:0xffffff,shininess:110,transparent:true,opacity:.46,depthWrite:false});const airShineMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false});
 for(let i=0;i<75;i++){
  const g=new THREE.Group(), chest=new THREE.Mesh(airBoxGeo,airShell);
  chest.scale.set(.85,.55,.65);g.add(chest);
  const lid=new THREE.Mesh(airBoxGeo,airTrim);lid.scale.set(.9,.09,.7);lid.position.y=.32;g.add(lid);
- const bubble=new THREE.Mesh(airBubbleGeo,airBubbleMat);bubble.position.y=.85;g.add(bubble);
+ const bubble=new THREE.Mesh(airBubbleGeo,airBubbleMat);bubble.position.y=.85;g.add(bubble);const shine=new THREE.Mesh(airBubbleGeo,airShineMat);shine.scale.set(.25,.12,.18);shine.position.set(-.15,.19,.24);bubble.add(shine);
  const trail=[];for(let j=0;j<2;j++){const mote=new THREE.Mesh(airBubbleGeo,airBubbleMat);mote.scale.setScalar(.24+j*.12);g.add(mote);trail.push(mote);}g.visible=false;airCacheGroup.add(g);airCachePool.push({g,bubble,chest,lid,trail});
 }
 function updateAirCaches(p,w,dt){
@@ -664,7 +665,7 @@ function frame(now) {
   orbit.update(active ? dt : 0, input);
   airCacheGroup.visible=!!(active&&!orbit.active&&game.world&&player.headWater&&!player.dead);if(airCacheGroup.visible)updateAirCaches(player,game.world,dt);if(active&&!orbit.active)oceanTick(dt);else seaGroup.visible=false;seaSun.visible=seaLight.visible=seaGroup.visible;
   diveHUD.hidden=orbit.active||!player.headWater||!active;
-  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';diveFill.style.background=player.air<=6?'#ff5252':player.air<=12?'#ffbf47':'';airNav.hidden=player.air>18; if(!airNav.hidden){const a=nearestAir;let label='AIR LOW · Search for bubbles or ascend';if(a){const angle=Math.atan2(-a.ax,-a.az)-player.yaw,turn=Math.atan2(Math.sin(angle),Math.cos(angle));label='AIR '+Math.ceil(a.dist)+' m · '+(Math.abs(turn)<.4?'Ahead':turn>0?'Turn left':'Turn right')+(a.ay>1?' · Above':a.ay< -1?' · Below':'');}if(airNav.textContent!==label)airNav.textContent=label;}}
+  if(!diveHUD.hidden){diveDepth.textContent=(oceanRealm(player.x,player.z)?(player.eyeY<12?'ABYSSAL TRENCH · ':player.eyeY<20?'TWILIGHT REEF · ':'SUNLIT SEA · '):player.eyeY<19?'DROWNED REALM · ':'DEPTH · ')+Math.max(0,Math.floor(SEA-player.eyeY))+' m';diveAir.textContent=(diveAssist?'POWERED DIVE · ':'')+'OXYGEN '+Math.ceil(Math.max(0,player.air)/30*100)+'%';diveFill.style.width=Math.max(0,Math.min(100,player.air/30*100))+'%';diveFill.style.background=player.air<=6?'#ff5252':player.air<=12?'#ffbf47':'';airNav.hidden=player.air>18;diveAir.textContent+=(player.air<=6?' · SURFACE NOW':player.air<=12?' · FIND AIR':''); if(!airNav.hidden){const a=nearestAir;let label='AIR LOW · Search for bubbles or ascend';if(a){const angle=Math.atan2(-a.ax,-a.az)-player.yaw,turn=Math.atan2(Math.sin(angle),Math.cos(angle));label='AIR '+Math.ceil(a.dist)+' m · '+(Math.abs(turn)<.4?'Ahead':turn>0?'Turn left':'Turn right')+(a.ay>1?' · Above':a.ay< -1?' · Below':'');}if(airNav.textContent!==label)airNav.textContent=label;}}
   w.maxGen = 1; w.maxMesh = 2;
   if (game.touchEl) game.touchEl.style.display = (!ui.isOpen && !game.paused && !player.dead) ? 'block' : 'none';
   if(!orbit.active){w.update(player.x, player.z, active ? 5 : 2); w.flushUrgent();}
