@@ -8,7 +8,7 @@ import { BIOME_NAMES } from './worldgen.js?v=abyss60';
 import { createAtlasTexture, createMaterials, Sky, Particles, makeItemMesh, setItemLight } from './render.js?v=71';
 import { Sound } from './audio.js?v=104';
 import { Player } from './player.js?v=abyss101';
-import { UI } from './ui.js?v=inventory102';
+import { UI } from './ui.js?v=inventory106';
 import { Mob } from './mobs.js?v=native102';
 import { ItemEntity, FallingBlock, PrimedTNT, disposeEntityMesh } from './entities.js?v=103';
 import { Weather } from './weather.js';
@@ -153,7 +153,7 @@ const campButton=document.createElement('button');campButton.textContent='Field 
 function frontierXP(n){const old=Math.floor(frontier.xp/100);frontier.xp+=n;if(Math.floor(frontier.xp/100)>old)ui.toast('Expedition rank '+(1+Math.floor(frontier.xp/100))+' achieved');}
 campButton.onclick=()=>{if(game.state!=='play'||game.paused||ui.isOpen||player.dead)return;if(frontier.rest>0){ui.toast('Rest recharging');return;}if(player.creative||player.hunger<4||player.health>=20){ui.toast('Rest requires hunger reserves and missing vitality');return;}if(game.mobs.some(m=>!m.dead&&!m.sp.passive&&Math.hypot(m.x-player.x,m.z-player.z)<12)){ui.toast('Find a safe location first');return;}player.health=Math.min(20,player.health+5);player.hunger=Math.max(0,player.hunger-3);frontier.rest=90;ui.toast('Field rest restored vitality');};
 const oldCraft=game.onCraft;game.onCraft=(id)=>{oldCraft(id);if(!player.creative){frontier.crafted++;frontierXP(3);}};
-setInterval(()=>{const active=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead;frontierPanel.style.display=campButton.style.display=active?'block':'none';if(!active)return;frontier.rest=Math.max(0,frontier.rest-1);const cx=Math.floor(player.x/64),cz=Math.floor(player.z/64),key=cx+','+cz;if(!player.creative&&!frontier.regions.includes(key)){frontier.regions.push(key);frontierXP(20);ui.toast('New frontier sector discovered');}frontierPanel.textContent='Rank '+(1+Math.floor(frontier.xp/100))+' · '+frontier.xp+' XP | Sectors '+frontier.regions.length+' | Crafted '+frontier.crafted;campButton.textContent=frontier.rest?'Rest '+frontier.rest+'s':'Field rest';},1000);
+setInterval(()=>{const active=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead;frontierPanel.style.display=campButton.style.display=active?'block':'none';if(!active)return;frontier.rest=Math.max(0,frontier.rest-1);const cx=Math.floor(player.x/64),cz=Math.floor(player.z/64),key=cx+','+cz;if(!player.creative&&!frontier.regions.includes(key)){frontier.regions.push(key);frontierXP(20);const count=frontier.regions.length;if(count%10===0){frontierXP(100);ui.toast('Explorer milestone · '+count+' sectors · +100 bonus XP');}else ui.toast('New frontier sector discovered · +20 XP');}frontierPanel.textContent='Rank '+(1+Math.floor(frontier.xp/100))+' · '+frontier.xp+' XP | Sectors '+frontier.regions.length+' | Crafted '+frontier.crafted;campButton.textContent=frontier.rest?'Rest '+frontier.rest+'s':'Field rest';},1000);
 const expedition=document.createElement('button');expedition.style.cssText='position:fixed;left:10px;top:12px;z-index:18;padding:10px;background:#163b43;color:#bfffea;border:1px solid #75cfc5;border-radius:9px;display:none;touch-action:manipulation';
 document.body.append(expedition);
 function updateExpedition(){expedition.textContent='Ward pulse '+expeditionCharge+'/5';}
@@ -217,7 +217,7 @@ document.addEventListener('keyup', (e) => { keys[e.code] = false; });
 function pickBlock() {
   const t = player.target; if (!t || player.dead) return; const id = t.block;
   for (let i = 0; i < 9; i++) if (player.inv[i] && player.inv[i].id === id) { player.sel = i; return; }
-  if (player.creative && B.ITEMS[id]) { let slot = player.inv.findIndex((s, i) => i < 9 && !s); if (slot < 0) slot = player.sel; player.inv[slot] = { id, n: 64 }; player.sel = slot; ui.dirtyInv = true; }
+  if (player.creative && B.ITEMS[id]) { let slot = player.inv.findIndex((s, i) => i < 9 && !s); if (slot < 0) slot = player.sel; player.inv[slot] = { id, n: B.ITEMS[id].stack||1, ...(B.ITEMS[id].tool?{d:B.ITEMS[id].tool.dur}:{}) }; player.sel = slot; ui.dirtyInv = true; }
 }
 canvas.addEventListener('click', () => { if (game.state === 'play' && !game.paused && !ui.isOpen && !player.dead && !locked() && !touchMode) { lockFail = false; game.requestPointer(); } });
 
@@ -602,7 +602,7 @@ function updateAirCaches(p,w,dt){
 function oceanTick(dt){const p=player,w=game.world,inside=oceanRealm(p.x,p.z);updateOceanTelemetry(p,dt,inside);hrpOceanSurveyControls(p,w,inside);const realmLabel=inside?'↩ Return to Earth':'🌊 Enter the Ocean Realm';if(realmButton.textContent!==realmLabel)realmButton.textContent=realmLabel;
  if(!inside&&scuba&&p.headWater){oceanEntry+=dt;if(oceanEntry>2){oceanEntry=0;enterOcean();}}else oceanEntry=0;
  diveNav.hidden=!inside;wreckStatus.hidden=!inside;salvageHUD.hidden=!inside; if(inside){const sector='Sector '+Math.floor((p.x-12000)/100)+' / '+Math.floor((p.z+2000)/100);if(diveNav.textContent!==sector)diveNav.textContent=sector;}seaGroup.visible=inside&&p.headWater;if(!seaGroup.visible)return;updateReefs(p,w);updateOceanGlow(p,w);updateWrecks(p,w);updateAtlantis(p,w);animateAtlantis(dt,p);surveyWrecks(p);oceanTime+=dt;hrpMarinePlayerPos.set(p.x,p.eyeY,p.z);if(hrpMarineWorld!==w){hrpMarineWorld=w;for(const f of marine)f.swim=null;}seaSun.intensity=Math.max(.15,(1.2-(SEA-p.eyeY)*.035)*Math.max(.2,game.env.dayLight||.2));oceanDust.visible=!oceanMotion.matches;oceanDust.material.opacity=Math.max(.12,.45-(SEA-p.eyeY)*.008);if(oceanDust.visible){for(let n=0;n<768;n++){const k=n*3,a=n*2.39996+oceanTime*.035,rad=2+(n%41)*.65;oceanDustPos[k]=p.x+Math.cos(a)*rad;oceanDustPos[k+1]=Math.max(4,Math.min(29,p.eyeY+Math.sin(n*1.71+oceanTime*.2)*12));oceanDustPos[k+2]=p.z+Math.sin(a)*rad;}oceanDustAttr.needsUpdate=true;}
- hrpSchoolSnapshot=marine.filter(f=>f.swim&&!(f.deadUntil>oceanTime)).map(f=>({kind:f.kind,x:f.swim.x,z:f.swim.z}));
+ let schoolCount=0;for(const f of marine){if(!f.swim||f.deadUntil>oceanTime)continue;const q=hrpSchoolSnapshot[schoolCount]||(hrpSchoolSnapshot[schoolCount]={});q.kind=f.kind;q.x=f.swim.x;q.z=f.swim.z;schoolCount++;}hrpSchoolSnapshot.length=schoolCount;
  for(let n=0;n<marine.length;n++){const f=marine[n];if(f.deadUntil>oceanTime){f.g.visible=false;continue;}if(f.deadUntil){f.deadUntil=0;f.hp=undefined;f.swim=null;}hrpMarineSim(f,n,p,w,dt);if(!f.g.visible)continue;const d=f.g.position.distanceTo(hrpMarinePlayerPos);if(f.kind===7&&d<10&&oceanTime>(f.warningAt||0)){f.warningAt=oceanTime+12;ui.toast('Predator nearby — keep your distance');}if(f.kind===7&&!p.dead&&!p.creative){const hit=predatorDamage(d,f.biteCooldown||0,dt);f.biteCooldown=hit.cooldown;if(hit.damage){p.hurt(hit.damage,f.g.position.x,f.g.position.z);ui.toast('Marine predator attack');}}if(d<12&&!oceanJournal.has(f.kind)){oceanJournal.add(f.kind);marineProgress.value=oceanJournal.size;try{localStorage.setItem('wilderness_marine_v1',JSON.stringify([...oceanJournal]));}catch{}oceanJournalLabel.textContent='Marine journal · '+oceanJournal.size+' / 8 · '+marineNames[f.kind];}f.tail.rotation.y=Math.sin(oceanTime*(3+f.kind*.6)+f.phase)*(.25+(f.kind%3)*.12);for(let j=0;j<f.limbs.length;j++)f.limbs[j].rotation.x=Math.sin(oceanTime*2+j*.7)*.4;}
 }
 const fieldStatus=()=>{const show=game.state==='play'&&!game.paused&&!ui.isOpen&&!player.dead&&!orbit.active;fieldDock.hidden=!show;};
@@ -627,7 +627,7 @@ function menuFrame(dt) {
 function disposeMenuWorld() { if (menuWorld) { for (const [k, c] of [...menuWorld.chunks]) menuWorld.unload(k, c); menuWorld = null; } }
 let qualityClock=0,qualityFrames=0,qualityStart=0;const compactAlive=a=>{let n=0;for(let i=0;i<a.length;i++)if(!a[i].dead)a[n++]=a[i];a.length=n;};
 function frame(now) {
- if(game.state==='play'&&!game.paused&&!document.hidden){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<35?Math.max(.75,ratio-.15):fps>57?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
+ if(game.state==='play'&&!game.paused&&!document.hidden){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<40?Math.max(.65,ratio-.15):fps>58?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
   requestAnimationFrame(frame);
   let dt = Math.max(0,Math.min(0.05, (now - last) / 1000)); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
