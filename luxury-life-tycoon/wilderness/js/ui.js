@@ -175,6 +175,7 @@ export class UI {
     if (!list.length) return '<div style="grid-column:1/-1;font:12px monospace;padding:6px;color:#555">Nothing here yet.</div>';
     return list.map((e) => `<div class="slot big rb ${e.ok ? '' : 'dim'}" data-g="rec" data-i="${e.i}" style="width:44px;height:44px"><img class="pix" src="${B.iconURL(B.RECIPES[e.i].id)}" draggable="false" style="width:32px;height:32px"></div>`).join('');
   }
+  sortBackpack(){if(!this.scr||this.cursor)return;const inv=this.game.player.inv,items=inv.slice(9,36).filter(Boolean).map(v=>({...v}));items.sort((a,b)=>a.id-b.id);const packed=[];for(const item of items){const prev=packed[packed.length-1],max=this.stackMax(item.id);if(prev&&prev.id===item.id&&prev.d===item.d&&max>1){const n=Math.min(item.n,max-prev.n);prev.n+=n;item.n-=n;}if(item.n>0)packed.push(item);}for(let i=9;i<36;i++)inv[i]=packed[i-9]||null;this.dirtyInv=true;this.render();}
   render() {
     const sc = this.scr; if (!sc) return; const p = this.game.player; const inv = p.inv;
     let h = '';
@@ -185,7 +186,7 @@ export class UI {
       bookHTML = `<div id="book"><h3>Recipes</h3><div class="tabs" style="flex-wrap:wrap"><span data-btab="all" class="${this.bookTab !== 'craft' ? 'on' : ''}">all</span><span data-btab="craft" class="${this.bookTab === 'craft' ? 'on' : ''}">craftable</span><input id="bsearch" placeholder="search..." value="${(this.bookQuery || '').replace(/"/g, '')}" style="width:100%;margin:4px 0 0"></div><div class="grid" id="bookgrid" style="grid-template-columns:repeat(4,44px)">${this.bookHTMLList()}</div></div>`;
     }
     h += `<div style="display:flex;gap:14px;align-items:flex-start">${bookHTML}<div>`;
-    h += `<h3>${title}</h3>`;
+    h += `<h3>${title}</h3><button id="sortBackpack" type="button" style="margin:0 0 8px;padding:8px">Sort &amp; stack backpack</button>`;
     if (sc.type === 'inv' && p.creative) {
       const tabs = ['all', 'blocks', 'items', 'tools'];
       h += `<div class="tabs">${tabs.map((t) => `<span data-tab="${t}" class="${(this.palTab || 'all') === t ? 'on' : ''}">${t}</span>`).join('')}<input id="psearch" placeholder="search..." value="${(this.palQuery || '').replace(/"/g, '')}"></div>`;
@@ -209,7 +210,7 @@ export class UI {
     for (let i = 0; i < 9; i++) h += this.slotEl('inv', i, inv[i]);
     h += '</div></div></div>';
     $('panel').innerHTML = h; this.renderCursor();
-    this.fitPanel();
+    this.fitPanel();const sort=$('sortBackpack');if(sort){sort.disabled=!!this.cursor;sort.onclick=()=>this.sortBackpack();}
     const bs = $('bsearch'); if (bs) bs.oninput = (e) => { this.bookQuery = e.target.value; $('bookgrid').innerHTML = this.bookHTMLList(); };
     const ps = $('psearch'); if (ps) ps.oninput = (e) => { this.palQuery = e.target.value; $('palgrid').innerHTML = this.palHTML(); };
     this.tickScreen();
