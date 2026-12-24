@@ -61,7 +61,7 @@ export class Player {
     g.ui.dirtyInv = true; g.onPlayerDeath();
   }
   respawn() {
-    this.dead = false; this.health = 20; this.hunger = 20; this.sat = 5; this.air = 30; this.vx = this.vy = this.vz = 0; this.kbx = this.kbz = 0; this.fireT = 0; this.fallDist = 0;
+    this.dead = false; this.health = 20; this.hunger = 20; this.sat = 5; this.air = 30; this.drownT = 0; this.cactusT = 0; this.vx = this.vy = this.vz = 0; this.kbx = this.kbz = 0; this.fireT = 0; this.fallDist = 0;
     this.x = this.spawn.x; this.y = this.spawn.y; this.z = this.spawn.z;
   }
   // ------------------------------------------------------------ physics
@@ -126,7 +126,7 @@ export class Player {
     }
     if (this.y < -30) { this.hurt(4); this.x = this.spawn.x; this.y = this.spawn.y + 30; this.z = this.spawn.z; this.vy = 0; }
     // drowning + lava
-    if (this.headWater && !this.creative) { this.air -= dt; if (this.air <= 0) { this.air = 0; this.drownT = (this.drownT || 0) + dt; if (this.drownT > 1) { this.drownT = 0; this.hurt(2); } } }
+    if (this.headWater && !this.creative) { this.air -= dt; if(this.air>0)this.drownT=0; if (this.air <= 0) { this.air = 0; this.drownT = (this.drownT || 0) + dt; if (this.drownT > 1) { this.drownT = 0; this.hurt(2); } } }
     else { this.air = Math.min(30, this.air + dt * 9); this.drownT = 0; }
     if (inLava) { this.lavaT = (this.lavaT || 0) + dt; this.fireT = 6; if (this.lavaT > 0.4) { this.lavaT = 0; this.hurt(4); } }
     if (this.fireT > 0) { this.fireT -= dt; if (this.inWater) this.fireT = 0; this.fireDmgT = (this.fireDmgT || 0) + dt; if (this.fireDmgT > 1) { this.fireDmgT = 0; this.hurt(1); } }
