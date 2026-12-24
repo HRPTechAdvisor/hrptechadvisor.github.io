@@ -119,7 +119,7 @@ export class World {
   }
   unload(k, c) {
     this.disposeMeshes(c);
-    this.chunks.delete(k); this._lk = -1;
+    this.chunks.delete(k); this._lk = -1;for(const registry of [this.torches,this.crops])for(const [id,v] of registry)if(Math.floor(v[0]/16)===c.cx&&Math.floor(v[2]/16)===c.cz)registry.delete(id);
   }
   disposeMeshes(c) {
     if (c.mesh) { this.scene.remove(c.mesh); c.mesh.geometry.dispose(); c.mesh = null; }
