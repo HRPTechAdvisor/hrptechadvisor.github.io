@@ -1,0 +1,32 @@
+name: Wilderness specialist checks
+on:
+  push:
+    paths:
+      - 'luxury-life-tycoon/wilderness/**'
+      - '.github/workflows/wilderness-specialist-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  specialist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [network, transport, syntax]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run specialist check
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$CHECK" in
+            network) node --test luxury-life-tycoon/wilderness/tests/multiplayer.test.mjs ;;
+            transport) node --test luxury-life-tycoon/wilderness/tests/transport.test.mjs ;;
+            syntax) find luxury-life-tycoon/wilderness/js -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --input-type=module --check < "$file" || exit 1; done ;;
+            *) exit 1 ;;
+          esac
