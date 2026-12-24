@@ -12,7 +12,7 @@ import { UI } from './ui.js?v=inventory102';
 import { Mob } from './mobs.js?v=native102';
 import { ItemEntity, FallingBlock, PrimedTNT, disposeEntityMesh } from './entities.js?v=103';
 import { Weather } from './weather.js';
-import { initTouch } from './touch.js?v=mobile69';
+import { initTouch } from './touch.js?v=mobile105';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
@@ -528,7 +528,7 @@ assistButton.onclick=()=>{if(!oceanRealm(player.x,player.z)||!player.headWater){
 const habitatGroup=new THREE.Group();seaGroup.add(habitatGroup);const habitatGeo=new THREE.SphereGeometry(3,24,16,0,Math.PI*2,0,Math.PI/2),habitatMat=new THREE.MeshStandardMaterial({color:0x72c9d5,metalness:.35,roughness:.25,transparent:true,opacity:.55,side:THREE.DoubleSide});const habitatBase=new THREE.CylinderGeometry(3.2,3.2,.5,24);const habitatBaseMat=new THREE.MeshStandardMaterial({color:0x425967,roughness:.6});const habitatRecords=[];try{for(const v of JSON.parse(localStorage.getItem('wilderness_habitats_v1')||'[]').slice(0,32))if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))habitatRecords.push(v);}catch{}
 function addHabitat(v){const g=new THREE.Group();g.position.set(...v);g.add(new THREE.Mesh(habitatGeo,habitatMat));g.add(new THREE.Mesh(habitatBase,habitatBaseMat));habitatGroup.add(g);}
 for(const v of habitatRecords)addHabitat(v);
-const habitatButton=document.createElement('button');habitatButton.className='field-item';habitatButton.textContent='Deploy ocean habitat';fieldBody.append(habitatButton);habitatButton.onclick=()=>{if(!oceanRealm(player.x,player.z)||!player.headWater||habitatRecords.length>=32)return;const x=Math.floor(player.x),z=Math.floor(player.z),y=game.world.gen.column(x,z).h+1;if(y>SEA-4||habitatRecords.some(v=>Math.hypot(v[0]-x,v[2]-z)<8)){ui.toast('Choose a deeper, clear site');return;}const v=[x,y,z];habitatRecords.push(v);addHabitat(v);try{localStorage.setItem('wilderness_habitats_v1',JSON.stringify(habitatRecords));}catch{}ui.toast('Habitat deployed');};
+const habitatButton=document.createElement('button');habitatButton.className='field-item';habitatButton.textContent='Deploy ocean habitat';fieldBody.append(habitatButton);habitatButton.onclick=()=>{if(!game.world||player.dead||!oceanRealm(player.x,player.z)||!player.headWater){ui.toast('Dive into the ocean to deploy a habitat');return;}if(habitatRecords.length>=32){ui.toast('Habitat limit reached (32)');return;}const x=Math.floor(player.x),z=Math.floor(player.z),y=game.world.gen.column(x,z).h+1;if(y>SEA-4||habitatRecords.some(v=>Math.hypot(v[0]-x,v[2]-z)<8)){ui.toast('Choose a deeper, clear site');return;}const v=[x,y,z];habitatRecords.push(v);addHabitat(v);try{localStorage.setItem('wilderness_habitats_v1',JSON.stringify(habitatRecords));}catch{}ui.toast('Habitat deployed');};
 const diveNav=document.createElement('div');diveNav.className='ocean-nav';diveNav.hidden=true;
 const realmButton=document.createElement('button');realmButton.className='field-item';realmButton.textContent='🌊 Enter the Ocean Realm';scubaButton.after(realmButton);
 function enterOcean(){if(!game.world||orbit.active||player.dead)return;if(oceanRealm(player.x,player.z)){const dest=(oceanReturnWorld===game.world&&oceanReturn)||player.spawn;stopScuba();game.tp(dest.x,dest.y,dest.z);player.vx=player.vz=0;player.flying=false;player.fallDist=0;player.air=30;player.drownT=0;setDiveAssist(false);oceanReturn=null;oceanReturnWorld=null;return;}
@@ -625,9 +625,9 @@ function menuFrame(dt) {
   renderer.info.reset(); renderer.clear(); renderer.render(scene, camera);
 }
 function disposeMenuWorld() { if (menuWorld) { for (const [k, c] of [...menuWorld.chunks]) menuWorld.unload(k, c); menuWorld = null; } }
-let qualityClock=0,qualityFrames=0,qualityStart=0;
+let qualityClock=0,qualityFrames=0,qualityStart=0;const compactAlive=a=>{let n=0;for(let i=0;i<a.length;i++)if(!a[i].dead)a[n++]=a[i];a.length=n;};
 function frame(now) {
- if(game.state==='play'&&!game.paused){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<35?Math.max(.75,ratio-.15):fps>57?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
+ if(game.state==='play'&&!game.paused&&!document.hidden){if(!qualityStart)qualityStart=now;qualityFrames++;if(now-qualityStart>3000){const fps=qualityFrames*1000/(now-qualityStart),ratio=renderer.getPixelRatio(),cap=touchMode?1.25:1.75;const next=fps<35?Math.max(.75,ratio-.15):fps>57?Math.min(cap,ratio+.05):ratio;if(Math.abs(next-ratio)>.04){renderer.setPixelRatio(next);resize()}qualityFrames=0;qualityStart=now;}}else{qualityStart=0;qualityFrames=0;}
   requestAnimationFrame(frame);
   let dt = Math.max(0,Math.min(0.05, (now - last) / 1000)); last = now;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
@@ -674,11 +674,11 @@ function frame(now) {
   if (active) {
     // entities
     for (const m of game.mobs) { if (Math.hypot(m.x - player.x, m.z - player.z) > 110) m.remove(); else m.update(dt); }
-    game.mobs = game.mobs.filter((m) => !m.dead);
+    compactAlive(game.mobs);
     for (let i = 0; i < game.mobs.length; i++) { const a = game.mobs[i]; if (a.deadT > 0) continue; for (let j = i + 1; j < game.mobs.length; j++) { const b2 = game.mobs[j]; if (b2.deadT > 0 || Math.abs(a.y - b2.y) > 1.2) continue; const dx = b2.x - a.x, dz = b2.z - a.z, r = a.hw + b2.hw, d2 = dx * dx + dz * dz; if (d2 < r * r && d2 > 1e-6) { const d = Math.sqrt(d2), push = (r - d) * 0.5; const nx = dx / d * push, nz = dz / d * push; if (!w.collides(a.x - nx, a.y, a.z - nz, a.hw, a.h)) { a.x -= nx; a.z -= nz; } if (!w.collides(b2.x + nx, b2.y, b2.z + nz, b2.hw, b2.h)) { b2.x += nx; b2.z += nz; } } } }
-    for (const e of game.items) e.update(dt); game.items = game.items.filter((e) => !e.dead);
-    for (const e of game.projectiles) e.update(dt); game.projectiles = game.projectiles.filter((e) => !e.dead);
-    for (const e of game.falling) e.update(dt); game.falling = game.falling.filter((e) => !e.dead);
+    for (const e of game.items) e.update(dt); compactAlive(game.items);
+    for (const e of game.projectiles) e.update(dt); compactAlive(game.projectiles);
+    for (const e of game.falling) e.update(dt); compactAlive(game.falling);
     spawnT -= dt; if (spawnT <= 0) { spawnT = 2.6; trySpawnHostile(); if (game.env.day > 0.8) for (const m of game.mobs) if (!m.sp.passive && m.sp.creeper && Math.random() < 0.05 && Math.hypot(m.x - player.x, m.z - player.z) > 30) m.remove(); }
     if (player.y < 16 && !player.dead) game.achieve('depth');
     cropT -= dt; if (cropT <= 0) { cropT = 1; for (const c of w.crops.values()) { if (!w.loaded(c[0], c[2])) continue; const b = w.getBlock(c[0], c[1], c[2]); if (b >= B.WHEAT_1 && b < B.WHEAT_4) { let wet = false; for (let dz = -4; dz <= 4 && !wet; dz++) for (let dx = -4; dx <= 4 && !wet; dx++) if (w.getBlock(c[0] + dx, c[1] - 1, c[2] + dz) === B.WATER) wet = true; if (Math.random() < (wet ? 0.09 : 0.03)) w.setBlock(c[0], c[1], c[2], b + 1); } } }
@@ -720,7 +720,7 @@ function frame(now) {
   // hand
   updateHeldMesh();
   { const swing = player.swing, sw = Math.sin(swing * Math.PI), hb = hand.bobT += dt * 0; hand.equip += (1 - hand.equip) * Math.min(1, dt * 9);
-    const bob = ampBob * Math.sin(player.bob * 2) * 0.012, bobx = ampBob * Math.sin(player.bob) * 0.02;
+    const motionAmp=oceanMotion.matches?0:ampBob;const bob = motionAmp * Math.sin(player.bob * 2) * 0.012, bobx = motionAmp * Math.sin(player.bob) * 0.02;
     const lightv = game.lightAt(player.x, player.y + 1.5, player.z);
     if (hand.mesh) {
       if (hand.bow) { hand.mesh.position.set(0.48 + bobx, -0.36 + bob - (1 - hand.equip) * 0.6 - sw * 0.12, -0.75); hand.mesh.rotation.set(0.05, -0.55, 0.1); }
