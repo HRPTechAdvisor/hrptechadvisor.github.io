@@ -340,5 +340,5 @@ export class UI {
     for (const [k, c] of this.containers) out.push([k, c]);
     return out;
   }
-  restore(list) { this.containers = new Map(list || []); }
+  restore(list) { this.containers=new Map();if(!Array.isArray(list))return;const clean=(s)=>s&&Number.isInteger(s.id)&&B.ITEMS[s.id]&&Number.isFinite(s.n)&&s.n>=1?{id:s.id,n:Math.min(this.stackMax(s.id),Math.floor(s.n)),...(Number.isFinite(s.d)?{d:Math.max(0,s.d)}:{})}:null;for(const entry of list){if(!Array.isArray(entry)||typeof entry[0]!=='string'||!entry[1])continue;const [k,c]=entry;if(c.type==='chest'&&Array.isArray(c.slots))this.containers.set(k,{type:'chest',slots:Array.from({length:27},(_,i)=>clean(c.slots[i]))});else if(c.type==='furnace'&&Array.isArray(c.s))this.containers.set(k,{type:'furnace',s:Array.from({length:3},(_,i)=>clean(c.s[i])),burn:Math.max(0,Number(c.burn)||0),burnMax:Math.max(1,Number(c.burnMax)||1),prog:Math.max(0,Number(c.prog)||0)});}}
 }
