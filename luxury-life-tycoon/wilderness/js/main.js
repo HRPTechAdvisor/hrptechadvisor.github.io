@@ -509,9 +509,41 @@ function syncHelmet() {
 }
 helmetToggle.onclick = () => { helmetEnabled = !helmetEnabled; syncHelmet(); };
 syncHelmet();
-const originalParts=hero.children.slice();
-// Reject unanimated imported models until a complete locomotion rig is available.
+const originalParts=hero.children.filter(part => part !== cape);
+// Author looping local-space tracks only for the known, skinned expedition rig.
+function expeditionClips(model) {
+  const body = model.getObjectByName('SuperHero_Male');
+  const joints = ['spine_02','thigh_l','thigh_r','calf_l','calf_r','upperarm_l','upperarm_r'];
+  if (!body?.isSkinnedMesh || !joints.every(name => body.skeleton.getBoneByName(name))) return [];
+  return [['Idle', 3.6], ['Walk', .8], ['Run', .55]].map(([name, duration]) => {
+    const times = Array.from({length:17}, (_, i) => duration * i / 16);
+    const stride = name === 'Run' ? 1.25 : 1;
+    const tracks = joints.map(joint => {
+      const bone = body.skeleton.getBoneByName(joint);
+      const values = [];
+      for (const t of times) {
+        const wave = Math.sin(2 * Math.PI * t / duration);
+        const swing = wave * (joint.endsWith('_r') ? -1 : 1);
+        let angle = 0;
+        if (name === 'Idle') angle = joint === 'spine_02' ? .021 * wave : 0;
+        else if (joint.startsWith('thigh')) angle = stride * .58 * swing;
+        else if (joint.startsWith('calf')) angle = stride * .76 * Math.max(0, -swing);
+        else if (joint.startsWith('upperarm')) angle = -stride * .4 * swing;
+        const pose = bone.rotation.clone();
+        pose.x += angle;
+        values.push(...new THREE.Quaternion().setFromEuler(pose).toArray());
+      }
+      return new THREE.QuaternionKeyframeTrack(joint + '.quaternion', times, values);
+    });
+    return new THREE.AnimationClip(name, duration, tracks);
+  });
+}
+let usesExpeditionClips = false;
 import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync('./assets/character.glb')).then(g=>{
+ if (!g.animations.length) {
+   g.animations = expeditionClips(g.scene);
+   usesExpeditionClips = g.animations.length > 0;
+ }
  if(!g.animations.some(c=>/walk|run/i.test(c.name))||!g.animations.some(c=>/idle|stand/i.test(c.name)))throw Error('Imported model lacks required locomotion clips');
  const model=g.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid character bounds');
  const wrapper=new THREE.Group();wrapper.add(model);model.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2));wrapper.scale.setScalar(1.85/size.y);wrapper.rotation.y=Math.PI;
@@ -574,7 +606,8 @@ let crouchBlend = 0;
 let jumpTuck = 0;
 function updateHero(dt){hero.visible=thirdPerson&&!orbit.active&&!ride&&!player.dead;const enabled=!orbit.active&&!ride&&!player.dead&&!game.paused&&!ui.isOpen;fireButton.style.display=enabled?'block':'none';blasterCooldown=Math.max(0,blasterCooldown-dt);if(reloadTime>0){reloadTime=Math.max(0,reloadTime-dt);if(reloadTime===0)blasterAmmo=20;}if(enabled&&(fireHeld||keys.KeyG)&&blasterCooldown===0&&reloadTime===0){blasterCooldown=.23;blasterAmmo--;const cp=Math.cos(player.pitch);heroDirection.set(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp);const hit=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,heroDirection.y,heroDirection.z,28);let best=null,dist=hit?Math.min(28,hit.t):28;for(const m of game.mobs){if(m.dead)continue;heroOffset.set(m.x-player.x,m.y+m.h*.5-player.eyeY,m.z-player.z);const t=heroOffset.dot(heroDirection);if(t>0&&t<dist&&heroOffset.addScaledVector(heroDirection,-t).length()<Math.max(.4,m.hw,m.h*.35)){best=m;dist=t;}}if(best){best.hurt(5,player.x,player.z,true);game.shake=.12;}if(blasterAmmo<=0)reloadTime=1.6;}const label=reloadTime>0?'RELOADING':'BLASTER '+blasterAmmo;if(fireButton.textContent!==label)fireButton.textContent=label;if(!hero.visible)return;
 const dancing = game.time < emoteUntil && Math.hypot(player.vx, player.vz) < .8 && !player.inWater && player.onGround;
-if(importedAvatar){for(const part of originalParts)part.visible=false;const moving=Math.hypot(player.vx,player.vz)>.15;const desired=(!player.onGround&&!player.inWater&&!player.flying?importedActions.jump:null)||(moving?(player.sprinting?importedActions.run||importedActions.walk:importedActions.walk||importedActions.run):importedActions.idle)||importedActive;if(desired&&desired!==importedActive){importedActive?.fadeOut(.18);desired.reset().fadeIn(.18).play();importedActive=desired;}importedMixer?.update(dt);if(!desired|| (moving&&desired===importedActions.idle)){const speed=Math.min(1,Math.hypot(player.vx,player.vz)/4);// The shipped rig has no idle clip. Let the chest carry its attached equipment
+if(importedAvatar){for(const part of originalParts)part.visible=false;const moving=Math.hypot(player.vx,player.vz)>.15;const specialPose = usesExpeditionClips && (dancing || player.sneaking || (!player.onGround && !player.inWater && !player.flying) || jumpTuck > .002 || crouchBlend > .002);
+const desired=specialPose ? null : (!player.onGround&&!player.inWater&&!player.flying?importedActions.jump:null)||(moving?(player.sprinting?importedActions.run||importedActions.walk:importedActions.walk||importedActions.run):importedActions.idle)||importedActive;if(desired&&desired!==importedActive){importedActive?.fadeOut(.18);desired.reset().fadeIn(.18).play();importedActive=desired;}importedMixer?.update(dt);if(!desired|| (moving&&desired===importedActions.idle)){const speed=Math.min(1,Math.hypot(player.vx,player.vz)/4);// The shipped rig has no idle clip. Let the chest carry its attached equipment
   // through a small breathing cycle, tapering it out as locomotion takes over.
   const breath = Math.sin(game.time * 1.7) * .021 * (1 - speed);
   const groundedCrouch = player.sneaking && player.onGround && !player.inWater && !player.flying;
