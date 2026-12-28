@@ -263,7 +263,7 @@ body.touch #tbDrop{right:calc(var(--edge) + 106px)}
 body.touch #field-dock .field-body,body.touch #field-dock .field-body *{touch-action:pan-y!important}
 }
 @media(pointer:coarse) and (max-height:500px){body.touch #combatFire,body.touch #combatBoost{bottom:auto!important;top:65px!important}body.touch #tbJump,body.touch #tbBreak{bottom:calc(var(--bottom) + 12px)}body.touch #tbPlace,body.touch #tbSneak{bottom:calc(var(--bottom) + 80px)}}
-</style></head>
+</style><style>@media(pointer:coarse){body.touch #tbInv{width:48px;font-size:0!important}body.touch #tbInv::after{content:"INV";font:700 12px system-ui}body.touch #field-dock{max-width:42vw}body.touch #field-dock:has(.field-body[hidden]){width:auto;background:transparent;box-shadow:none;border:0;backdrop-filter:none}body.touch #combatFire{background:#176080!important}body.touch #tbJump{border-radius:50%!important}body.touch #tbBreak,body.touch #tbPlace,body.touch #tbSneak{border-radius:50%!important}}</style></head>
 <body>
 <canvas id="gl" tabindex="0"></canvas>
 <div id="hud">
@@ -309,7 +309,7 @@ body.touch #field-dock .field-body,body.touch #field-dock .field-body *{touch-ac
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=mobile145"></script>
+<script type="module" src="./js/main.js?v=shoulder146"></script>
 <script type="module" src="./js/localization.js?v=2"></script>
 </body>
 </html>
