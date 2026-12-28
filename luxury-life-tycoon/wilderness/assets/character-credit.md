@@ -1,0 +1,1 @@
+Quaternius Universal Base Characters Standard, Superhero Male. CC0 1.0. Source: https://quaternius.com/packs/universalbasecharacters . GLB repack from https://github.com/programasweights/avatar/blob/main/public/assets/character.glb (blob b3fd79533fdb9fcedd077744f7e120920eb6cc97). https://creativecommons.org/publicdomain/zero/1.0/ .
