@@ -117,7 +117,7 @@ let hyperTime=0;
 const hyperButton=document.createElement('button');
 hyperButton.textContent='⚡ HYPER BOOST';
 hyperButton.style.cssText='position:fixed;left:10px;bottom:42%;z-index:18;background:linear-gradient(120deg,#233c77,#663ab0);color:white;border:2px solid #a6e8ff;border-radius:10px;padding:12px;font:bold 13px system-ui;touch-action:none;display:none';
-document.body.append(hyperButton);
+hyperButton.id='combatBoost';document.body.append(hyperButton);
 const hyperFX=document.createElement('div');hyperFX.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:14;display:none;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 17deg,#a6e8ff55 18deg 18.5deg,transparent 19deg 30deg);mask-image:radial-gradient(transparent 25%,black 90%)';document.body.append(hyperFX);
 function activateHyper(){if(game.state!=='play'||game.paused||ui.isOpen||player.dead||hyperTime>0)return;game.enableFlight();hyperTime=1.1;ui.toast('HYPER BOOST ENGAGED');}
 hyperButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateHyper()});
@@ -483,7 +483,9 @@ function syncHelmet() {
 helmetToggle.onclick = () => { helmetEnabled = !helmetEnabled; syncHelmet(); };
 syncHelmet();
 const originalParts=hero.children.slice();
+// Reject unanimated imported models until a complete locomotion rig is available.
 import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync('./assets/character.glb')).then(g=>{
+ if(!g.animations.some(c=>/walk|run/i.test(c.name))||!g.animations.some(c=>/idle|stand/i.test(c.name)))throw Error('Imported model lacks required locomotion clips');
  const model=g.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid character bounds');
  const wrapper=new THREE.Group();wrapper.add(model);model.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2));wrapper.scale.setScalar(1.85/size.y);wrapper.rotation.y=Math.PI;
  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const materials=Array.isArray(o.material)?o.material:[o.material];const converted=materials.map(m=>new THREE.MeshBasicMaterial({color:m.color||0xffffff,map:m.map||null,side:m.side,toneMapped:false}));o.material=Array.isArray(o.material)?converted:converted[0];}});
@@ -537,7 +539,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
 }).catch(e=>console.warn('Character asset fallback',e));
 hero.traverse(o=>o.layers.set(0));
 const cameraMode=document.createElement('button');cameraMode.className='field-item';cameraMode.textContent='Camera · Third person';fieldBody.append(cameraMode);cameraMode.onclick=()=>{thirdPerson=!thirdPerson;cameraMode.textContent='Camera · '+(thirdPerson?'Third person':'First person')};
-const fireButton=document.createElement('button');fireButton.textContent='BLASTER 20';fireButton.setAttribute('aria-label','Fire energy blaster');fireButton.style.cssText='position:fixed;right:12px;top:38%;z-index:19;min-height:48px;padding:10px;background:#18354b;color:white;border:2px solid #69d9ff;border-radius:12px;touch-action:none;display:none';document.body.append(fireButton);
+const fireButton=document.createElement('button');fireButton.id='combatFire';fireButton.textContent='BLASTER 20';fireButton.setAttribute('aria-label','Fire energy blaster');fireButton.style.cssText='position:fixed;right:12px;top:38%;z-index:19;min-height:48px;padding:10px;background:#18354b;color:white;border:2px solid #69d9ff;border-radius:12px;touch-action:none;display:none';document.body.append(fireButton);
 fireButton.onpointerdown=e=>{e.preventDefault();fireButton.setPointerCapture(e.pointerId);fireHeld=true};fireButton.onpointerup=fireButton.onpointercancel=fireButton.onlostpointercapture=()=>fireHeld=false;window.addEventListener('blur',()=>fireHeld=false);
 const heroDirection=new THREE.Vector3(),heroOffset=new THREE.Vector3();
 let gaitPhase=0;
