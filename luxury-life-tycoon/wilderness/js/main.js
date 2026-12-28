@@ -406,6 +406,19 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+let thirdPerson=true,blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
+const hero=new THREE.Group();scene.add(hero);hero.visible=false;
+const heroGeo=new THREE.BoxGeometry(1,1,1);const heroMats=[0x24384c,0x25a7bc,0xc5a58c,0x172330,0xffb54c].map(color=>new THREE.MeshStandardMaterial({color,roughness:.65}));
+function heroPart(x,y,z,w,h,d,m,parent=hero){const o=new THREE.Mesh(heroGeo,heroMats[m]);o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o;}
+heroPart(0,1.15,0,.64,.66,.35,1);heroPart(0,1.68,0,.43,.42,.42,2);heroPart(0,1.87,0,.46,.16,.45,3);heroPart(0,1.18,.23,.48,.55,.19,0);heroPart(0,1.35,.35,.28,.12,.06,4);
+const heroLimbs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.17,.78,0);hero.add(leg);heroPart(0,-.32,0,.27,.64,.27,0,leg);heroPart(0,-.68,-.07,.29,.16,.4,3,leg);const arm=new THREE.Group();arm.position.set(side*.42,1.43,0);hero.add(arm);heroPart(0,-.26,0,.22,.53,.23,1,arm);heroLimbs.push({leg,arm,side});}
+heroPart(.42,1.02,-.32,.16,.18,.65,3);heroPart(.42,1.04,-.63,.12,.12,.12,4);
+const cameraMode=document.createElement('button');cameraMode.className='field-item';cameraMode.textContent='Camera · Third person';fieldBody.append(cameraMode);cameraMode.onclick=()=>{thirdPerson=!thirdPerson;cameraMode.textContent='Camera · '+(thirdPerson?'Third person':'First person')};
+const fireButton=document.createElement('button');fireButton.textContent='BLASTER 20';fireButton.setAttribute('aria-label','Fire energy blaster');fireButton.style.cssText='position:fixed;right:12px;top:38%;z-index:19;min-height:48px;padding:10px;background:#18354b;color:white;border:2px solid #69d9ff;border-radius:12px;touch-action:none;display:none';document.body.append(fireButton);
+fireButton.onpointerdown=e=>{e.preventDefault();fireButton.setPointerCapture(e.pointerId);fireHeld=true};fireButton.onpointerup=fireButton.onpointercancel=fireButton.onlostpointercapture=()=>fireHeld=false;window.addEventListener('blur',()=>fireHeld=false);
+const heroDirection=new THREE.Vector3(),heroOffset=new THREE.Vector3();
+function updateHero(dt){hero.visible=thirdPerson&&!orbit.active&&!ride&&!player.dead;const enabled=!orbit.active&&!ride&&!player.dead&&!game.paused&&!ui.isOpen;fireButton.style.display=enabled?'block':'none';blasterCooldown=Math.max(0,blasterCooldown-dt);if(reloadTime>0){reloadTime=Math.max(0,reloadTime-dt);if(reloadTime===0)blasterAmmo=20;}if(enabled&&(fireHeld||keys.KeyG)&&blasterCooldown===0&&reloadTime===0){blasterCooldown=.23;blasterAmmo--;const cp=Math.cos(player.pitch);heroDirection.set(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp);const hit=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,heroDirection.y,heroDirection.z,28);let best=null,dist=hit?Math.min(28,hit.t):28;for(const m of game.mobs){if(m.dead)continue;heroOffset.set(m.x-player.x,m.y+m.h*.5-player.eyeY,m.z-player.z);const t=heroOffset.dot(heroDirection);if(t>0&&t<dist&&heroOffset.addScaledVector(heroDirection,-t).length()<Math.max(.4,m.hw,m.h*.35)){best=m;dist=t;}}if(best){best.hurt(5,player.x,player.z,true);game.shake=.12;}if(blasterAmmo<=0)reloadTime=1.6;}const label=reloadTime>0?'RELOADING':'BLASTER '+blasterAmmo;if(fireButton.textContent!==label)fireButton.textContent=label;if(!hero.visible)return;hero.position.set(player.x,player.y,player.z);hero.rotation.y=player.yaw;const speed=Math.min(1,Math.hypot(player.vx,player.vz)/4);for(const l of heroLimbs){l.leg.rotation.x=Math.sin(game.time*12)*speed*l.side*.75;l.arm.rotation.x=-.65+Math.sin(game.time*12)*speed*l.side*.18;}heroDirection.set(Math.sin(player.yaw),0,Math.cos(player.yaw));const obstruction=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,0,heroDirection.z,4);const distance=obstruction?Math.max(.25,obstruction.t-.3):4;camera.position.addScaledVector(heroDirection,distance);camera.position.y+=.45;camera.lookAt(player.x-Math.sin(player.yaw)*8,player.eyeY+Math.tan(player.pitch)*8,player.z-Math.cos(player.yaw)*8);}
+
 const multiplayerTick=multiplayer(THREE,scene,fieldBody,game,player);
 const transport=new THREE.Group();scene.add(transport);transport.visible=false;
 const plane=new THREE.Group(),boat=new THREE.Group();transport.add(plane,boat);
@@ -736,6 +749,7 @@ function frame(now) {
   fovNow += (targetFov - fovNow) * Math.min(1, dt * 8); if (Math.abs(camera.fov - fovNow) > 0.01) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
   rollNow += (((player.hurtFlash > 0 ? Math.sin(player.hurtFlash * 30) * player.hurtFlash * 0.08 : 0) + (player.dead ? 0.6 : 0) + bobX * 0.4) - rollNow) * Math.min(1, dt * 12);
   if(ride&&thirdRide){camera.position.x+=Math.sin(player.yaw)*7;camera.position.z+=Math.cos(player.yaw)*7;camera.position.y+=3;}camera.rotation.order = 'YXZ'; camera.rotation.set(ride&&thirdRide?-.22:player.pitch, player.yaw, rollNow);
+  updateHero(dt);
   sound.listener.x = player.x; sound.listener.y = player.y; sound.listener.z = player.z;
   mats.shared.uTime.value += dt;
   sky.update(camera, game.env.tod, dt, weather.intensity, mats.shared, player.headWater);if(player.headWater&&!orbit.active){const depth=Math.max(0,SEA-player.eyeY);mats.shared.uFogFar.value=Math.max(12,38-depth*.8);if(oceanRealm(player.x,player.z))applyOceanOptics(player);}
@@ -768,7 +782,7 @@ function frame(now) {
   const under = w.getLight(Math.floor(player.x), Math.floor(player.y + 1), Math.floor(player.z)) >> 4 < 4;
   sound.updateAmbient(game.time, !under, game.env.day < 0.3, under);
   // ---- render
-  renderer.info.reset(); renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); if (!player.dead && !ui.isOpen && !orbit.active) renderer.render(handScene, handCam);
+  renderer.info.reset(); renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); if (!hero.visible && !player.dead && !ui.isOpen && !orbit.active) renderer.render(handScene, handCam);
   // ---- HUD
   ui.updateHud(dt);
   const tod = game.env.tod, hh = Math.floor(((tod * 24 + 6) % 24)), mm = Math.floor(((tod * 24 + 6) % 1) * 60);
