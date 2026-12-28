@@ -248,7 +248,22 @@ body.touch .tb{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}butto
 #bar>div{transition:width .18s ease-out}
 #field-dock button[aria-pressed="true"]{outline:2px solid #6ce1c2;outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){#bar>div{transition:none}}
-</style><style>.ocean-telemetry{font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:#a9f8ef;margin-top:7px;padding-top:6px;border-top:1px solid #65c7d344}.ocean-telemetry[hidden]{display:none}#dive-hud:has(.ocean-telemetry:not([hidden])){background:linear-gradient(155deg,#092e40f5,#061725f5);border:1px solid #72d9df88;border-left:3px solid #7ef6dd;box-shadow:0 8px 24px #00121c99}#dive-hud:has(.ocean-telemetry:not([hidden])) strong{color:#d5fff8;letter-spacing:.08em}@media(prefers-contrast:more){.ocean-telemetry{color:white}}</style><style>#field-dock .field-item[hidden]{display:none!important}#dive-hud{border-bottom:2px solid #56c8c788}</style></head>
+</style><style>.ocean-telemetry{font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:#a9f8ef;margin-top:7px;padding-top:6px;border-top:1px solid #65c7d344}.ocean-telemetry[hidden]{display:none}#dive-hud:has(.ocean-telemetry:not([hidden])){background:linear-gradient(155deg,#092e40f5,#061725f5);border:1px solid #72d9df88;border-left:3px solid #7ef6dd;box-shadow:0 8px 24px #00121c99}#dive-hud:has(.ocean-telemetry:not([hidden])) strong{color:#d5fff8;letter-spacing:.08em}@media(prefers-contrast:more){.ocean-telemetry{color:white}}</style><style>#field-dock .field-item[hidden]{display:none!important}#dive-hud{border-bottom:2px solid #56c8c788}</style><style>
+@media(pointer:coarse){
+body.touch .tb,body.touch #combatFire,body.touch #combatBoost{box-sizing:border-box;background:#102334e8!important;color:#fff;border:1px solid #a6c2d6!important;border-radius:14px!important;font:700 12px/1.1 system-ui!important;box-shadow:0 2px 6px #0005;min-width:44px;min-height:44px;backdrop-filter:none}
+body.touch #tbJump{width:60px;height:60px;right:var(--edge);bottom:calc(var(--bottom) + 80px);background:#176080!important}
+body.touch #tbBreak{width:52px;height:52px;right:calc(var(--edge) + 70px);bottom:calc(var(--bottom) + 80px)}
+body.touch #tbPlace{width:48px;height:48px;right:var(--edge);bottom:calc(var(--bottom) + 150px)}
+body.touch #tbSneak{width:48px;height:48px;right:calc(var(--edge) + 70px);bottom:calc(var(--bottom) + 150px)}
+body.touch #combatFire{top:auto!important;bottom:calc(var(--bottom) + 208px)!important;right:var(--edge)!important;width:118px;padding:8px!important}
+body.touch #combatBoost{bottom:calc(var(--bottom) + 208px)!important;left:var(--edge)!important;max-width:118px;padding:8px!important}
+body.touch #tbInv{font-size:10px!important;width:48px}
+body.touch #tbMenu{right:calc(var(--edge) + 56px)}
+body.touch #tbDrop{right:calc(var(--edge) + 106px)}
+body.touch #field-dock .field-body,body.touch #field-dock .field-body *{touch-action:pan-y!important}
+}
+@media(pointer:coarse) and (max-height:500px){body.touch #combatFire,body.touch #combatBoost{bottom:auto!important;top:65px!important}body.touch #tbJump,body.touch #tbBreak{bottom:calc(var(--bottom) + 12px)}body.touch #tbPlace,body.touch #tbSneak{bottom:calc(var(--bottom) + 80px)}}
+</style></head>
 <body>
 <canvas id="gl" tabindex="0"></canvas>
 <div id="hud">
@@ -294,7 +309,7 @@ body.touch .tb{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}butto
   </div>
 </div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=bone144"></script>
+<script type="module" src="./js/main.js?v=mobile145"></script>
 <script type="module" src="./js/localization.js?v=2"></script>
 </body>
 </html>
