@@ -541,11 +541,14 @@ const fireButton=document.createElement('button');fireButton.textContent='BLASTE
 fireButton.onpointerdown=e=>{e.preventDefault();fireButton.setPointerCapture(e.pointerId);fireHeld=true};fireButton.onpointerup=fireButton.onpointercancel=fireButton.onlostpointercapture=()=>fireHeld=false;window.addEventListener('blur',()=>fireHeld=false);
 const heroDirection=new THREE.Vector3(),heroOffset=new THREE.Vector3();
 let gaitPhase=0;
+let crouchBlend = 0;
 function updateHero(dt){hero.visible=thirdPerson&&!orbit.active&&!ride&&!player.dead;const enabled=!orbit.active&&!ride&&!player.dead&&!game.paused&&!ui.isOpen;fireButton.style.display=enabled?'block':'none';blasterCooldown=Math.max(0,blasterCooldown-dt);if(reloadTime>0){reloadTime=Math.max(0,reloadTime-dt);if(reloadTime===0)blasterAmmo=20;}if(enabled&&(fireHeld||keys.KeyG)&&blasterCooldown===0&&reloadTime===0){blasterCooldown=.23;blasterAmmo--;const cp=Math.cos(player.pitch);heroDirection.set(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp);const hit=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,heroDirection.y,heroDirection.z,28);let best=null,dist=hit?Math.min(28,hit.t):28;for(const m of game.mobs){if(m.dead)continue;heroOffset.set(m.x-player.x,m.y+m.h*.5-player.eyeY,m.z-player.z);const t=heroOffset.dot(heroDirection);if(t>0&&t<dist&&heroOffset.addScaledVector(heroDirection,-t).length()<Math.max(.4,m.hw,m.h*.35)){best=m;dist=t;}}if(best){best.hurt(5,player.x,player.z,true);game.shake=.12;}if(blasterAmmo<=0)reloadTime=1.6;}const label=reloadTime>0?'RELOADING':'BLASTER '+blasterAmmo;if(fireButton.textContent!==label)fireButton.textContent=label;if(!hero.visible)return;
 const dancing = game.time < emoteUntil && Math.hypot(player.vx, player.vz) < .8 && !player.inWater && player.onGround;
 if(importedAvatar){for(const part of originalParts)part.visible=false;const moving=Math.hypot(player.vx,player.vz)>.15;const desired=(!player.onGround&&!player.inWater&&!player.flying?importedActions.jump:null)||(moving?(player.sprinting?importedActions.run||importedActions.walk:importedActions.walk||importedActions.run):importedActions.idle)||importedActive;if(desired&&desired!==importedActive){importedActive?.fadeOut(.18);desired.reset().fadeIn(.18).play();importedActive=desired;}importedMixer?.update(dt);if(!desired|| (moving&&desired===importedActions.idle)){const speed=Math.min(1,Math.hypot(player.vx,player.vz)/4);// The shipped rig has no idle clip. Let the chest carry its attached equipment
   // through a small breathing cycle, tapering it out as locomotion takes over.
   const breath = Math.sin(game.time * 1.7) * .021 * (1 - speed);
+  const groundedCrouch = player.sneaking && player.onGround && !player.inWater && !player.flying;
+  crouchBlend = blendPose(crouchBlend, groundedCrouch && !desired ? 1 : 0, dt);
   const beatTime = 3 - (emoteUntil - game.time);
   const envelope = dancing && !desired ? Math.min(1, beatTime * 5, (emoteUntil - game.time) * 5) : 0;
   const danceSwing = envelope * Math.sin(beatTime * 9);
@@ -555,13 +558,14 @@ if(importedAvatar){for(const part of originalParts)part.visible=false;const movi
       b.bone.rotation.x = b.rest.x + breath;
       continue;
     }
-    const side = /left|^l(?:upper|lower|thigh|shin|arm|leg)|(?:arm|leg|thigh|shin|calf)l$/.test(n) ? 1
-      : /right|^r(?:upper|lower|thigh|shin|arm|leg)|(?:arm|leg|thigh|shin|calf)r$/.test(n) ? -1 : 0;
+    const side = /left|^l(?:upper|lower|thigh|shin|arm|leg)|(?:arm|leg|thigh|shin|calf|foot)l$/.test(n) ? 1
+      : /right|^r(?:upper|lower|thigh|shin|arm|leg)|(?:arm|leg|thigh|shin|calf|foot)r$/.test(n) ? -1 : 0;
     if (!side) continue;
     const wave = Math.sin(gaitPhase) * side * speed;
     let angle;
-    if (/thigh|upperleg|upleg/.test(n)) angle = wave * .65 + danceSwing * side * .34;
-    else if (/shin|calf|lowerleg/.test(n)) angle = Math.max(0, -wave) * .8;
+    if (/thigh|upperleg|upleg/.test(n)) angle = wave * .65 + danceSwing * side * .34 - .36 * crouchBlend;
+    else if (/shin|calf|lowerleg/.test(n)) angle = Math.max(0, -wave) * .8 + .72 * crouchBlend;
+    else if (/^foot[lr]$/.test(n)) angle = -.36 * crouchBlend;
     else if (/upperarm|^arm|arm[lr]$/.test(n) && !/fore|lower/.test(n)) angle = -wave * .45 - danceSwing * side * .72;
     else continue;
     b.bone.rotation.x = b.rest.x + angle;
