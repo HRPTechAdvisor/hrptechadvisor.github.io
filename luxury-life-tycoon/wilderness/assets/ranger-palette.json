@@ -1,0 +1,9 @@
+{
+  "name": "HRP Ocean Ranger",
+  "materials": {
+    "cloth": "#065261",
+    "armor": "#101722",
+    "trim": "#e67314"
+  },
+  "source": "original procedural design"
+}
