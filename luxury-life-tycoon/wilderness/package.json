@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/marine-physics.test.mjs && node tests/marine-ecology.test.mjs",
+    "test": "node tests/marine-physics.test.mjs && node tests/marine-ecology.test.mjs && node tests/animation-math.test.mjs",
     "check": "node tests/check-source.mjs"
   }
 }
