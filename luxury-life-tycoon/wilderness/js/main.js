@@ -461,7 +461,11 @@ armor(0,1.25,.30,.22,.26,.09,0,heavyGear);
 const outfitSelect=document.createElement('select');outfitSelect.setAttribute('aria-label','Character class appearance');outfitSelect.style.cssText='min-height:44px;background:#20374b;color:white;max-width:100%';
 for(const name of ['Ranger','Recon Scout','Titan Guard']){const option=document.createElement('option');option.textContent=name;outfitSelect.append(option);}
 fieldBody.append(outfitSelect);
-function applyOutfit(){const i=outfitSelect.selectedIndex;scoutGear.visible=i===1;heavyGear.visible=i===2;hero.scale.x=i===2?1.14:i===1?.94:1;hero.scale.z=i===2?1.1:1;try{localStorage.setItem('hrp_outfit_class',String(i))}catch{}}
+const fittedOutfits = []; 
+function syncFittedOutfits(index) {
+  for (const {piece, outfit} of fittedOutfits) piece.visible = index === outfit;
+}
+function applyOutfit(){const i=outfitSelect.selectedIndex;syncFittedOutfits(i);scoutGear.visible=i===1;heavyGear.visible=i===2;hero.scale.x=i===2?1.14:i===1?.94:1;hero.scale.z=i===2?1.1:1;try{localStorage.setItem('hrp_outfit_class',String(i))}catch{}}
 try{outfitSelect.selectedIndex=Math.max(0,Math.min(2,Number(localStorage.getItem('hrp_outfit_class'))||0))}catch{}
 outfitSelect.onchange=applyOutfit;applyOutfit();
 let importedAvatar=null, importedMixer=null, importedActions={}, importedActive=null, importedBones=[];
@@ -500,6 +504,26 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
    armor(0, length*.12, 0, length*.235, length*.045, length*.245, 4, calf);
  }
  hero.add(wrapper);importedAvatar=wrapper;for(const part of originalParts)part.visible=false;
+ // Bind authored equipment at its fitted position, then let each joint carry it.
+ function fitOutfit(piece, jointName, outfit) {
+   const joint = model.getObjectByName(jointName);
+   if (!joint?.isBone) return;
+   const fitted = piece.clone();
+   hero.add(fitted);
+   joint.attach(fitted);
+   fitted.name = outfit === 1 ? 'Recon field gear' : 'Titan field gear';
+   fittedOutfits.push({piece: fitted, outfit});
+ }
+ const [visor, collar] = scoutGear.children;
+ fitOutfit(visor, 'Head', 1);
+ fitOutfit(collar, 'neck_01', 1);
+ for (const piece of heavyGear.children) {
+   // The outermost plates sit on the upper arms; pouches and pack follow the torso.
+   const x = piece.position.x;
+   const joint = Math.abs(x) > .3 ? (x > 0 ? 'upperarm_r' : 'upperarm_l') : 'spine_03';
+   fitOutfit(piece, joint, 2);
+ }
+ syncFittedOutfits(outfitSelect.selectedIndex);
  const head = model.getObjectByName('Head');
  if (head?.isBone) {
    // Preserve the authored ranger helmet's world-space fit on the normalized rig.
