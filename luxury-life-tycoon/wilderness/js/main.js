@@ -448,6 +448,22 @@ for(const side of [-1,1]){
  armor(side*.17,1.27,.275,.05,.18,.065,0);
  armor(side*.17,1.27,.329,.023,.12,.02,4);
 }
+// Stylized expedition outfits: distinct silhouettes and interchangeable accessories.
+const scoutGear=new THREE.Group(),heavyGear=new THREE.Group();hero.add(scoutGear,heavyGear);
+armor(0,1.72,-.155,.18,.065,.035,7,scoutGear);
+armor(0,1.49,.02,.22,.08,.19,8,scoutGear);
+for(const side of [-1,1]){
+ armor(side*.33,1.43,.015,.19,.13,.18,7,heavyGear);
+ armor(side*.24,1.12,.12,.085,.16,.09,3,heavyGear);
+ armor(side*.19,1.31,-.15,.10,.13,.055,0,heavyGear);
+}
+armor(0,1.25,.30,.22,.26,.09,0,heavyGear);
+const outfitSelect=document.createElement('select');outfitSelect.setAttribute('aria-label','Character class appearance');outfitSelect.style.cssText='min-height:44px;background:#20374b;color:white;max-width:100%';
+for(const name of ['Ranger','Recon Scout','Titan Guard']){const option=document.createElement('option');option.textContent=name;outfitSelect.append(option);}
+fieldBody.append(outfitSelect);
+function applyOutfit(){const i=outfitSelect.selectedIndex;scoutGear.visible=i===1;heavyGear.visible=i===2;hero.scale.x=i===2?1.14:i===1?.94:1;hero.scale.z=i===2?1.1:1;try{localStorage.setItem('hrp_outfit_class',String(i))}catch{}}
+try{outfitSelect.selectedIndex=Math.max(0,Math.min(2,Number(localStorage.getItem('hrp_outfit_class'))||0))}catch{}
+outfitSelect.onchange=applyOutfit;applyOutfit();
 const helmetToggle=document.createElement('button');helmetToggle.className='field-item';helmetToggle.textContent='Helmet: ON';fieldBody.append(helmetToggle);helmetToggle.onclick=()=>{helmet.visible=!helmet.visible;helmetToggle.textContent='Helmet: '+(helmet.visible?'ON':'OFF');};
 hero.traverse(o=>o.layers.set(0));
 const cameraMode=document.createElement('button');cameraMode.className='field-item';cameraMode.textContent='Camera · Third person';fieldBody.append(cameraMode);cameraMode.onclick=()=>{thirdPerson=!thirdPerson;cameraMode.textContent='Camera · '+(thirdPerson?'Third person':'First person')};
