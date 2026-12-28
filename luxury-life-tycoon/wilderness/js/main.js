@@ -464,8 +464,20 @@ fieldBody.append(outfitSelect);
 function applyOutfit(){const i=outfitSelect.selectedIndex;scoutGear.visible=i===1;heavyGear.visible=i===2;hero.scale.x=i===2?1.14:i===1?.94:1;hero.scale.z=i===2?1.1:1;try{localStorage.setItem('hrp_outfit_class',String(i))}catch{}}
 try{outfitSelect.selectedIndex=Math.max(0,Math.min(2,Number(localStorage.getItem('hrp_outfit_class'))||0))}catch{}
 outfitSelect.onchange=applyOutfit;applyOutfit();
-const helmetToggle=document.createElement('button');helmetToggle.className='field-item';helmetToggle.textContent='Helmet: ON';fieldBody.append(helmetToggle);helmetToggle.onclick=()=>{helmet.visible=!helmet.visible;helmetToggle.textContent='Helmet: '+(helmet.visible?'ON':'OFF');};
 let importedAvatar=null, importedMixer=null, importedActions={}, importedActive=null, importedBones=[];
+let fittedHelmet = null;
+let helmetEnabled = true;
+const helmetToggle = document.createElement('button');
+helmetToggle.className = 'field-item';
+fieldBody.append(helmetToggle);
+function syncHelmet() {
+  helmet.visible = helmetEnabled && !importedAvatar;
+  if (fittedHelmet) fittedHelmet.visible = helmetEnabled;
+  helmetToggle.textContent = 'Helmet: ' + (helmetEnabled ? 'ON' : 'OFF');
+  helmetToggle.setAttribute('aria-pressed', String(helmetEnabled));
+}
+helmetToggle.onclick = () => { helmetEnabled = !helmetEnabled; syncHelmet(); };
+syncHelmet();
 const originalParts=hero.children.slice();
 import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync('./assets/character.glb')).then(g=>{
  const model=g.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid character bounds');
@@ -488,6 +500,15 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
    armor(0, length*.12, 0, length*.235, length*.045, length*.245, 4, calf);
  }
  hero.add(wrapper);importedAvatar=wrapper;for(const part of originalParts)part.visible=false;
+ const head = model.getObjectByName('Head');
+ if (head?.isBone) {
+   // Preserve the authored ranger helmet's world-space fit on the normalized rig.
+   fittedHelmet = helmet.clone();
+   fittedHelmet.name = 'Expedition field helmet';
+   hero.add(fittedHelmet);
+   head.attach(fittedHelmet);
+   syncHelmet();
+ }
  if(g.animations.length){importedMixer=new THREE.AnimationMixer(model);for(const clip of g.animations){const name=clip.name.toLowerCase();const key=/jump|fall/.test(name)?'jump':/run|sprint/.test(name)?'run':/walk/.test(name)?'walk':/idle|stand/.test(name)?'idle':null;if(key&&!importedActions[key])importedActions[key]=importedMixer.clipAction(clip);}importedActive=importedActions.idle||Object.values(importedActions)[0]||null;importedActive?.play();}
 }).catch(e=>console.warn('Character asset fallback',e));
 hero.traverse(o=>o.layers.set(0));
