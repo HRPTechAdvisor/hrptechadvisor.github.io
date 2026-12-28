@@ -433,10 +433,37 @@ for(const side of [-1,1]){const l=heroLimbs[side===-1?0:1];armor(side*.09,-.18,.
 armor(0,1.28,-.17,.15,.13,.035,7);armor(0,1.28,-.205,.045,.045,.016,4);
 const weapon= new THREE.Group();heroLimbs[1].elbow.add(weapon);weapon.position.set(0,-.23,-.06);heroPart(0,0,-.16,.12,.14,.38,3,weapon);heroPart(0,.075,-.18,.075,.04,.24,7,weapon);armor(0,0,-.36,.045,.045,.08,4,weapon);
 let emoteUntil=0;const emoteButton=document.createElement('button');emoteButton.className='field-item';emoteButton.textContent='Victory dance';fieldBody.append(emoteButton);emoteButton.onclick=()=>{emoteUntil=game.time+3;};
+// One shared fabric map for the animated cape. Redraw only on a palette change.
+const capeFabric = document.createElement('canvas');
+capeFabric.width = 64;
+capeFabric.height = 96;
+capeMat.map = new THREE.CanvasTexture(capeFabric);
+capeMat.map.colorSpace = THREE.SRGBColorSpace;
+capeMat.color.setHex(0xffffff);
+capeMesh.name = 'Expedition trail cape';
+function dyeCape(colors) {
+  const ctx = capeFabric.getContext('2d');
+  const swatch = index => '#' + colors[index].toString(16).padStart(6, '0');
+  ctx.fillStyle = swatch(0);
+  ctx.fillRect(0, 0, 64, 96);
+  ctx.fillStyle = swatch(1);
+  ctx.fillRect(4, 0, 3, 96);
+  ctx.fillRect(57, 0, 3, 96);
+  ctx.strokeStyle = swatch(4);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(10, 55);
+  ctx.lineTo(32, 72);
+  ctx.lineTo(54, 55);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.09)';
+  for (let y = 0; y < 96; y += 4) ctx.fillRect(0, y, 64, 1);
+  capeMat.map.needsUpdate = true;
+}
 // Player-selectable original ranger palettes, persisted independently of world saves.
 const rangerStyles=[{name:'Arctic Phantom',colors:[0x293b50,0xd7e7ef,0xc99a75,0x17212e,0x66dcff,0xe8f3ed,0x34231e,0x597c91,0x476fa0]},{name:'Neon Vanguard',colors:[0x283a50,0x168d9b,0xc99a75,0x17212e,0xffb54c,0xe8f3ed,0x34231e,0x597c91,0x9b3f36]},{name:'Crimson Sentinel',colors:[0x362a3b,0xb12c48,0x98664b,0x221e2c,0xffc05b,0xe8f3ed,0x231b19,0x815365,0x67223a]},{name:'Solar Nomad',colors:[0x534537,0xd18b35,0xb6815f,0x332d28,0x8bfff1,0xe8f3ed,0x34231e,0x95816a,0x276c70]}];
 const rangerSelect=document.createElement('select');rangerSelect.setAttribute('aria-label','Character outfit');rangerSelect.style.cssText='min-height:44px;max-width:100%;color:white;background:#20374b';rangerStyles.forEach((style,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=style.name;rangerSelect.append(o)});fieldBody.append(rangerSelect);
-function applyRangerStyle(i){const style=rangerStyles[i]||rangerStyles[1];heroMats.forEach((m,j)=>{m.uniforms.tint.value.setHex(style.colors[j]);});capeMat.color.setHex(style.colors[0]);rangerSelect.value=String(rangerStyles.indexOf(style));try{localStorage.setItem('hrp_ranger_style',rangerSelect.value)}catch{}}
+function applyRangerStyle(i){const style=rangerStyles[i]||rangerStyles[1];heroMats.forEach((m,j)=>{m.uniforms.tint.value.setHex(style.colors[j]);});dyeCape(style.colors);rangerSelect.value=String(rangerStyles.indexOf(style));try{localStorage.setItem('hrp_ranger_style',rangerSelect.value)}catch{}}
 let savedRanger='1';try{savedRanger=localStorage.getItem('hrp_ranger_style')??'1'}catch{}applyRangerStyle(Number(savedRanger));rangerSelect.onchange=()=>applyRangerStyle(Number(rangerSelect.value));
 // Original tactical helmet and rear equipment silhouette.
 const helmet=new THREE.Group();hero.add(helmet);
