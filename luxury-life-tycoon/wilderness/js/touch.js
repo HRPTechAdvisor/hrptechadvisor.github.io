@@ -35,7 +35,7 @@ export function initTouch(game, player, ui, hooks) {
   lz.addEventListener('pointerup', lend); const cancelLook=e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}};lz.addEventListener('pointercancel',cancelLook);lz.addEventListener('lostpointercapture',cancelLook);
   // ---- buttons
   const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture',up); };
-  hold('tbJump', () => { game.enableFlight(); T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
+  hold('tbJump', () => { T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
   hold('tbBreak', () => { T.left = true; }, () => { T.left = false; });
   hold('tbPlace', () => { T.right = true; T.rightPressed = true; }, () => { T.right = false; });
   const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); });
