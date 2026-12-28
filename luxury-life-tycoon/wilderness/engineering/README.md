@@ -1,0 +1,1 @@
+Experimental polyglot orbital simulation kernels. These Rust, TypeScript and Python reference implementations are not yet wired into the browser runtime. Rust can be compiled to WebAssembly after toolchain and integration tests are configured. Python tests validate the Python reference only. Existing JavaScript remains authoritative.
