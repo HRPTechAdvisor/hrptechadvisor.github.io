@@ -469,6 +469,22 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+const copySeedLink = document.createElement('button');
+copySeedLink.type = 'button';
+copySeedLink.className = 'field-item';
+copySeedLink.textContent = 'Copy terrain seed link';
+fieldBody.append(copySeedLink);
+copySeedLink.onclick = async () => {
+  if (!game.world || !Number.isSafeInteger(game.world.seed)) return;
+  const link = new URL(location.pathname, location.origin);
+  link.searchParams.set('seed', String(game.world.seed));
+  try {
+    await navigator.clipboard.writeText(link.href);
+    ui.toast('Terrain seed link copied');
+  } catch {
+    window.prompt('Copy this terrain seed link', link.href);
+  }
+};
 let thirdPerson = LOCAL_AVATAR_ENABLED && settings.cameraPerspective === 'third';
 let blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
 const hero=new THREE.Group();scene.add(hero);hero.visible=false;
@@ -1193,9 +1209,9 @@ requestAnimationFrame(frame);
 // dev/test helper: ?auto=1&seed=123&mode=c&diff=0&rd=6
 {
   const q = new URLSearchParams(location.search);
+  if (q.get('seed')) $('mSeed').value = q.get('seed');
   if (q.get('auto')) {
     if (q.get('mode')) settings.mode = q.get('mode'); if (q.get('diff')) settings.diff = +q.get('diff'); if (q.get('rd')) settings.render = +q.get('rd');
-    if (q.get('seed')) $('mSeed').value = q.get('seed');
     $('bNew').click();
   }
 }
