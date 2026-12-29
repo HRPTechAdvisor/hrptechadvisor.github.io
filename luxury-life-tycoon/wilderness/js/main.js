@@ -21,6 +21,9 @@ import { initTouch } from './touch.js?v=jump126';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'llt_wilderness_save_v1', SET_KEY = 'llt_wilderness_settings_v1';
+// Temporary first-person stability mode: re-enable only after a replacement local character asset passes QA.
+// Player physics, remote multiplayer entities, tools, vehicles, combat and world saves remain independent.
+const LOCAL_AVATAR_ENABLED = false;
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -252,7 +255,7 @@ function updateHeldMesh() {
   const s = player.held(), id = s ? s.id : -1;
   if (id === hand.id) return; hand.id = id; hand.equip = 0.6;
   if (hand.mesh) { disposeEntityMesh(hand.mesh); hand.mesh = null; }
-  if (id < 0) { arm.visible = true; return; }
+  if (id < 0) { arm.visible = LOCAL_AVATAR_ENABLED; return; }
   arm.visible = false;
   const isBlock = id < 256 && B.BLOCKS[id] && B.SHAPE[id] !== 1 && B.SHAPE[id] !== 2;
   const m = makeItemMesh(id, isBlock ? 0.42 : (id === B.BOW ? 0.42 : (B.ITEMS[id] && B.ITEMS[id].tool) ? 0.8 : 0.42));
@@ -466,7 +469,7 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
-let thirdPerson = settings.cameraPerspective === 'third';
+let thirdPerson = LOCAL_AVATAR_ENABLED && settings.cameraPerspective === 'third';
 let blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
 const hero=new THREE.Group();scene.add(hero);hero.visible=false;
 // Dedicated avatar lighting: isolated layer prevents lighting the voxel world.
@@ -633,7 +636,7 @@ function expeditionClips(model) {
   });
 }
 let usesExpeditionClips = false;
-import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync('./assets/character.glb')).then(g=>{
+if (LOCAL_AVATAR_ENABLED) import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().loadAsync('./assets/character.glb')).then(g=>{
  if (!g.animations.length) {
    g.animations = expeditionClips(g.scene);
    usesExpeditionClips = g.animations.length > 0;
@@ -748,18 +751,27 @@ function updateCameraLabel() {
 updateCameraLabel();
 fieldBody.append(cameraMode);
 cameraMode.onclick = () => {
+  if (!LOCAL_AVATAR_ENABLED) return;
   thirdPerson = !thirdPerson;
   settings.cameraPerspective = thirdPerson ? 'third' : 'first';
   updateCameraLabel();
   saveSettings();
 };
+// Hide only the local character's cosmetic controls; retain the rest of the field kit.
+if (!LOCAL_AVATAR_ENABLED) {
+  for (const control of [rangerSelect, outfitSelect, helmetToggle, emoteButton, cameraMode]) {
+    control.hidden = true;
+    control.disabled = true;
+    control.style.display = 'none';
+  }
+}
 const fireButton=document.createElement('button');fireButton.id='combatFire';fireButton.textContent='BLASTER 20';fireButton.setAttribute('aria-label','Fire energy blaster');fireButton.style.cssText='position:fixed;right:12px;top:38%;z-index:19;min-height:48px;padding:10px;background:#18354b;color:white;border:2px solid #69d9ff;border-radius:12px;touch-action:none;display:none';document.body.append(fireButton);
 fireButton.onpointerdown=e=>{e.preventDefault();fireButton.setPointerCapture(e.pointerId);fireHeld=true};fireButton.onpointerup=fireButton.onpointercancel=fireButton.onlostpointercapture=()=>fireHeld=false;window.addEventListener('blur',()=>fireHeld=false);
 const heroDirection=new THREE.Vector3(),heroOffset=new THREE.Vector3();
 let gaitPhase=0;
 let crouchBlend = 0;
 let jumpTuck = 0;
-function updateHero(dt){hero.visible=thirdPerson&&!orbit.active&&!ride&&!player.dead;const enabled=!orbit.active&&!ride&&!player.dead&&!game.paused&&!ui.isOpen;fireButton.style.display=enabled?'block':'none';blasterCooldown=Math.max(0,blasterCooldown-dt);if(reloadTime>0){reloadTime=Math.max(0,reloadTime-dt);if(reloadTime===0)blasterAmmo=20;}if(enabled&&(fireHeld||keys.KeyG)&&blasterCooldown===0&&reloadTime===0){blasterCooldown=.23;blasterAmmo--;const cp=Math.cos(player.pitch);heroDirection.set(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp);const hit=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,heroDirection.y,heroDirection.z,28);let best=null,dist=hit?Math.min(28,hit.t):28;for(const m of game.mobs){if(m.dead)continue;heroOffset.set(m.x-player.x,m.y+m.h*.5-player.eyeY,m.z-player.z);const t=heroOffset.dot(heroDirection);if(t>0&&t<dist&&heroOffset.addScaledVector(heroDirection,-t).length()<Math.max(.4,m.hw,m.h*.35)){best=m;dist=t;}}if(best){best.hurt(5,player.x,player.z,true);game.shake=.12;}if(blasterAmmo<=0)reloadTime=1.6;}const label=reloadTime>0?'RELOADING':'BLASTER '+blasterAmmo;if(fireButton.textContent!==label)fireButton.textContent=label;if(!hero.visible)return;
+function updateHero(dt){hero.visible=LOCAL_AVATAR_ENABLED&&thirdPerson&&!orbit.active&&!ride&&!player.dead;const enabled=!orbit.active&&!ride&&!player.dead&&!game.paused&&!ui.isOpen;fireButton.style.display=enabled?'block':'none';blasterCooldown=Math.max(0,blasterCooldown-dt);if(reloadTime>0){reloadTime=Math.max(0,reloadTime-dt);if(reloadTime===0)blasterAmmo=20;}if(enabled&&(fireHeld||keys.KeyG)&&blasterCooldown===0&&reloadTime===0){blasterCooldown=.23;blasterAmmo--;const cp=Math.cos(player.pitch);heroDirection.set(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp);const hit=game.world.raycast(player.x,player.eyeY,player.z,heroDirection.x,heroDirection.y,heroDirection.z,28);let best=null,dist=hit?Math.min(28,hit.t):28;for(const m of game.mobs){if(m.dead)continue;heroOffset.set(m.x-player.x,m.y+m.h*.5-player.eyeY,m.z-player.z);const t=heroOffset.dot(heroDirection);if(t>0&&t<dist&&heroOffset.addScaledVector(heroDirection,-t).length()<Math.max(.4,m.hw,m.h*.35)){best=m;dist=t;}}if(best){best.hurt(5,player.x,player.z,true);game.shake=.12;}if(blasterAmmo<=0)reloadTime=1.6;}const label=reloadTime>0?'RELOADING':'BLASTER '+blasterAmmo;if(fireButton.textContent!==label)fireButton.textContent=label;if(!hero.visible)return;
 const dancing = game.time < emoteUntil && Math.hypot(player.vx, player.vz) < .8 && !player.inWater && player.onGround;
 if(importedAvatar){for(const part of originalParts)part.visible=false;const moving=Math.hypot(player.vx,player.vz)>.15;const specialPose = usesExpeditionClips && (dancing || (player.sneaking && !player.inWater) || (!player.onGround && !player.inWater && !player.flying) || jumpTuck > .002 || crouchBlend > .002);
 const desired=specialPose ? null : (player.inWater && importedActions.swim) || (!player.onGround&&!player.inWater&&!player.flying?importedActions.jump:null)||(moving?(player.sprinting?importedActions.run||importedActions.walk:importedActions.walk||importedActions.run):importedActions.idle)||importedActive;if(desired&&desired!==importedActive){importedActive?.fadeOut(.18);desired.reset().fadeIn(.18).play();importedActive=desired;}importedMixer?.update(dt);if(!desired|| (moving&&desired===importedActions.idle)){const speed=Math.min(1,Math.hypot(player.vx,player.vz)/4);// The shipped rig has no idle clip. Let the chest carry its attached equipment
