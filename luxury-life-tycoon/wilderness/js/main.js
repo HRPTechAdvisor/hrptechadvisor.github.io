@@ -345,15 +345,38 @@ function loadIndex() {
   } catch (e) {}
   return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
 }
+function renameSavedWorld(id) {
+  const original = loadIndex().find(world => world.id === id);
+  if (!original) return;
+  const answer = window.prompt('Name this expedition', original.name);
+  if (answer === null) return;
+  const name = answer.trim();
+  if (!name || name === original.name) return;
+  const index = loadIndex();
+  const entry = index.find(world => world.id === id);
+  if (!entry || entry.name !== original.name) {
+    renderWorlds();
+    ui.toast('Saved worlds changed. Try again.');
+    return;
+  }
+  entry.name = name;
+  if (!saveIndex(index)) {
+    ui.toast('Could not save the world name.');
+    return;
+  }
+  if (currentId === id) currentName = name;
+  renderWorlds();
+}
 function renderWorlds() {
   const el = $('worldlist'), list = loadIndex().sort((a, b) => b.date - a.date);
   if (!list.length) { el.innerHTML = '<div class="hint">No saved worlds yet. Create a new one below.</div>'; return; }
-  el.innerHTML = list.map((w) => `<div class="wrow"><div class="wi"><b>${w.name.replace(/</g, '')}</b><span>${w.mode === 'c' ? 'Creative' : 'Survival'} &middot; ${w.played ? Math.floor(w.played / 3600) + 'h ' + Math.floor(w.played % 3600 / 60) + 'm played &middot; ' : ''} ${new Date(w.date).toLocaleDateString()} ${new Date(w.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div><div class="wb play" data-id="${w.id}">Play</div><div class="wb del" data-id="${w.id}">&times;</div></div>`).join('');
+  el.innerHTML = list.map((w) => `<div class="wrow"><div class="wi"><b>${String(w.name ?? 'World').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b><span>${w.mode === 'c' ? 'Creative' : 'Survival'} &middot; ${w.played ? Math.floor(w.played / 3600) + 'h ' + Math.floor(w.played % 3600 / 60) + 'm played &middot; ' : ''} ${new Date(w.date).toLocaleDateString()} ${new Date(w.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div><div class="wb play" data-id="${w.id}">Play</div><button type="button" class="wb rename" data-id="${w.id}">Rename</button><div class="wb del" data-id="${w.id}">&times;</div></div>`).join('');
 }
 $('worldlist').addEventListener('click', (e) => {
   const b = e.target.closest('.wb'); if (!b) return; const id = b.dataset.id;
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
-  else if (confirm('Delete this world permanently?')) { localStorage.removeItem('llt_wilderness_world_' + id); saveIndex(loadIndex().filter((w) => w.id !== id)); renderWorlds(); }
+  else if (b.classList.contains('rename')) renameSavedWorld(id);
+  else if (b.classList.contains('del') && confirm('Delete this world permanently?')) { localStorage.removeItem('llt_wilderness_world_' + id); saveIndex(loadIndex().filter((w) => w.id !== id)); renderWorlds(); }
 });
 renderWorlds();
 $('bNew').onclick = () => { sound.init(); startGame(false); };
@@ -370,7 +393,9 @@ function saveGame() {
       frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
     };
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
-    const idx = loadIndex().filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const existing = loadIndex();
+    currentName = existing.find(w => w.id === currentId)?.name ?? currentName;
+    const idx = existing.filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) throw new Error('World index write failed');
     return true;
   } catch (e) { ui.toast('Save failed. Keep this tab open and check browser storage.'); return false; }
