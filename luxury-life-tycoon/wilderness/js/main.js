@@ -469,6 +469,33 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+function readSharedLandmark(search) {
+  const params = new URLSearchParams(search);
+  const raw = params.get('landmark') || '';
+  if (!/^-?\d+,-?\d+,-?\d+$/.test(raw) || !/^-?\d+$/.test(params.get('seed') || '')) return null;
+  const [x, y, z] = raw.split(',').map(Number);
+  const seed = Number(params.get('seed'));
+  return [seed, x, y, z].every(Number.isSafeInteger) ? { seed, x, y, z } : null;
+}
+const sharedLandmark = readSharedLandmark(location.search);
+const landmarkPanel = document.createElement('div');
+landmarkPanel.className = 'field-item';
+landmarkPanel.hidden = true;
+if (sharedLandmark) fieldBody.prepend(landmarkPanel);
+function updateLandmarkDirections() {
+  if (!sharedLandmark) return;
+  landmarkPanel.hidden = game.world?.seed !== sharedLandmark.seed || orbit.active;
+  if (landmarkPanel.hidden) return;
+  const { x, y, z } = sharedLandmark;
+  const dx = x - Math.floor(player.x);
+  const dy = y - Math.floor(player.y);
+  const dz = z - Math.floor(player.z);
+  const steps = [];
+  if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
+  if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
+  if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
+  landmarkPanel.textContent = 'Shared landmark · ' + (steps.join(', ') || 'You are here');
+}
 function addDiscoveryCopyButton(label, includePosition) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -486,6 +513,7 @@ function addDiscoveryCopyButton(label, includePosition) {
         ui.toast('Return to terrain to copy landmark directions');
         return;
       }
+      link.searchParams.set('landmark', coords.map(Math.floor).join(','));
       message = 'Wilderness Expeditions · XYZ ' + coords.map(Math.floor).join(', ') + '\n' + link.href;
     }
     try {
@@ -868,7 +896,7 @@ const skillPanel=document.createElement('div');skillPanel.className='field-item'
 const questPanel=document.createElement('div');questPanel.className='field-quests';fieldBody.append(questPanel);
 const quests=[{id:'deep-hunter',label:'Defeat 3 abyss guardians',goal:3,value:()=>frontier.guardians||0},{id:'relic-hunter',label:'Recover 3 ancient relics',goal:3,value:()=>frontier.relics||0},{id:'explore',label:'Discover 5 sectors',goal:5,value:()=>frontier.regions.length},{id:'craft',label:'Craft 10 items',goal:10,value:()=>frontier.crafted},{id:'defend',label:'Defeat 5 monsters',goal:5,value:()=>frontier.kills}];
 function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren();const title=document.createElement('strong');title.textContent='EXPEDITION QUESTS';questPanel.append(title);for(const q of quests){const btn=document.createElement('button'),done=frontier.claimedQuests.includes(q.id),n=Math.min(q.goal,q.value());btn.textContent=q.label+' · '+n+'/'+q.goal+(done?' ✓':n===q.goal?' · Claim 100 XP':'');btn.disabled=done||n<q.goal;btn.onclick=()=>{if(frontier.claimedQuests.includes(q.id)||q.value()<q.goal)return;frontier.claimedQuests.push(q.id);frontierXP(100);updateQuests();};questPanel.append(btn);}}
-setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden)updateQuests()},1000);
+setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden){updateQuests();updateLandmarkDirections()}},1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
 const fieldScroll=document.createElement('div');fieldScroll.className='field-scroll-controls';fieldScroll.hidden=true;
