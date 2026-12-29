@@ -1046,6 +1046,12 @@ window.addEventListener('resize', resize); resize();
 
 let menuWorld = null, menuT = 2.2, menuPos = null;
 function menuFrame(dt) {
+  if (oceanMotion.matches || navigator.connection?.saveData) {
+    disposeMenuWorld();
+    renderer.setClearColor(0x142936, 1);
+    renderer.clear();
+    return;
+  }
   if (!menuWorld) { menuWorld = new World(777, scene, mats); menuWorld.setRadius(6); const sp = menuWorld.gen.findSpawn(); menuPos = { x: sp.x, y: sp.y + 24, z: sp.z }; }
   menuT += dt * 0.045;
   menuWorld.update(menuPos.x, menuPos.z, 9);
