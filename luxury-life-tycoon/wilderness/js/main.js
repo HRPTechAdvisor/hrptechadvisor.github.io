@@ -469,22 +469,35 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
-const copySeedLink = document.createElement('button');
-copySeedLink.type = 'button';
-copySeedLink.className = 'field-item';
-copySeedLink.textContent = 'Copy terrain seed link';
-fieldBody.append(copySeedLink);
-copySeedLink.onclick = async () => {
-  if (!game.world || !Number.isSafeInteger(game.world.seed)) return;
-  const link = new URL(location.pathname, location.origin);
-  link.searchParams.set('seed', String(game.world.seed));
-  try {
-    await navigator.clipboard.writeText(link.href);
-    ui.toast('Terrain seed link copied');
-  } catch {
-    window.prompt('Copy this terrain seed link', link.href);
-  }
-};
+function addDiscoveryCopyButton(label, includePosition) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'field-item';
+  button.textContent = label;
+  fieldBody.append(button);
+  button.onclick = async () => {
+    if (!game.world || !Number.isSafeInteger(game.world.seed)) return;
+    const link = new URL(location.pathname, location.origin);
+    link.searchParams.set('seed', String(game.world.seed));
+    let message = link.href;
+    if (includePosition) {
+      const coords = [player.x, player.y, player.z];
+      if (orbit.active || !coords.every(Number.isFinite)) {
+        ui.toast('Return to terrain to copy landmark directions');
+        return;
+      }
+      message = 'Wilderness Expeditions · XYZ ' + coords.map(Math.floor).join(', ') + '\n' + link.href;
+    }
+    try {
+      await navigator.clipboard.writeText(message);
+      ui.toast(includePosition ? 'Landmark directions copied' : 'Terrain seed link copied');
+    } catch {
+      window.prompt(label, message);
+    }
+  };
+}
+addDiscoveryCopyButton('Copy terrain seed link', false);
+addDiscoveryCopyButton('Copy landmark directions', true);
 let thirdPerson = LOCAL_AVATAR_ENABLED && settings.cameraPerspective === 'third';
 let blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
 const hero=new THREE.Group();scene.add(hero);hero.visible=false;
