@@ -286,8 +286,22 @@ function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); 
 function loadIndex() {
   let a = []; try { a = JSON.parse(localStorage.getItem(IDX_KEY) || '[]'); } catch (e) {}
   if(!Array.isArray(a))a=[];a=a.filter(w=>w&&typeof w.id==='string');
-  try { const old = localStorage.getItem(SAVE_KEY); if (old) { localStorage.setItem('llt_wilderness_world_legacy', old); localStorage.removeItem(SAVE_KEY); if (!a.some((w) => w.id === 'legacy')) a.push({ id: 'legacy', name: 'Old World', date: Date.now(), mode: 's' }); saveIndex(a); } } catch (e) {}
-  return (Array.isArray(a)?a:[]).filter(w=>w&&typeof w.id==='string'&&localStorage.getItem('llt_wilderness_world_'+w.id));
+  try {
+    const legacyKey = 'llt_wilderness_world_legacy';
+    const old = localStorage.getItem(SAVE_KEY);
+    let legacy = localStorage.getItem(legacyKey);
+    if (old && legacy === null) {
+      localStorage.setItem(legacyKey, old);
+      legacy = old;
+    }
+    // Earlier migrations could copy the world but fail to index it.
+    if (legacy && !a.some(w => w.id === 'legacy')) {
+      a.push({ id: 'legacy', name: 'Old World', date: Date.now(), mode: 's' });
+      if (!saveIndex(a)) return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
+    }
+    if (old && old === legacy) localStorage.removeItem(SAVE_KEY);
+  } catch (e) {}
+  return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
 }
 function renderWorlds() {
   const el = $('worldlist'), list = loadIndex().sort((a, b) => b.date - a.date);
