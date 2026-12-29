@@ -503,12 +503,26 @@ returnButton.onclick = () => {
   if (!world || orbit.active || player.dead) return;
   if (returnPoints.has(world)) {
     returnPoints.delete(world);
+    followingShared.delete(world);
   } else {
     const coords = [player.x, player.y, player.z].map(Math.floor);
     if (!coords.every(Number.isSafeInteger)) return;
     const [x, y, z] = coords;
     returnPoints.set(world, { x, y, z });
   }
+  updateLandmarkDirections();
+};
+const followingShared = new WeakSet();
+const switchTarget = document.createElement('button');
+switchTarget.type = 'button';
+switchTarget.className = 'field-item';
+switchTarget.hidden = true;
+fieldBody.append(switchTarget);
+switchTarget.onclick = () => {
+  const world = game.world;
+  if (!returnPoints.has(world) || world.seed !== sharedLandmark?.seed || orbit.active) return;
+  if (followingShared.has(world)) followingShared.delete(world);
+  else followingShared.add(world);
   updateLandmarkDirections();
 };
 function landmarkBearing(dx, dy, dz, yaw) {
@@ -525,7 +539,12 @@ function landmarkBearing(dx, dy, dz, yaw) {
 function updateLandmarkDirections() {
   const returnPoint = returnPoints.get(game.world);
   copyReturnPoint.hidden = !returnPoint;
-  const target = returnPoint || (game.world?.seed === sharedLandmark?.seed && sharedLandmark);
+  const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
+  const target = shared && followingShared.has(game.world) ? shared : returnPoint || shared;
+  switchTarget.hidden = !(shared && returnPoint) || orbit.active;
+  if (!switchTarget.hidden) {
+    switchTarget.textContent = target === shared ? 'Follow return point' : 'Follow shared landmark';
+  }
   const label = returnPoint ? 'Clear return point' : 'Mark return point';
   if (returnButton.textContent !== label) returnButton.textContent = label;
   landmarkPanel.hidden = !target || orbit.active;
@@ -542,7 +561,7 @@ function updateLandmarkDirections() {
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
   if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
   if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
-  landmarkPanel.textContent = (returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
+  landmarkPanel.textContent = (target === returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
 }
 function addDiscoveryCopyButton(label, getPosition) {
   const button = document.createElement('button');
