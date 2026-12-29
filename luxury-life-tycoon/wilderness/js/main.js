@@ -577,6 +577,45 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
  const model=g.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid character bounds');
  const wrapper=new THREE.Group();wrapper.add(model);model.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2));wrapper.scale.setScalar(1.85/size.y);wrapper.rotation.y=Math.PI;
  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const materials=Array.isArray(o.material)?o.material:[o.material];const converted=materials.map(m=>new THREE.MeshBasicMaterial({color:m.color||0xffffff,map:m.map||null,side:m.side,toneMapped:false}));o.material=Array.isArray(o.material)?converted:converted[0];}});
+ // The stock rig uses the same flat material for its face and suit.
+ if (usesExpeditionClips) {
+   const brows = model.getObjectByName('Eyebrows');
+   if (brows?.isSkinnedMesh && !brows.material.map) brows.material.color.setHex(0x49352e);
+   const eyes = model.getObjectByName('Eyes');
+   if (eyes?.isSkinnedMesh && !eyes.material.map) {
+     const canvas = document.createElement('canvas');
+     canvas.width = canvas.height = 64;
+     const ctx = canvas.getContext('2d');
+     if (ctx) {
+       ctx.fillStyle = '#ede6d7';
+       ctx.fillRect(0, 0, 64, 64);
+       for (const [x, y, radius, color] of [[32,32,16,'#293634'], [32,32,13,'#976a35'], [32,32,7,'#191e20'], [28,27,3,'#fff9df']]) {
+         ctx.fillStyle = color;
+         ctx.beginPath();
+         ctx.arc(x, y, radius, 0, 2 * Math.PI);
+         ctx.fill();
+       }
+       // Project each mirrored eyeball in bind space so skinning carries its gaze.
+       const geometry = eyes.geometry;
+       geometry.computeBoundingBox();
+       const {min, max} = geometry.boundingBox;
+       const diameter = max.y - min.y;
+       const centerX = max.x - diameter / 2;
+       const positions = geometry.attributes.position;
+       const uv = new Float32Array(positions.count * 2);
+       for (let i = 0; i < positions.count; i++) {
+         const x = positions.getX(i);
+         uv[2*i] = .5 + (x - Math.sign(x) * centerX) / diameter;
+         uv[2*i+1] = (positions.getY(i) - min.y) / diameter;
+       }
+       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+       eyes.material.map = new THREE.CanvasTexture(canvas);
+       eyes.material.map.colorSpace = THREE.SRGBColorSpace;
+       eyes.material.color.setHex(0xffffff);
+       eyes.material.needsUpdate = true;
+     }
+   }
+ }
  const bodyMesh = model.getObjectByName('SuperHero_Male');
  if (usesExpeditionClips && bodyMesh?.isSkinnedMesh && !bodyMesh.material.map && !Array.isArray(bodyMesh.material)) {
    uniformBody = bodyMesh;
