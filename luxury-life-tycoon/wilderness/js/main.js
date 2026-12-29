@@ -277,6 +277,26 @@ for (const [key, control, fallback] of [['fov', $('pFov'), 110], ['sens', $('pSe
   const value = numeric ? Number(stored) : NaN;
   settings[key] = Number.isFinite(value) ? Math.max(+control.min, Math.min(+control.max, value)) : fallback;
 }
+const motionRow = document.createElement('label');
+motionRow.className = 'opt';
+const motionLabel = document.createElement('span');
+motionLabel.textContent = 'Sprint FOV effect';
+const motionRange = document.createElement('input');
+motionRange.type = 'range';
+motionRange.min = '0';
+motionRange.max = '100';
+const motionValue = document.createElement('b');
+motionRange.setAttribute('aria-label', motionLabel.textContent);
+motionRow.append(motionLabel, motionRange, motionValue);
+$('pFov').parentElement.after(motionRow);
+function syncMotionRange(value) {
+  motionRange.value = String(Number.isFinite(value) ? value : 100);
+  settings.sprintFovPercent = motionRange.valueAsNumber;
+  motionValue.textContent = motionRange.value + '%';
+  motionRange.setAttribute('aria-valuetext', motionValue.textContent);
+}
+syncMotionRange(settings.sprintFovPercent);
+motionRange.oninput = () => { syncMotionRange(motionRange.valueAsNumber); saveSettings(); };
 $('pFov').value = settings.fov; $('pFovV').textContent = settings.fov;
 $('pFov').oninput = (e) => { settings.fov = +e.target.value; $('pFovV').textContent = settings.fov; saveSettings(); };
 $('pVol').value = settings.vol; $('pVol').oninput = (e) => { settings.vol = +e.target.value; sound.setVolume(settings.vol / 100); saveSettings(); };
@@ -427,7 +447,7 @@ function trySpawnHostile() {
 }
 
 // ---------------------------------------------------------------- main loop
-let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, camY = 1.62, fovNow = 110, rollNow = 0;
+let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 0, camY = 1.62, fovNow = settings.fov, rollNow = 0;
 const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, left: false, right: false, rightPressed: false };
 // Unified field dashboard: secondary actions no longer float across the game.
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
@@ -1073,7 +1093,8 @@ function frame(now) {
   const bobY = Math.abs(Math.sin(player.bob)) * 0.05 * ampBob, bobX = Math.sin(player.bob) * 0.03 * ampBob;
   const sh = game.shake || 0; game.shake = Math.max(0, sh - dt * 1.5);
   camera.position.set(player.x, player.y + camY + bobY + (player.dead ? -1 : 0) + (Math.random() - 0.5) * sh * 0.25, player.z);
-  const targetFov = Math.min(110, settings.fov + (player.sprinting && Math.hypot(player.vx, player.vz) > 4 ? 8 : 0) + (player.flying && player.sprinting ? 12 : 0));
+  const movementFov = (player.sprinting && Math.hypot(player.vx, player.vz) > 4 ? 8 : 0) + (player.flying && player.sprinting ? 12 : 0);
+  const targetFov = settings.fov + Math.min(110 - settings.fov, movementFov) * settings.sprintFovPercent / 100;
   fovNow += (targetFov - fovNow) * Math.min(1, dt * 8); if (Math.abs(camera.fov - fovNow) > 0.01) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
   rollNow += (((player.hurtFlash > 0 ? Math.sin(player.hurtFlash * 30) * player.hurtFlash * 0.08 : 0) + (player.dead ? 0.6 : 0) + bobX * 0.4) - rollNow) * Math.min(1, dt * 12);
   if(ride&&thirdRide){camera.position.x+=Math.sin(player.yaw)*7;camera.position.z+=Math.cos(player.yaw)*7;camera.position.y+=3;}camera.rotation.order = 'YXZ'; camera.rotation.set(ride&&thirdRide?-.22:player.pitch, player.yaw, rollNow);
