@@ -271,6 +271,12 @@ bindSeg($('pMusic'), 'music', () => { sound.musicOn = !!settings.music; });
 $('mRender').value = settings.render; $('mRenderV').textContent = settings.render;
 $('mRender').oninput = (e) => { settings.render = +e.target.value; $('mRenderV').textContent = settings.render; saveSettings(); };
 $('pRender').oninput = (e) => { settings.render = +e.target.value; $('pRenderV').textContent = settings.render; saveSettings(); if (game.world) game.world.setRadius(settings.render); };
+for (const [key, control, fallback] of [['fov', $('pFov'), 110], ['sens', $('pSens'), 250]]) {
+  const stored = settings[key];
+  const numeric = typeof stored === 'number' || (typeof stored === 'string' && stored.trim() !== '');
+  const value = numeric ? Number(stored) : NaN;
+  settings[key] = Number.isFinite(value) ? Math.max(+control.min, Math.min(+control.max, value)) : fallback;
+}
 $('pFov').value = settings.fov; $('pFovV').textContent = settings.fov;
 $('pFov').oninput = (e) => { settings.fov = +e.target.value; $('pFovV').textContent = settings.fov; saveSettings(); };
 $('pVol').value = settings.vol; $('pVol').oninput = (e) => { settings.vol = +e.target.value; sound.setVolume(settings.vol / 100); saveSettings(); };
@@ -350,7 +356,6 @@ function startGame(cont, id) {
   else { basePlayed = 0; currentId = 'w' + Date.now().toString(36); const n = loadIndex().length + 1; currentName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : 'World ' + n; }
   game.difficulty = [0, 1, 1.5][settings.diff];
   if (touchMode) { try { document.documentElement.requestFullscreen && Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
-  settings.sens=250;settings.fov=110;$('pSens').value=250;$('pFov').value=110;$('pFovV').textContent=110;saveSettings();
   $('menu').style.display = 'none'; $('loading').style.display = 'flex'; game.state = 'loading'; disposeMenuWorld(); camera.fov = settings.fov; camera.updateProjectionMatrix();
   const world = game.world = new World(seed, scene, mats);
   world.setRadius(settings.render); world.maxGen = touchMode ? 2 : 6; world.maxMesh = touchMode ? 2 : 6;
