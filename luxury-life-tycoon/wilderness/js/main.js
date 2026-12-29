@@ -482,14 +482,33 @@ const landmarkPanel = document.createElement('div');
 landmarkPanel.className = 'field-item';
 landmarkPanel.hidden = true;
 if (sharedLandmark) fieldBody.prepend(landmarkPanel);
+const landmarkCue = document.createElement('span');
+landmarkCue.style.cssText = 'display:block;font-size:.85em';
+if (sharedLandmark) fieldToggle.append(landmarkCue);
+
+function landmarkBearing(dx, dy, dz, yaw) {
+  if (dx === 0 && dz === 0) {
+    if (dy === 0) return 'Landmark reached';
+    return 'Landmark ' + Math.abs(dy) + (dy > 0 ? ' above' : ' below');
+  }
+  // Forward at zero yaw is −Z. Increasing yaw turns the camera left.
+  const angle = Math.atan2(dx, -dz) + yaw;
+  const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+  return 'Landmark ' + arrows[sector] + ' ' + Math.round(Math.hypot(dx, dz)) + ' blocks';
+}
 function updateLandmarkDirections() {
   if (!sharedLandmark) return;
   landmarkPanel.hidden = game.world?.seed !== sharedLandmark.seed || orbit.active;
-  if (landmarkPanel.hidden) return;
+  if (landmarkPanel.hidden) {
+    landmarkCue.textContent = '';
+    return;
+  }
   const { x, y, z } = sharedLandmark;
   const dx = x - Math.floor(player.x);
   const dy = y - Math.floor(player.y);
   const dz = z - Math.floor(player.z);
+  landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw);
   const steps = [];
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
   if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
@@ -896,7 +915,11 @@ const skillPanel=document.createElement('div');skillPanel.className='field-item'
 const questPanel=document.createElement('div');questPanel.className='field-quests';fieldBody.append(questPanel);
 const quests=[{id:'deep-hunter',label:'Defeat 3 abyss guardians',goal:3,value:()=>frontier.guardians||0},{id:'relic-hunter',label:'Recover 3 ancient relics',goal:3,value:()=>frontier.relics||0},{id:'explore',label:'Discover 5 sectors',goal:5,value:()=>frontier.regions.length},{id:'craft',label:'Craft 10 items',goal:10,value:()=>frontier.crafted},{id:'defend',label:'Defeat 5 monsters',goal:5,value:()=>frontier.kills}];
 function updateQuests(){frontier.claimedQuests??=[];questPanel.replaceChildren();const title=document.createElement('strong');title.textContent='EXPEDITION QUESTS';questPanel.append(title);for(const q of quests){const btn=document.createElement('button'),done=frontier.claimedQuests.includes(q.id),n=Math.min(q.goal,q.value());btn.textContent=q.label+' · '+n+'/'+q.goal+(done?' ✓':n===q.goal?' · Claim 100 XP':'');btn.disabled=done||n<q.goal;btn.onclick=()=>{if(frontier.claimedQuests.includes(q.id)||q.value()<q.goal)return;frontier.claimedQuests.push(q.id);frontierXP(100);updateQuests();};questPanel.append(btn);}}
-setInterval(()=>{if(!fieldDock.hidden&&!fieldBody.hidden){updateQuests();updateLandmarkDirections()}},1000);
+setInterval(() => {
+  if (fieldDock.hidden) return;
+  updateLandmarkDirections();
+  if (!fieldBody.hidden) updateQuests();
+}, 1000);
 fieldToggle.onclick=()=>{fieldBody.hidden=!fieldBody.hidden;fieldToggle.setAttribute('aria-expanded',String(!fieldBody.hidden));};
 fieldDock.addEventListener('pointerdown',e=>e.stopPropagation());
 const fieldScroll=document.createElement('div');fieldScroll.className='field-scroll-controls';fieldScroll.hidden=true;
