@@ -481,11 +481,31 @@ const sharedLandmark = readSharedLandmark(location.search);
 const landmarkPanel = document.createElement('div');
 landmarkPanel.className = 'field-item';
 landmarkPanel.hidden = true;
-if (sharedLandmark) fieldBody.prepend(landmarkPanel);
+fieldBody.prepend(landmarkPanel);
 const landmarkCue = document.createElement('span');
 landmarkCue.style.cssText = 'display:block;font-size:.85em';
-if (sharedLandmark) fieldToggle.append(landmarkCue);
+fieldToggle.append(landmarkCue);
 
+// Return points belong to the current expedition and expire when its world unloads.
+const returnPoints = new WeakMap();
+const returnButton = document.createElement('button');
+returnButton.type = 'button';
+returnButton.className = 'field-item';
+returnButton.textContent = 'Mark return point';
+fieldBody.append(returnButton);
+returnButton.onclick = () => {
+  const world = game.world;
+  if (!world || orbit.active || player.dead) return;
+  if (returnPoints.has(world)) {
+    returnPoints.delete(world);
+  } else {
+    const coords = [player.x, player.y, player.z].map(Math.floor);
+    if (!coords.every(Number.isSafeInteger)) return;
+    const [x, y, z] = coords;
+    returnPoints.set(world, { x, y, z });
+  }
+  updateLandmarkDirections();
+};
 function landmarkBearing(dx, dy, dz, yaw) {
   if (dx === 0 && dz === 0) {
     if (dy === 0) return 'Landmark reached';
@@ -498,13 +518,16 @@ function landmarkBearing(dx, dy, dz, yaw) {
   return 'Landmark ' + arrows[sector] + ' ' + Math.round(Math.hypot(dx, dz)) + ' blocks';
 }
 function updateLandmarkDirections() {
-  if (!sharedLandmark) return;
-  landmarkPanel.hidden = game.world?.seed !== sharedLandmark.seed || orbit.active;
+  const returnPoint = returnPoints.get(game.world);
+  const target = returnPoint || (game.world?.seed === sharedLandmark?.seed && sharedLandmark);
+  const label = returnPoint ? 'Clear return point' : 'Mark return point';
+  if (returnButton.textContent !== label) returnButton.textContent = label;
+  landmarkPanel.hidden = !target || orbit.active;
   if (landmarkPanel.hidden) {
     landmarkCue.textContent = '';
     return;
   }
-  const { x, y, z } = sharedLandmark;
+  const { x, y, z } = target;
   const dx = x - Math.floor(player.x);
   const dy = y - Math.floor(player.y);
   const dz = z - Math.floor(player.z);
@@ -513,7 +536,7 @@ function updateLandmarkDirections() {
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
   if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
   if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
-  landmarkPanel.textContent = 'Shared landmark · ' + (steps.join(', ') || 'You are here');
+  landmarkPanel.textContent = (returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
 }
 function addDiscoveryCopyButton(label, includePosition) {
   const button = document.createElement('button');
