@@ -466,7 +466,8 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
-let thirdPerson=true,blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
+let thirdPerson = settings.cameraPerspective === 'third';
+let blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
 const hero=new THREE.Group();scene.add(hero);hero.visible=false;
 // Dedicated avatar lighting: isolated layer prevents lighting the voxel world.
 
@@ -739,7 +740,19 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
  if(g.animations.length){importedMixer=new THREE.AnimationMixer(model);for(const clip of g.animations){const name=clip.name.toLowerCase();const key=/^swim$/.test(name)?'swim':/jump|fall/.test(name)?'jump':/run|sprint/.test(name)?'run':/walk/.test(name)?'walk':/idle|stand/.test(name)?'idle':null;if(key&&!importedActions[key])importedActions[key]=importedMixer.clipAction(clip);}importedActive=importedActions.idle||Object.values(importedActions)[0]||null;importedActive?.play();}
 }).catch(e=>console.warn('Character asset fallback',e));
 hero.traverse(o=>o.layers.set(0));
-const cameraMode=document.createElement('button');cameraMode.className='field-item';cameraMode.textContent='Camera · Third person';fieldBody.append(cameraMode);cameraMode.onclick=()=>{thirdPerson=!thirdPerson;cameraMode.textContent='Camera · '+(thirdPerson?'Third person':'First person')};
+const cameraMode = document.createElement('button');
+cameraMode.className = 'field-item';
+function updateCameraLabel() {
+  cameraMode.textContent = 'Camera · ' + (thirdPerson ? 'Third person' : 'First person');
+}
+updateCameraLabel();
+fieldBody.append(cameraMode);
+cameraMode.onclick = () => {
+  thirdPerson = !thirdPerson;
+  settings.cameraPerspective = thirdPerson ? 'third' : 'first';
+  updateCameraLabel();
+  saveSettings();
+};
 const fireButton=document.createElement('button');fireButton.id='combatFire';fireButton.textContent='BLASTER 20';fireButton.setAttribute('aria-label','Fire energy blaster');fireButton.style.cssText='position:fixed;right:12px;top:38%;z-index:19;min-height:48px;padding:10px;background:#18354b;color:white;border:2px solid #69d9ff;border-radius:12px;touch-action:none;display:none';document.body.append(fireButton);
 fireButton.onpointerdown=e=>{e.preventDefault();fireButton.setPointerCapture(e.pointerId);fireHeld=true};fireButton.onpointerup=fireButton.onpointercancel=fireButton.onlostpointercapture=()=>fireHeld=false;window.addEventListener('blur',()=>fireHeld=false);
 const heroDirection=new THREE.Vector3(),heroOffset=new THREE.Vector3();
