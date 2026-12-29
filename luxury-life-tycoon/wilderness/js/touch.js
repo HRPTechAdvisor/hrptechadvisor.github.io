@@ -20,8 +20,8 @@ export function initTouch(game, player, ui, hooks) {
   // ---- look zone
   const lz = $('lookzone'); let lid = null, lx = 0, ly = 0, t0 = 0, moved = 0, holdTimer = null, tapTimer=null;
   lz.addEventListener('pointerdown', (e) => {
-    if (lid !== null) return; lid = e.pointerId; lz.setPointerCapture(lid); lx = e.clientX; ly = e.clientY; t0 = performance.now(); moved = 0;
-    holdTimer = setTimeout(() => { if (moved < 12) T.left = true; }, 320); e.preventDefault();
+    if (lid !== null || game.paused || ui.isOpen || player.dead) return; lid = e.pointerId; lz.setPointerCapture(lid); lx = e.clientX; ly = e.clientY; t0 = performance.now(); moved = 0;
+    holdTimer = setTimeout(() => { if (lid === e.pointerId && moved < 12 && !game.paused && !ui.isOpen && !player.dead) T.left = true; }, 320); e.preventDefault();
   });
   lz.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lid) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);if(moved>=12){clearTimeout(holdTimer);T.left=false;}
@@ -30,7 +30,7 @@ export function initTouch(game, player, ui, hooks) {
   });
   const lend = (e) => {
     if (e.pointerId !== lid) return; lid = null; clearTimeout(holdTimer);
-    if (T.left) T.left = false; else if (performance.now() - t0 < 260 && moved < 14) { T.right = true; T.rightPressed = true; clearTimeout(tapTimer);tapTimer=setTimeout(() => { T.right = false; }, 110); }
+    if (T.left) T.left = false; else if (!game.paused && !ui.isOpen && !player.dead && performance.now() - t0 < 260 && moved < 14) { T.right = true; T.rightPressed = true; clearTimeout(tapTimer);tapTimer=setTimeout(() => { T.right = false; }, 110); }
   };
   lz.addEventListener('pointerup', lend); const cancelLook=e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}};lz.addEventListener('pointercancel',cancelLook);lz.addEventListener('lostpointercapture',cancelLook);
   // ---- buttons
