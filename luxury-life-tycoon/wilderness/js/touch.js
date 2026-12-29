@@ -34,7 +34,18 @@ export function initTouch(game, player, ui, hooks) {
   };
   lz.addEventListener('pointerup', lend); const cancelLook=e=>{if(e.pointerId===lid){lid=null;clearTimeout(holdTimer);T.left=false;}};lz.addEventListener('pointercancel',cancelLook);lz.addEventListener('lostpointercapture',cancelLook);
   // ---- buttons
-  const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); on(); }); const up = () => { el.classList.remove('down'); if (off) off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture',up); };
+  const heldButtons = [];
+  const hold = (id, on, off) => {
+    const el = $(id); let owner = null;
+    const release = () => { owner = null; el.classList.remove('down'); if (off) off(); };
+    heldButtons.push(release);
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); if (owner !== null || game.paused || ui.isOpen || player.dead) return;
+      el.setPointerCapture(e.pointerId); owner = e.pointerId; el.classList.add('down'); on();
+    });
+    const up = e => { if (e.pointerId === owner) release(); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  };
   hold('tbJump', () => { T.sneak=false; $('tbSneak').classList.remove('on'); T.jump=true; }, () => { T.jump=false; });
   hold('tbBreak', () => { T.left = true; }, () => { T.left = false; });
   hold('tbPlace', () => { T.right = true; T.rightPressed = true; }, () => { T.right = false; });
@@ -57,7 +68,7 @@ export function initTouch(game, player, ui, hooks) {
   // ---- tappable hotbar (sits above the touch layer)
   const hb = $('hotbar'); hb.style.pointerEvents = 'auto'; hb.style.zIndex = 16;
   [...hb.children].forEach((el, i) => { el.style.pointerEvents = 'auto'; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); player.sel = i; }); });
-  const reset=()=>{jid=lid=null;clearTimeout(holdTimer);clearTimeout(tapTimer);Object.assign(T,{fwd:0,strafe:0,jump:false,left:false,right:false,rightPressed:false,sprint:false,sneak:false});base.style.display='none';root.querySelectorAll('.down,.on').forEach(e=>e.classList.remove('down','on'));};
+  const reset=()=>{heldButtons.forEach(release=>release());jid=lid=null;clearTimeout(holdTimer);clearTimeout(tapTimer);Object.assign(T,{fwd:0,strafe:0,jump:false,left:false,right:false,rightPressed:false,sprint:false,sneak:false});base.style.display='none';root.querySelectorAll('.down,.on').forEach(e=>e.classList.remove('down','on'));};
   window.addEventListener('orientationchange',reset);window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   const mq=matchMedia('(orientation: portrait)');if(mq.addEventListener)mq.addEventListener('change',reset);
   document.addEventListener('gesturestart', (e) => e.preventDefault());
