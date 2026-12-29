@@ -289,6 +289,19 @@ const motionValue = document.createElement('b');
 motionRange.setAttribute('aria-label', motionLabel.textContent);
 motionRow.append(motionLabel, motionRange, motionValue);
 $('pFov').parentElement.after(motionRow);
+const bobRow = document.createElement('label');
+bobRow.className = 'opt';
+const bobLabel = document.createElement('span');
+bobLabel.textContent = 'Walking view bob';
+const bobSelect = document.createElement('select');
+for (const [value, title] of [['system', 'Use device preference'], ['off', 'Off'], ['on', 'On']]) {
+  bobSelect.add(new Option(title, value));
+}
+bobSelect.value = ['on', 'off'].includes(settings.viewBob) ? settings.viewBob : 'system';
+bobSelect.onchange = () => { settings.viewBob = bobSelect.value; saveSettings(); };
+bobRow.append(bobLabel, bobSelect);
+motionRow.after(bobRow);
+
 function syncMotionRange(value) {
   motionRange.value = String(Number.isFinite(value) ? value : 100);
   settings.sprintFovPercent = motionRange.valueAsNumber;
@@ -1089,7 +1102,8 @@ function frame(now) {
   const R = settings.render; mats.shared.uFogNear.value = Math.max(20, R * 16 * 0.6); mats.shared.uFogFar.value = (R * 16 - 6) * (1 - 0.35 * weather.intensity); mats.shared.uFogNear.value *= (1 - 0.5 * weather.intensity);
   // camera
   const eyeTarget = player.sneaking ? 1.47 : 1.62; camY += (eyeTarget - camY) * Math.min(1, dt * 14);
-  const ampBob = player.onGround ? Math.min(1, Math.hypot(player.vx, player.vz) / 4.5) : 0;
+  const bobEnabled = settings.viewBob === 'on' || (settings.viewBob !== 'off' && !oceanMotion.matches);
+  const ampBob = bobEnabled && player.onGround ? Math.min(1, Math.hypot(player.vx, player.vz) / 4.5) : 0;
   const bobY = Math.abs(Math.sin(player.bob)) * 0.05 * ampBob, bobX = Math.sin(player.bob) * 0.03 * ampBob;
   const sh = game.shake || 0; game.shake = Math.max(0, sh - dt * 1.5);
   camera.position.set(player.x, player.y + camY + bobY + (player.dead ? -1 : 0) + (Math.random() - 0.5) * sh * 0.25, player.z);
@@ -1116,7 +1130,7 @@ function frame(now) {
   // hand
   updateHeldMesh();
   { const swing = player.swing, sw = Math.sin(swing * Math.PI), hb = hand.bobT += dt * 0; hand.equip += (1 - hand.equip) * Math.min(1, dt * 9);
-    const motionAmp=oceanMotion.matches?0:ampBob;const bob = motionAmp * Math.sin(player.bob * 2) * 0.012, bobx = motionAmp * Math.sin(player.bob) * 0.02;
+    const bob = ampBob * Math.sin(player.bob * 2) * 0.012, bobx = ampBob * Math.sin(player.bob) * 0.02;
     const lightv = game.lightAt(player.x, player.y + 1.5, player.z);
     if (hand.mesh) {
       if (hand.bow) { hand.mesh.position.set(0.48 + bobx, -0.36 + bob - (1 - hand.equip) * 0.6 - sw * 0.12, -0.75); hand.mesh.rotation.set(0.05, -0.55, 0.1); }
