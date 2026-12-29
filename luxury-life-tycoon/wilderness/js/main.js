@@ -277,12 +277,12 @@ $('pVol').value = settings.vol; $('pVol').oninput = (e) => { settings.vol = +e.t
 $('pSens').value = settings.sens; $('pSens').oninput = (e) => { settings.sens = +e.target.value; saveSettings(); };
 sound.volume = settings.vol / 100;
 $('bResume').onclick = () => { showPause(false); game.requestPointer(); };
-$('bSave').onclick = () => { saveGame(); ui.toast('World saved'); };
-$('bQuit').onclick = () => { saveGame(); location.reload(); };
+$('bSave').onclick = () => { if (saveGame()) ui.toast('World saved'); };
+$('bQuit').onclick = () => { if (saveGame()) location.reload(); };
 $('bRespawn').onclick = () => { $('death').style.display = 'none'; player.respawn(); ui.dirtyInv = true; game.requestPointer(); };
 // ---- world list (multiple save slots)
 const IDX_KEY = 'vc_index_v1'; let currentId = null;
-function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); } catch (e) {} }
+function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
 function loadIndex() {
   let a = []; try { a = JSON.parse(localStorage.getItem(IDX_KEY) || '[]'); } catch (e) {}
   if(!Array.isArray(a))a=[];a=a.filter(w=>w&&typeof w.id==='string');
@@ -304,7 +304,7 @@ $('bNew').onclick = () => { sound.init(); startGame(false); };
 
 // ---------------------------------------------------------------- save / load
 function saveGame() {
-  if (!game.world || !currentId) return;
+  if (!game.world || !currentId) return false;
   try {
     const edits = {}; for (const [k, m] of game.world.edits) { const a = []; for (const [i, v] of m) a.push(i, v); edits[k] = a; }
     const data = {
@@ -313,10 +313,15 @@ function saveGame() {
       frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
     };
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
-    const idx = loadIndex().filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) }); saveIndex(idx);
-  } catch (e) { ui.toast('Save failed (storage full?)'); }
+    const idx = loadIndex().filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    if (!saveIndex(idx)) throw new Error('World index write failed');
+    return true;
+  } catch (e) { ui.toast('Save failed. Keep this tab open and check browser storage.'); return false; }
 }
 setInterval(() => { if (game.state === 'play' && !player.dead) saveGame(); }, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && game.state === 'play' && !player.dead) saveGame();
+});
 window.addEventListener('beforeunload', () => { if (game.state === 'play') saveGame(); });
 
 // ---------------------------------------------------------------- start
