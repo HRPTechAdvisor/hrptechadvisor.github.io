@@ -463,7 +463,36 @@ function dyeCape(colors) {
 // Player-selectable original ranger palettes, persisted independently of world saves.
 const rangerStyles=[{name:'Arctic Phantom',colors:[0x293b50,0xd7e7ef,0xc99a75,0x17212e,0x66dcff,0xe8f3ed,0x34231e,0x597c91,0x476fa0]},{name:'Neon Vanguard',colors:[0x283a50,0x168d9b,0xc99a75,0x17212e,0xffb54c,0xe8f3ed,0x34231e,0x597c91,0x9b3f36]},{name:'Crimson Sentinel',colors:[0x362a3b,0xb12c48,0x98664b,0x221e2c,0xffc05b,0xe8f3ed,0x231b19,0x815365,0x67223a]},{name:'Solar Nomad',colors:[0x534537,0xd18b35,0xb6815f,0x332d28,0x8bfff1,0xe8f3ed,0x34231e,0x95816a,0x276c70]}];
 const rangerSelect=document.createElement('select');rangerSelect.setAttribute('aria-label','Character outfit');rangerSelect.style.cssText='min-height:44px;max-width:100%;color:white;background:#20374b';rangerStyles.forEach((style,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=style.name;rangerSelect.append(o)});fieldBody.append(rangerSelect);
-function applyRangerStyle(i){const style=rangerStyles[i]||rangerStyles[1];heroMats.forEach((m,j)=>{m.uniforms.tint.value.setHex(style.colors[j]);});dyeCape(style.colors);rangerSelect.value=String(rangerStyles.indexOf(style));try{localStorage.setItem('hrp_ranger_style',rangerSelect.value)}catch{}}
+let uniformBody = null;
+function dyeUniform(style) {
+  if (!uniformBody) return;
+  const {geometry, skeleton} = uniformBody;
+  const {color, skinIndex, skinWeight, normal} = geometry.attributes;
+  const palette = style.colors.map(value => new THREE.Color(value));
+  const boneColors = skeleton.bones.map(({name}) => {
+    if (/head|neck/i.test(name)) return palette[2];
+    if (/hand|thumb|index|middle|ring|pinky|foot|ball/i.test(name)) return palette[3];
+    if (/pelvis|thigh|calf/i.test(name)) return palette[0];
+    return palette[1];
+  });
+  // Preserve soft transitions at the collar, cuffs and boot tops as the rig bends.
+  const tint = new THREE.Color();
+  for (let i = 0; i < color.count; i++) {
+    tint.setRGB(0, 0, 0);
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(i, k);
+      if (!weight) continue;
+      const dye = boneColors[skinIndex.getComponent(i, k)];
+      tint.r += dye.r * weight;
+      tint.g += dye.g * weight;
+      tint.b += dye.b * weight;
+    }
+    const shade = .78 + .18 * normal.getY(i) + .04 * normal.getX(i);
+    color.setXYZ(i, tint.r * shade, tint.g * shade, tint.b * shade);
+  }
+  color.needsUpdate = true;
+}
+function applyRangerStyle(i){const style=rangerStyles[i]||rangerStyles[1];heroMats.forEach((m,j)=>{m.uniforms.tint.value.setHex(style.colors[j]);});dyeCape(style.colors);dyeUniform(style);rangerSelect.value=String(rangerStyles.indexOf(style));try{localStorage.setItem('hrp_ranger_style',rangerSelect.value)}catch{}}
 let savedRanger='1';try{savedRanger=localStorage.getItem('hrp_ranger_style')??'1'}catch{}applyRangerStyle(Number(savedRanger));rangerSelect.onchange=()=>applyRangerStyle(Number(rangerSelect.value));
 // Original tactical helmet and rear equipment silhouette.
 const helmet=new THREE.Group();hero.add(helmet);
@@ -548,6 +577,16 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoad
  const model=g.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Invalid character bounds');
  const wrapper=new THREE.Group();wrapper.add(model);model.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2));wrapper.scale.setScalar(1.85/size.y);wrapper.rotation.y=Math.PI;
  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const materials=Array.isArray(o.material)?o.material:[o.material];const converted=materials.map(m=>new THREE.MeshBasicMaterial({color:m.color||0xffffff,map:m.map||null,side:m.side,toneMapped:false}));o.material=Array.isArray(o.material)?converted:converted[0];}});
+ const bodyMesh = model.getObjectByName('SuperHero_Male');
+ if (usesExpeditionClips && bodyMesh?.isSkinnedMesh && !bodyMesh.material.map && !Array.isArray(bodyMesh.material)) {
+   uniformBody = bodyMesh;
+   const geometry = bodyMesh.geometry;
+   geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3));
+   bodyMesh.material.color.setHex(0xffffff);
+   bodyMesh.material.vertexColors = true;
+   bodyMesh.material.needsUpdate = true;
+   dyeUniform(rangerStyles[rangerSelect.selectedIndex] || rangerStyles[1]);
+ }
  model.traverse(o=>{
    if (!o.isBone) return;
    const name = o.name.toLowerCase().replace(/[^a-z0-9]/g, '');
