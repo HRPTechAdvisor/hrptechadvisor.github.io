@@ -429,6 +429,33 @@ function renameSavedWorld(id) {
   if (currentId === id) currentName = name;
   renderWorlds();
 }
+function exportSavedWorld(id) {
+  try {
+    const raw = localStorage.getItem('llt_wilderness_world_' + id);
+    const save = JSON.parse(raw);
+    if (!isWorldSave(save)) {
+      ui.toast('This world has no readable save to export.');
+      return;
+    }
+    const name = loadIndex().find(world => world.id === id)?.name || 'World';
+    const filename = String(name).replace(/[^a-z0-9 _-]/gi, '_').trim().slice(0, 70) || 'World';
+    const header = JSON.stringify({ format: 'wilderness-world', version: 1, name });
+    const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    try {
+      link.href = url;
+      link.download = filename + '.wilderness.json';
+      document.body.append(link);
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  } catch {
+    ui.toast('Could not export this world.');
+  }
+}
 function copySavedWorld(id) {
   const prefix = 'llt_wilderness_world_';
   try {
@@ -525,7 +552,7 @@ function renderWorldMatches() {
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     info.append(title, details);
     row.append(info);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['export', 'Export'], ['rename', 'Rename'], ['del', 'Delete']]) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'wb ' + action;
@@ -547,6 +574,7 @@ $('worldlist').addEventListener('click', (e) => {
   const b = e.target.closest('.wb'); if (!b) return; const id = b.dataset.id;
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
   else if (b.classList.contains('pin')) toggleWorldPin(id);
+  else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
