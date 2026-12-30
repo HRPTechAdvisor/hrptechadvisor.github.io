@@ -560,6 +560,7 @@ async function importSavedWorld(file) {
       throw Error();
     }
     worldSearch.value = '';
+    worldModeFilter.value = 'all';
     renderWorlds(id);
     ui.toast('Imported ' + name);
   } catch {
@@ -595,6 +596,15 @@ for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most pla
 }
 worldSearch.after(worldSort);
 worldSort.addEventListener('change', renderWorldMatches);
+const worldModeFilter = document.createElement('select');
+worldModeFilter.setAttribute('aria-label', 'Filter saved worlds by game mode');
+worldModeFilter.setAttribute('aria-controls', 'worldlist');
+for (const [value, label] of [['all', 'All modes'], ['s', 'Survival'], ['c', 'Creative']]) {
+  worldModeFilter.add(new Option(label, value));
+}
+worldSort.after(worldModeFilter);
+worldModeFilter.addEventListener('change', renderWorldMatches);
+
 const compareWorldNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 function compareWorlds(a, b) {
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
@@ -653,6 +663,10 @@ function renderWorlds(preferredId) {
   listedWorlds = loadIndex();
   updateLinkedResume();
   worldSort.hidden = listedWorlds.length < 2;
+  const hasCreative = listedWorlds.some(world => world.mode === 'c');
+  const hasSurvival = listedWorlds.some(world => world.mode !== 'c');
+  worldModeFilter.hidden = !(hasCreative && hasSurvival);
+  if (worldModeFilter.hidden) worldModeFilter.value = 'all';
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
   renderWorldMatches();
@@ -666,9 +680,13 @@ function renderWorlds(preferredId) {
 function renderWorldMatches() {
   const el = $('worldlist');
   const query = worldSearch.value.trim().toLowerCase();
-  const list = listedWorlds.filter(world => String(world.name ?? 'World').toLowerCase().includes(query)).sort(compareWorlds);
+  const mode = worldModeFilter.value;
+  const list = listedWorlds.filter(world => {
+    const worldMode = world.mode === 'c' ? 'c' : 's';
+    return (mode === 'all' || mode === worldMode) && String(world.name ?? 'World').toLowerCase().includes(query);
+  }).sort(compareWorlds);
   if (!list.length && listedWorlds.length) {
-    el.innerHTML = '<div class="hint">No matching worlds. Try another name.</div>';
+    el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
     return;
   }
   if (!list.length) { el.innerHTML = '<div class="hint">No saved worlds yet. Create a new one below.</div>'; return; }
