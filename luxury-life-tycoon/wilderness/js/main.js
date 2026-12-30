@@ -343,6 +343,7 @@ function recoverUnlistedWorlds(index) {
       index.push({
         id,
         name: 'Recovered world · ' + id,
+        seed: save.seed,
         mode: save.mode === 'c' ? 'c' : 's',
         played: Number.isFinite(save.played) ? save.played : 0,
       });
@@ -554,7 +555,7 @@ async function importSavedWorld(file) {
     const key = 'llt_wilderness_world_' + id;
     const name = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     localStorage.setItem(key, JSON.stringify(save));
-    if (!saveIndex([...index, { id, name, date: Date.now(), mode: save.mode, played: save.played || 0 }])) {
+    if (!saveIndex([...index, { id, name, seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 }])) {
       localStorage.removeItem(key);
       throw Error();
     }
@@ -615,6 +616,7 @@ function latestWorldForSeed(worlds, seed) {
   if (!Number.isSafeInteger(seed)) return null;
   const recent = [...worlds].sort((a, b) => (b.date || 0) - (a.date || 0));
   for (const world of recent) {
+    if (Number.isSafeInteger(world.seed) && world.seed !== seed) continue;
     try {
       const save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + world.id));
       if (isWorldSave(save) && save.seed === seed) return world;
@@ -733,7 +735,7 @@ function saveGame() {
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const previous = existing.find(w => w.id === currentId);
     currentName = previous?.name ?? currentName;
-    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, seed: game.world.seed, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) throw new Error('World index write failed');
     return true;
   } catch (e) { ui.toast('Save failed. Keep this tab open and check browser storage.'); return false; }
