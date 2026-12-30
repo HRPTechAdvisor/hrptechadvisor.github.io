@@ -319,6 +319,19 @@ $('pVol').value = settings.vol; $('pVol').oninput = (e) => { settings.vol = +e.t
 $('pSens').value = settings.sens; $('pSens').oninput = (e) => { settings.sens = +e.target.value; saveSettings(); };
 sound.volume = settings.vol / 100;
 $('bResume').onclick = () => { showPause(false); game.requestPointer(); };
+const backupCurrent = document.createElement('button');
+backupCurrent.type = 'button';
+backupCurrent.className = $('bSave').className;
+backupCurrent.textContent = 'Download current world';
+$('bSave').after(backupCurrent);
+backupCurrent.onclick = async () => {
+  if (!game.world || !currentId) return;
+  try {
+    await exportWorldData(JSON.stringify(snapshotWorld()), currentName);
+  } catch {
+    ui.toast('Download failed. Keep this tab open and try again.');
+  }
+};
 $('bSave').onclick = () => { if (saveGame()) ui.toast('World saved'); };
 $('bQuit').onclick = () => { if (saveGame()) location.reload(); };
 $('bRespawn').onclick = () => { $('death').style.display = 'none'; player.respawn(); ui.dirtyInv = true; game.requestPointer(); };
@@ -523,37 +536,41 @@ async function exportSavedWorld(id, share = false) {
       return;
     }
     const name = loadIndex().find(world => world.id === id)?.name || 'World';
-    const filename = String(name).replace(/[^a-z0-9 _-]/gi, '_').trim().slice(0, 70) || 'World';
-    const header = JSON.stringify({ format: 'wilderness-world', version: 1, name });
-    const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
-    if (share) {
-      const attachment = shareableWorldFile(file, filename);
-      if (!attachment) {
-        ui.toast('This browser cannot share this file. Use Export to download it.');
-        return;
-      }
-      try {
-        await navigator.share({ files: [attachment] });
-      } catch (error) {
-        if (error.name !== 'AbortError') ui.toast('Sharing failed. Use Export to download the world.');
-      }
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    try {
-      link.href = url;
-      link.download = filename + '.wilderness.json';
-      document.body.append(link);
-      link.click();
-    } finally {
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
+    await exportWorldData(raw, name, share);
   } catch {
     ui.toast('Could not export this world.');
   }
 }
+async function exportWorldData(raw, name, share = false) {
+  const filename = String(name).replace(/[^a-z0-9 _-]/gi, '_').trim().slice(0, 70) || 'World';
+  const header = JSON.stringify({ format: 'wilderness-world', version: 1, name });
+  const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
+  if (share) {
+    const attachment = shareableWorldFile(file, filename);
+    if (!attachment) {
+      ui.toast('This browser cannot share this file. Use Export to download it.');
+      return;
+    }
+    try {
+      await navigator.share({ files: [attachment] });
+    } catch (error) {
+      if (error.name !== 'AbortError') ui.toast('Sharing failed. Use Export to download the world.');
+    }
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  try {
+    link.href = url;
+    link.download = filename + '.wilderness.json';
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+}
+
 function availableWorldName(index, base) {
   const used = new Set(index.map(world => String(world.name ?? 'World').trim().toLowerCase()));
   if (base && !used.has(base.toLowerCase())) return base;
@@ -813,16 +830,20 @@ renderWorlds();
 $('bNew').onclick = () => { sound.init(); startGame(false); };
 
 // ---------------------------------------------------------------- save / load
+function snapshotWorld() {
+  const edits = {}; for (const [k, m] of game.world.edits) { const a = []; for (const [i, v] of m) a.push(i, v); edits[k] = a; }
+  return {
+    seed: game.world.seed, mode: settings.mode, diff: settings.diff, tod: game.env.tod, edits, containers: ui.serialize(),
+    returnPoint: returnPoints.get(game.world),
+    player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
+    frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
+  };
+}
+
 function saveGame() {
   if (!game.world || !currentId) return false;
   try {
-    const edits = {}; for (const [k, m] of game.world.edits) { const a = []; for (const [i, v] of m) a.push(i, v); edits[k] = a; }
-    const data = {
-      seed: game.world.seed, mode: settings.mode, diff: settings.diff, tod: game.env.tod, edits, containers: ui.serialize(),
-      returnPoint: returnPoints.get(game.world),
-      player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
-      frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
-    };
+    const data = snapshotWorld();
     const existing = loadIndex();
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const previous = existing.find(w => w.id === currentId);
@@ -830,7 +851,7 @@ function saveGame() {
     const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, seed: game.world.seed, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) throw new Error('World index write failed');
     return true;
-  } catch (e) { ui.toast('Save failed. Keep this tab open and check browser storage.'); return false; }
+  } catch (e) { ui.toast('Save failed. Keep this tab open and choose Download current world in the pause menu.'); return false; }
 }
 setInterval(() => { if (game.state === 'play' && !player.dead) saveGame(); }, 30000);
 document.addEventListener('visibilitychange', () => {
