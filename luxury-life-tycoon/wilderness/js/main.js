@@ -757,8 +757,11 @@ function renderWorldMatches() {
     const name = String(world.name ?? 'World');
     const row = document.createElement('div');
     row.className = 'wrow';
+    row.style.flexWrap = 'wrap';
     const info = document.createElement('div');
     info.className = 'wi';
+    info.style.minWidth = '0';
+    info.style.overflowWrap = 'anywhere';
     const title = document.createElement('b');
     title.textContent = name;
     const details = document.createElement('span');
@@ -767,21 +770,30 @@ function renderWorldMatches() {
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     info.append(title, details);
     row.append(info);
+    const manage = document.createElement('details');
+    manage.style.flexBasis = '100%';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Manage world';
+    summary.setAttribute('aria-label', 'Manage ' + name);
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
+    manage.append(summary, actions);
     for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if (action === 'share' && !canShareWorld) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'wb ' + action;
       button.dataset.id = world.id;
-      button.textContent = action === 'del' ? '×' : label;
+      button.textContent = label;
       button.setAttribute('aria-label', label + ' ' + name);
       if (action === 'del' && world.pinned === true) {
         button.disabled = true;
         button.title = 'Unpin this world to delete it';
         button.setAttribute('aria-label', button.title);
       }
-      row.append(button);
+      (action === 'play' ? row : actions).append(button);
     }
+    row.append(manage);
     return row;
   });
   el.replaceChildren(...rows);
