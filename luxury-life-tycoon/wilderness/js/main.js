@@ -345,6 +345,18 @@ function loadIndex() {
   } catch (e) {}
   return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
 }
+function toggleWorldPin(id) {
+  const index = loadIndex();
+  const entry = index.find(world => world.id === id);
+  if (entry) {
+    entry.pinned = entry.pinned !== true;
+    if (!saveIndex(index)) {
+      ui.toast('Could not save the pin setting.');
+      return;
+    }
+  }
+  renderWorlds(id);
+}
 function renameSavedWorld(id) {
   const original = loadIndex().find(world => world.id === id);
   if (!original) return;
@@ -381,7 +393,7 @@ function copySavedWorld(id) {
     const copyId = 'w' + crypto.randomUUID();
     const key = prefix + copyId;
     localStorage.setItem(key, data);
-    const copy = { ...source, id: copyId, name: 'Copy of ' + (source.name || 'World'), date: Date.now() };
+    const copy = { ...source, pinned: false, id: copyId, name: 'Copy of ' + (source.name || 'World'), date: Date.now() };
     if (!saveIndex([...index, copy])) {
       localStorage.removeItem(key);
       ui.toast('Could not save the expedition copy.');
@@ -408,6 +420,8 @@ worldSearch.after(worldSort);
 worldSort.addEventListener('change', renderWorldMatches);
 const compareWorldNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 function compareWorlds(a, b) {
+  const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
+  if (pinOrder) return pinOrder;
   if (worldSort.value === 'name') {
     const order = compareWorldNames.compare(a.name ?? 'World', b.name ?? 'World');
     if (order) return order;
@@ -461,7 +475,7 @@ function renderWorldMatches() {
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     info.append(title, details);
     row.append(info);
-    for (const [action, label] of [['play', 'Play'], ['copy', 'Copy'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['rename', 'Rename'], ['del', 'Delete']]) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'wb ' + action;
@@ -477,6 +491,7 @@ function renderWorldMatches() {
 $('worldlist').addEventListener('click', (e) => {
   const b = e.target.closest('.wb'); if (!b) return; const id = b.dataset.id;
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
+  else if (b.classList.contains('pin')) toggleWorldPin(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del') && confirm('Delete this world permanently?')) { localStorage.removeItem('llt_wilderness_world_' + id); saveIndex(loadIndex().filter((w) => w.id !== id)); renderWorlds(); }
@@ -497,8 +512,9 @@ function saveGame() {
     };
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const existing = loadIndex();
-    currentName = existing.find(w => w.id === currentId)?.name ?? currentName;
-    const idx = existing.filter((w) => w.id !== currentId); idx.push({ id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const previous = existing.find(w => w.id === currentId);
+    currentName = previous?.name ?? currentName;
+    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) throw new Error('World index write failed');
     return true;
   } catch (e) { ui.toast('Save failed. Keep this tab open and check browser storage.'); return false; }
