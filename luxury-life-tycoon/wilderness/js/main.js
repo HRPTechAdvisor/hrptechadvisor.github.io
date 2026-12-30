@@ -429,7 +429,15 @@ function renameSavedWorld(id) {
   if (currentId === id) currentName = name;
   renderWorlds();
 }
-function exportSavedWorld(id) {
+function shareableWorldFile(blob, filename) {
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return null;
+  for (const [extension, type] of [['json', 'application/json'], ['txt', 'text/plain']]) {
+    const file = new File([blob], filename + '.wilderness.' + extension, { type });
+    if (navigator.canShare({ files: [file] })) return file;
+  }
+  return null;
+}
+async function exportSavedWorld(id, share = false) {
   try {
     const raw = localStorage.getItem('llt_wilderness_world_' + id);
     const save = JSON.parse(raw);
@@ -441,6 +449,19 @@ function exportSavedWorld(id) {
     const filename = String(name).replace(/[^a-z0-9 _-]/gi, '_').trim().slice(0, 70) || 'World';
     const header = JSON.stringify({ format: 'wilderness-world', version: 1, name });
     const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
+    if (share) {
+      const attachment = shareableWorldFile(file, filename);
+      if (!attachment) {
+        ui.toast('This browser cannot share this file. Use Export to download it.');
+        return;
+      }
+      try {
+        await navigator.share({ files: [attachment] });
+      } catch (error) {
+        if (error.name !== 'AbortError') ui.toast('Sharing failed. Use Export to download the world.');
+      }
+      return;
+    }
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     try {
@@ -531,7 +552,7 @@ importButton.type = 'button';
 importButton.textContent = 'Import world';
 const backupPicker = document.createElement('input');
 backupPicker.type = 'file';
-backupPicker.accept = '.json,application/json';
+backupPicker.accept = '.json,.txt,application/json,text/plain';
 backupPicker.hidden = true;
 worldSearch.before(importButton, backupPicker);
 importButton.onclick = () => backupPicker.click();
@@ -592,6 +613,7 @@ function renderWorldMatches() {
     return;
   }
   if (!list.length) { el.innerHTML = '<div class="hint">No saved worlds yet. Create a new one below.</div>'; return; }
+  const canShareWorld = !!shareableWorldFile(new Blob(['{}']), 'World');
   const rows = list.map(world => {
     const name = String(world.name ?? 'World');
     const row = document.createElement('div');
@@ -606,7 +628,8 @@ function renderWorldMatches() {
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     info.append(title, details);
     row.append(info);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['export', 'Export'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+      if (action === 'share' && !canShareWorld) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'wb ' + action;
@@ -628,6 +651,7 @@ $('worldlist').addEventListener('click', (e) => {
   const b = e.target.closest('.wb'); if (!b) return; const id = b.dataset.id;
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
   else if (b.classList.contains('pin')) toggleWorldPin(id);
+  else if (b.classList.contains('share')) exportSavedWorld(id, true);
   else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
