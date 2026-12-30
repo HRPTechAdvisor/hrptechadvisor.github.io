@@ -398,6 +398,26 @@ worldSearch.placeholder = 'Search saved worlds';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
+const worldSort = document.createElement('select');
+worldSort.setAttribute('aria-label', 'Sort saved worlds');
+worldSort.setAttribute('aria-controls', 'worldlist');
+for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['name', 'Name A–Z']]) {
+  worldSort.add(new Option(label, value));
+}
+worldSearch.after(worldSort);
+worldSort.addEventListener('change', renderWorldMatches);
+const compareWorldNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+function compareWorlds(a, b) {
+  if (worldSort.value === 'name') {
+    const order = compareWorldNames.compare(a.name ?? 'World', b.name ?? 'World');
+    if (order) return order;
+  }
+  if (worldSort.value === 'played') {
+    const order = (b.played || 0) - (a.played || 0);
+    if (order) return order;
+  }
+  return (b.date || 0) - (a.date || 0);
+}
 let listedWorlds = [];
 worldSearch.addEventListener('input', renderWorldMatches);
 
@@ -406,7 +426,8 @@ function renderWorlds(preferredId) {
   const previous = document.activeElement;
   const hadFocus = list.contains(previous) && previous.matches('button.wb');
   const rowIndex = hadFocus ? Array.from(list.children).indexOf(previous.closest('.wrow')) : -1;
-  listedWorlds = loadIndex().sort((a, b) => b.date - a.date);
+  listedWorlds = loadIndex();
+  worldSort.hidden = listedWorlds.length < 2;
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
   renderWorldMatches();
@@ -420,7 +441,7 @@ function renderWorlds(preferredId) {
 function renderWorldMatches() {
   const el = $('worldlist');
   const query = worldSearch.value.trim().toLowerCase();
-  const list = listedWorlds.filter(world => String(world.name ?? 'World').toLowerCase().includes(query));
+  const list = listedWorlds.filter(world => String(world.name ?? 'World').toLowerCase().includes(query)).sort(compareWorlds);
   if (!list.length && listedWorlds.length) {
     el.innerHTML = '<div class="hint">No matching worlds. Try another name.</div>';
     return;
