@@ -378,13 +378,41 @@ function loadIndex() {
     return [];
   }
 }
+let deletedWorld = null;
+const undoDelete = document.createElement('button');
+undoDelete.type = 'button';
+undoDelete.hidden = true;
+$('worldlist').before(undoDelete);
+undoDelete.onclick = () => {
+  if (!deletedWorld) return;
+  try {
+    const index = loadIndex();
+    const { entry, raw } = deletedWorld;
+    const prefix = 'llt_wilderness_world_';
+    const id = localStorage.getItem(prefix + entry.id) === null ? entry.id : 'w' + crypto.randomUUID();
+    const name = availableWorldName(index, entry.name || 'World');
+    localStorage.setItem(prefix + id, raw);
+    if (!saveIndex([...index, { ...entry, id, name }])) {
+      localStorage.removeItem(prefix + id);
+      throw Error();
+    }
+    deletedWorld = null;
+    undoDelete.hidden = true;
+    worldSearch.value = '';
+    worldModeFilter.value = 'all';
+    renderWorlds(id);
+    ui.toast('Restored ' + name);
+  } catch {
+    ui.toast('Restore failed. Check browser storage and try Undo again.');
+  }
+};
 function deleteSavedWorld(id) {
   const original = loadIndex().find(world => world.id === id);
   if (!original || original.pinned === true) {
     renderWorlds();
     return;
   }
-  if (!confirm('Permanently delete “' + (original.name || 'World') + '”?')) return;
+  if (!confirm('Delete “' + (original.name || 'World') + '”? You can undo the latest deletion until you reload this page.')) return;
   const index = loadIndex();
   const current = index.find(world => world.id === id);
   if (!current || current.pinned === true || current.name !== original.name) {
@@ -392,7 +420,13 @@ function deleteSavedWorld(id) {
     ui.toast('Saved worlds changed. Review the list before deleting.');
     return;
   }
-  localStorage.removeItem('llt_wilderness_world_' + id);
+  const key = 'llt_wilderness_world_' + id;
+  const raw = localStorage.getItem(key);
+  if (raw === null) { renderWorlds(); return; }
+  localStorage.removeItem(key);
+  deletedWorld = { entry: current, raw };
+  undoDelete.textContent = 'Undo deletion of ' + (current.name || 'World');
+  undoDelete.hidden = false;
   saveIndex(index.filter(world => world.id !== id));
   renderWorlds();
 }
