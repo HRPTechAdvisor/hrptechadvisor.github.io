@@ -323,7 +323,9 @@ const backupCurrent = document.createElement('button');
 backupCurrent.type = 'button';
 backupCurrent.className = $('bSave').className;
 backupCurrent.textContent = 'Download current world';
-$('bSave').after(backupCurrent);
+const saveStatus = document.createElement('p');
+saveStatus.setAttribute('role', 'status');
+$('bSave').after(saveStatus, backupCurrent);
 backupCurrent.onclick = async () => {
   if (!game.world || !currentId) return;
   try {
@@ -848,10 +850,16 @@ function saveGame() {
     localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const previous = existing.find(w => w.id === currentId);
     currentName = previous?.name ?? currentName;
-    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, seed: game.world.seed, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const savedAt = new Date();
+    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) throw new Error('World index write failed');
+    saveStatus.textContent = 'Last saved on this device at ' + savedAt.toLocaleTimeString() + '.';
     return true;
-  } catch (e) { ui.toast('Save failed. Keep this tab open and choose Download current world in the pause menu.'); return false; }
+  } catch (e) {
+    saveStatus.textContent = 'Save failed. Keep this tab open and download the current world as a backup.';
+    ui.toast('Save failed. Keep this tab open and choose Download current world in the pause menu.');
+    return false;
+  }
 }
 setInterval(() => { if (game.state === 'play' && !player.dead) saveGame(); }, 30000);
 document.addEventListener('visibilitychange', () => {
@@ -874,6 +882,7 @@ $('mSeed').closest('.opt').before(worldNameRow);
 function startGame(cont, id) {
   let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
   if(cont&&!isWorldSave(save)){ui.toast('World save is invalid; original data preserved');return;}
+  saveStatus.textContent = save ? 'Opened a saved world. No new save this session yet.' : 'This world has not been saved yet.';
   frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
   const seedStr = $('mSeed').value.trim();
   let seed = save ? save.seed : (seedStr ? (/^-?\d+$/.test(seedStr) ? parseInt(seedStr, 10) : [...seedStr].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7)) : Math.floor(Math.random() * 1e9));
