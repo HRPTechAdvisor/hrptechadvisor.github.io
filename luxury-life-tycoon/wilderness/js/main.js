@@ -408,7 +408,21 @@ const undoDelete = document.createElement('button');
 undoDelete.type = 'button';
 undoDelete.hidden = !deletedWorld;
 if (deletedWorld) undoDelete.textContent = 'Undo deletion of ' + (deletedWorld.entry.name || 'World');
-$('worldlist').before(undoDelete);
+const downloadDeleted = document.createElement('button');
+downloadDeleted.type = 'button';
+downloadDeleted.textContent = 'Download deleted world';
+downloadDeleted.hidden = !deletedWorld;
+$('worldlist').before(undoDelete, downloadDeleted);
+downloadDeleted.onclick = async () => {
+  if (!deletedWorld) return;
+  const { entry, raw } = deletedWorld;
+  try {
+    if (!isWorldSave(JSON.parse(raw))) throw Error();
+    await exportWorldData(raw, entry.name || 'World');
+  } catch {
+    ui.toast('Could not export the deleted world. Its undo copy is still available.');
+  }
+};
 undoDelete.onclick = () => {
   if (!deletedWorld) return;
   try {
@@ -424,13 +438,14 @@ undoDelete.onclick = () => {
     }
     clearStoredUndo();
     deletedWorld = null;
+    downloadDeleted.hidden = true;
     undoDelete.hidden = true;
     worldSearch.value = '';
     worldModeFilter.value = 'all';
     renderWorlds(id);
     ui.toast('Restored ' + name);
   } catch {
-    ui.toast('Restore failed. Check browser storage and try Undo again.');
+    ui.toast('Restore failed. Download the deleted world to keep a backup, or free storage and retry Undo.');
   }
 };
 function deleteSavedWorld(id) {
@@ -459,6 +474,7 @@ function deleteSavedWorld(id) {
     ui.toast('Undo is available until you reload this page. Tab storage is unavailable or full.');
   }
   undoDelete.textContent = 'Undo deletion of ' + (current.name || 'World');
+  downloadDeleted.hidden = false;
   undoDelete.hidden = false;
   saveIndex(index.filter(world => world.id !== id));
   renderWorlds();
