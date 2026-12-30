@@ -828,6 +828,16 @@ window.addEventListener('beforeunload', () => { if (game.state === 'play') saveG
 
 // ---------------------------------------------------------------- start
 let currentName = 'World', basePlayed = 0;
+const worldNameRow = document.createElement('label');
+worldNameRow.className = 'opt';
+const worldNameLabel = document.createElement('span');
+worldNameLabel.textContent = 'World name';
+const worldNameInput = document.createElement('input');
+worldNameInput.type = 'text';
+worldNameInput.placeholder = 'Automatic';
+worldNameInput.maxLength = 100;
+worldNameRow.append(worldNameLabel, worldNameInput);
+$('mSeed').closest('.opt').before(worldNameRow);
 function startGame(cont, id) {
   let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
   if(cont&&!isWorldSave(save)){ui.toast('World save is invalid; original data preserved');return;}
@@ -838,7 +848,8 @@ function startGame(cont, id) {
   else {
     basePlayed = 0;
     currentId = 'w' + Date.now().toString(36);
-    currentName = availableWorldName(loadIndex(), seedStr ? 'Seed ' + seedStr.slice(0, 18) : '');
+    const defaultName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : '';
+    currentName = availableWorldName(loadIndex(), worldNameInput.value.trim() || defaultName);
   }
   game.difficulty = [0, 1, 1.5][settings.diff];
   if (touchMode) { try { document.documentElement.requestFullscreen && Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
