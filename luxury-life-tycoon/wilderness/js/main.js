@@ -392,8 +392,29 @@ function copySavedWorld(id) {
     ui.toast('Could not copy the expedition. Check browser storage.');
   }
 }
+const worldSearch = document.createElement('input');
+worldSearch.type = 'search';
+worldSearch.placeholder = 'Search saved worlds';
+worldSearch.setAttribute('aria-label', worldSearch.placeholder);
+worldSearch.setAttribute('aria-controls', 'worldlist');
+$('worldlist').before(worldSearch);
+let listedWorlds = [];
+worldSearch.addEventListener('input', renderWorldMatches);
+
 function renderWorlds() {
-  const el = $('worldlist'), list = loadIndex().sort((a, b) => b.date - a.date);
+  listedWorlds = loadIndex().sort((a, b) => b.date - a.date);
+  worldSearch.hidden = listedWorlds.length === 0;
+  if (worldSearch.hidden) worldSearch.value = '';
+  renderWorldMatches();
+}
+function renderWorldMatches() {
+  const el = $('worldlist');
+  const query = worldSearch.value.trim().toLowerCase();
+  const list = listedWorlds.filter(world => String(world.name ?? 'World').toLowerCase().includes(query));
+  if (!list.length && listedWorlds.length) {
+    el.innerHTML = '<div class="hint">No matching worlds. Try another name.</div>';
+    return;
+  }
   if (!list.length) { el.innerHTML = '<div class="hint">No saved worlds yet. Create a new one below.</div>'; return; }
   el.innerHTML = list.map((w) => `<div class="wrow"><div class="wi"><b>${String(w.name ?? 'World').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b><span>${w.mode === 'c' ? 'Creative' : 'Survival'} &middot; ${w.played ? Math.floor(w.played / 3600) + 'h ' + Math.floor(w.played % 3600 / 60) + 'm played &middot; ' : ''} ${new Date(w.date).toLocaleDateString()} ${new Date(w.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div><div class="wb play" data-id="${w.id}">Play</div><button type="button" class="wb copy" data-id="${w.id}">Copy</button><button type="button" class="wb rename" data-id="${w.id}">Rename</button><div class="wb del" data-id="${w.id}">&times;</div></div>`).join('');
 }
