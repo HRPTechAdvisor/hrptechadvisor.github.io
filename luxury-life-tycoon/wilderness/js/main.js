@@ -378,10 +378,21 @@ function loadIndex() {
     return [];
   }
 }
+const UNDO_KEY = 'wilderness_deleted_world_v1';
 let deletedWorld = null;
+try {
+  const pending = JSON.parse(sessionStorage.getItem(UNDO_KEY));
+  if (typeof pending?.entry?.id === 'string' && typeof pending.raw === 'string') deletedWorld = pending;
+} catch {
+  // Undo still works in memory when tab storage is unavailable.
+}
+function clearStoredUndo() {
+  try { sessionStorage.removeItem(UNDO_KEY); } catch {}
+}
 const undoDelete = document.createElement('button');
 undoDelete.type = 'button';
-undoDelete.hidden = true;
+undoDelete.hidden = !deletedWorld;
+if (deletedWorld) undoDelete.textContent = 'Undo deletion of ' + (deletedWorld.entry.name || 'World');
 $('worldlist').before(undoDelete);
 undoDelete.onclick = () => {
   if (!deletedWorld) return;
@@ -396,6 +407,7 @@ undoDelete.onclick = () => {
       localStorage.removeItem(prefix + id);
       throw Error();
     }
+    clearStoredUndo();
     deletedWorld = null;
     undoDelete.hidden = true;
     worldSearch.value = '';
@@ -412,7 +424,7 @@ function deleteSavedWorld(id) {
     renderWorlds();
     return;
   }
-  if (!confirm('Delete “' + (original.name || 'World') + '”? You can undo the latest deletion until you reload this page.')) return;
+  if (!confirm('Delete “' + (original.name || 'World') + '”? You can undo the latest deletion in this tab.')) return;
   const index = loadIndex();
   const current = index.find(world => world.id === id);
   if (!current || current.pinned === true || current.name !== original.name) {
@@ -425,6 +437,12 @@ function deleteSavedWorld(id) {
   if (raw === null) { renderWorlds(); return; }
   localStorage.removeItem(key);
   deletedWorld = { entry: current, raw };
+  try {
+    sessionStorage.setItem(UNDO_KEY, JSON.stringify(deletedWorld));
+  } catch {
+    clearStoredUndo();
+    ui.toast('Undo is available until you reload this page. Tab storage is unavailable or full.');
+  }
   undoDelete.textContent = 'Undo deletion of ' + (current.name || 'World');
   undoDelete.hidden = false;
   saveIndex(index.filter(world => world.id !== id));
