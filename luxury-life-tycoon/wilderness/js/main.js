@@ -325,6 +325,34 @@ $('bRespawn').onclick = () => { $('death').style.display = 'none'; player.respaw
 // ---- world list (multiple save slots)
 const IDX_KEY = 'vc_index_v1'; let currentId = null;
 function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+function isWorldSave(save) {
+  return Number.isFinite(save?.seed) && Array.isArray(save.player?.inv);
+}
+
+function recoverUnlistedWorlds(index) {
+  const prefix = 'llt_wilderness_world_';
+  const known = new Set(index.map(world => world.id));
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key?.startsWith(prefix)) continue;
+    const id = key.slice(prefix.length);
+    if (!id || known.has(id)) continue;
+    try {
+      const save = JSON.parse(localStorage.getItem(key));
+      if (!isWorldSave(save)) continue;
+      index.push({
+        id,
+        name: 'Recovered world · ' + id,
+        mode: save.mode === 'c' ? 'c' : 's',
+        played: Number.isFinite(save.played) ? save.played : 0,
+      });
+      known.add(id);
+    } catch {
+      // Leave unreadable slots intact and continue checking the others.
+    }
+  }
+}
+
 function loadIndex() {
   let a = []; try { a = JSON.parse(localStorage.getItem(IDX_KEY) || '[]'); } catch (e) {}
   if(!Array.isArray(a))a=[];a=a.filter(w=>w&&typeof w.id==='string');
@@ -339,11 +367,15 @@ function loadIndex() {
     // Earlier migrations could copy the world but fail to index it.
     if (legacy && !a.some(w => w.id === 'legacy')) {
       a.push({ id: 'legacy', name: 'Old World', date: Date.now(), mode: 's' });
-      if (!saveIndex(a)) return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
-    }
-    if (old && old === legacy) localStorage.removeItem(SAVE_KEY);
+      if (saveIndex(a) && old && old === legacy) localStorage.removeItem(SAVE_KEY);
+    } else if (old && old === legacy) localStorage.removeItem(SAVE_KEY);
   } catch (e) {}
-  return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
+  try {
+    recoverUnlistedWorlds(a);
+    return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
+  } catch {
+    return [];
+  }
 }
 function deleteSavedWorld(id) {
   const original = loadIndex().find(world => world.id === id);
@@ -490,7 +522,7 @@ function renderWorldMatches() {
     const details = document.createElement('span');
     const date = new Date(world.date);
     const played = world.played ? Math.floor(world.played / 3600) + 'h ' + Math.floor(world.played % 3600 / 60) + 'm played · ' : '';
-    details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     info.append(title, details);
     row.append(info);
     for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['rename', 'Rename'], ['del', 'Delete']]) {
@@ -533,8 +565,8 @@ function saveGame() {
       player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
       frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
     };
-    localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const existing = loadIndex();
+    localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
     const previous = existing.find(w => w.id === currentId);
     currentName = previous?.name ?? currentName;
     const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, date: Date.now(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
@@ -552,7 +584,7 @@ window.addEventListener('beforeunload', () => { if (game.state === 'play') saveG
 let currentName = 'World', basePlayed = 0;
 function startGame(cont, id) {
   let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
-  if(cont&&(!save||typeof save!=='object'||!Number.isFinite(save.seed)||!save.player||!Array.isArray(save.player.inv))){ui.toast('World save is invalid; original data preserved');return;}
+  if(cont&&!isWorldSave(save)){ui.toast('World save is invalid; original data preserved');return;}
   frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
   const seedStr = $('mSeed').value.trim();
   let seed = save ? save.seed : (seedStr ? (/^-?\d+$/.test(seedStr) ? parseInt(seedStr, 10) : [...seedStr].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7)) : Math.floor(Math.random() * 1e9));
