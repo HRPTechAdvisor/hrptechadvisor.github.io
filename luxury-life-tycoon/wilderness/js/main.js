@@ -481,12 +481,66 @@ function copySavedWorld(id) {
     ui.toast('Could not copy the expedition. Check browser storage.');
   }
 }
+async function importSavedWorld(file) {
+  if (!file) return;
+  try {
+    if (file.size > 12 * 1024 * 1024) throw Error();
+    const backup = JSON.parse(await file.text());
+    const save = backup?.save;
+    if (backup?.format !== 'wilderness-world' || backup.version !== 1 || !isWorldSave(save)) throw Error();
+    const p = save.player;
+    const numeric = ['x','y','z','yaw','pitch','health','hunger','sat','sel'];
+    const point = v => v && ['x','y','z'].every(k => Number.isFinite(v[k]) && Math.abs(v[k]) < 100000000);
+    const slot = v => v === null || (Number.isInteger(v?.id) && B.ITEMS[v.id] && Number.isInteger(v.n) && v.n > 0 && (v.d === undefined || Number.isFinite(v.d)));
+    if (!numeric.every(k => Number.isFinite(p[k])) || !point(p) || !point(p.spawn) ||
+        p.inv.length !== 36 || !p.inv.every(slot) || !Array.isArray(p.armor) || p.armor.length !== 4 || !p.armor.every(slot) ||
+        !Number.isInteger(p.sel) || p.sel < 0 || p.sel > 8 || typeof p.flying !== 'boolean') throw Error();
+    const allowed = new Set([...numeric,'spawn','inv','armor','flying']);
+    if (Object.keys(p).some(k => !allowed.has(k))) throw Error();
+    if (!save.edits || typeof save.edits !== 'object' || Array.isArray(save.edits) ||
+        Object.entries(save.edits).some(([k,v]) => !Number.isFinite(+k) || !Array.isArray(v) || v.length % 2 || !v.every(Number.isInteger))) throw Error();
+    if (save.frontier && Object.entries(save.frontier).some(([k,v]) =>
+      ['regions','claimedQuests'].includes(k) ? !Array.isArray(v) || !v.every(x => typeof x === 'string' && /^[a-z0-9_,-]+$/i.test(x)) :
+      !/^[a-z]+$/i.test(k) || k === 'constructor' || !(Number.isFinite(v) || typeof v === 'boolean'))) throw Error();
+    if (save.adv && (!Array.isArray(save.adv) || !save.adv.every(v => typeof v === 'string'))) throw Error();
+    if (save.played != null && !Number.isFinite(save.played)) throw Error();
+    const index = loadIndex();
+    const id = 'w' + crypto.randomUUID();
+    const key = 'llt_wilderness_world_' + id;
+    const name = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
+    localStorage.setItem(key, JSON.stringify(save));
+    if (!saveIndex([...index, { id, name, date: Date.now(), mode: save.mode, played: save.played || 0 }])) {
+      localStorage.removeItem(key);
+      throw Error();
+    }
+    worldSearch.value = '';
+    renderWorlds(id);
+    ui.toast('Imported ' + name);
+  } catch {
+    ui.toast('Import failed. Check the backup file and available browser storage.');
+  }
+}
 const worldSearch = document.createElement('input');
 worldSearch.type = 'search';
 worldSearch.placeholder = 'Search saved worlds';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
+const importButton = document.createElement('button');
+importButton.type = 'button';
+importButton.textContent = 'Import world';
+const backupPicker = document.createElement('input');
+backupPicker.type = 'file';
+backupPicker.accept = '.json,application/json';
+backupPicker.hidden = true;
+worldSearch.before(importButton, backupPicker);
+importButton.onclick = () => backupPicker.click();
+backupPicker.onchange = () => {
+  const file = backupPicker.files[0];
+  backupPicker.value = '';
+  importSavedWorld(file);
+};
+
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
