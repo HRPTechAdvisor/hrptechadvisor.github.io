@@ -429,6 +429,30 @@ function renameSavedWorld(id) {
   if (currentId === id) currentName = name;
   renderWorlds();
 }
+function terrainSeedURL(seed) {
+  const link = new URL(location.pathname, location.origin);
+  link.searchParams.set('seed', String(seed));
+  return link;
+}
+async function copySavedSeedLink(id) {
+  let save;
+  try {
+    save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id));
+  } catch {
+    // Missing or unreadable slots cannot supply a terrain seed.
+  }
+  if (!Number.isSafeInteger(save?.seed)) {
+    ui.toast('This world has no readable terrain seed.');
+    return;
+  }
+  const url = terrainSeedURL(save.seed).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    ui.toast('Terrain seed link copied');
+  } catch {
+    window.prompt('Copy terrain seed link', url);
+  }
+}
 function shareableWorldFile(blob, filename) {
   if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return null;
   for (const [extension, type] of [['json', 'application/json'], ['txt', 'text/plain']]) {
@@ -628,7 +652,7 @@ function renderWorldMatches() {
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     info.append(title, details);
     row.append(info);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if (action === 'share' && !canShareWorld) continue;
       const button = document.createElement('button');
       button.type = 'button';
@@ -653,6 +677,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('pin')) toggleWorldPin(id);
   else if (b.classList.contains('share')) exportSavedWorld(id, true);
   else if (b.classList.contains('export')) exportSavedWorld(id);
+  else if (b.classList.contains('seed')) copySavedSeedLink(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
@@ -876,8 +901,7 @@ function addDiscoveryCopyButton(label, getPosition) {
   fieldBody.append(button);
   button.onclick = async () => {
     if (!game.world || !Number.isSafeInteger(game.world.seed)) return;
-    const link = new URL(location.pathname, location.origin);
-    link.searchParams.set('seed', String(game.world.seed));
+    const link = terrainSeedURL(game.world.seed);
     let message = link.href;
     if (getPosition) {
       const point = getPosition();
