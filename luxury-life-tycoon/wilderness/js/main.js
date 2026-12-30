@@ -544,8 +544,10 @@ async function exportSavedWorld(id, share = false) {
   }
 }
 async function exportWorldData(raw, name, share = false) {
-  const filename = String(name).replace(/[^a-z0-9 _-]/gi, '_').trim().slice(0, 70) || 'World';
-  const header = JSON.stringify({ format: 'wilderness-world', version: 1, name });
+  const exportedAt = new Date().toISOString();
+  const safeName = Array.from(String(name).normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _-]/gu, '_').trim()).slice(0, 48).join('') || 'World';
+  const filename = exportedAt.replace(/:/g, '-') + '_' + safeName;
+  const header = JSON.stringify({ format: 'wilderness-world', version: 1, name, exportedAt });
   const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
   if (share) {
     const attachment = shareableWorldFile(file, filename);
