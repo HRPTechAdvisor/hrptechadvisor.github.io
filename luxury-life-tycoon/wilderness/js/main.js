@@ -502,6 +502,15 @@ async function exportSavedWorld(id, share = false) {
     ui.toast('Could not export this world.');
   }
 }
+function availableWorldName(index, base) {
+  const used = new Set(index.map(world => String(world.name ?? 'World').trim().toLowerCase()));
+  if (base && !used.has(base.toLowerCase())) return base;
+  for (let number = base ? 2 : 1; ; number++) {
+    const name = base ? base + ' (' + number + ')' : 'World ' + number;
+    if (!used.has(name.toLowerCase())) return name;
+  }
+}
+
 function copySavedWorld(id) {
   const prefix = 'llt_wilderness_world_';
   try {
@@ -516,7 +525,7 @@ function copySavedWorld(id) {
     const copyId = 'w' + crypto.randomUUID();
     const key = prefix + copyId;
     localStorage.setItem(key, data);
-    const copy = { ...source, pinned: false, id: copyId, name: 'Copy of ' + (source.name || 'World'), date: Date.now() };
+    const copy = { ...source, pinned: false, id: copyId, name: availableWorldName(index, 'Copy of ' + (source.name || 'World')), date: Date.now() };
     if (!saveIndex([...index, copy])) {
       localStorage.removeItem(key);
       ui.toast('Could not save the expedition copy.');
@@ -553,7 +562,8 @@ async function importSavedWorld(file) {
     const index = loadIndex();
     const id = 'w' + crypto.randomUUID();
     const key = 'llt_wilderness_world_' + id;
-    const name = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
+    const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
+    const name = availableWorldName(index, requestedName);
     localStorage.setItem(key, JSON.stringify(save));
     if (!saveIndex([...index, { id, name, seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 }])) {
       localStorage.removeItem(key);
@@ -773,7 +783,11 @@ function startGame(cont, id) {
   const seedStr = $('mSeed').value.trim();
   let seed = save ? save.seed : (seedStr ? (/^-?\d+$/.test(seedStr) ? parseInt(seedStr, 10) : [...seedStr].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7)) : Math.floor(Math.random() * 1e9));
   if (save) { settings.mode = save.mode==='c'?'c':'s'; settings.diff = [0,1,2].includes(save.diff)?save.diff:1; currentId = id; basePlayed = save.played || 0; const m = loadIndex().find((w) => w.id === id); currentName = m ? m.name : 'World'; }
-  else { basePlayed = 0; currentId = 'w' + Date.now().toString(36); const n = loadIndex().length + 1; currentName = seedStr ? 'Seed ' + seedStr.slice(0, 18) : 'World ' + n; }
+  else {
+    basePlayed = 0;
+    currentId = 'w' + Date.now().toString(36);
+    currentName = availableWorldName(loadIndex(), seedStr ? 'Seed ' + seedStr.slice(0, 18) : '');
+  }
   game.difficulty = [0, 1, 1.5][settings.diff];
   if (touchMode) { try { document.documentElement.requestFullscreen && Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
   $('menu').style.display = 'none'; $('loading').style.display = 'flex'; game.state = 'loading'; disposeMenuWorld(); camera.fov = settings.fov; camera.updateProjectionMatrix();
