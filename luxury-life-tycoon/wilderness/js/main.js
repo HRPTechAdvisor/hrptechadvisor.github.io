@@ -345,6 +345,24 @@ function loadIndex() {
   } catch (e) {}
   return a.filter(w => localStorage.getItem('llt_wilderness_world_' + w.id));
 }
+function deleteSavedWorld(id) {
+  const original = loadIndex().find(world => world.id === id);
+  if (!original || original.pinned === true) {
+    renderWorlds();
+    return;
+  }
+  if (!confirm('Permanently delete “' + (original.name || 'World') + '”?')) return;
+  const index = loadIndex();
+  const current = index.find(world => world.id === id);
+  if (!current || current.pinned === true || current.name !== original.name) {
+    renderWorlds();
+    ui.toast('Saved worlds changed. Review the list before deleting.');
+    return;
+  }
+  localStorage.removeItem('llt_wilderness_world_' + id);
+  saveIndex(index.filter(world => world.id !== id));
+  renderWorlds();
+}
 function toggleWorldPin(id) {
   const index = loadIndex();
   const entry = index.find(world => world.id === id);
@@ -482,6 +500,11 @@ function renderWorldMatches() {
       button.dataset.id = world.id;
       button.textContent = action === 'del' ? '×' : label;
       button.setAttribute('aria-label', label + ' ' + name);
+      if (action === 'del' && world.pinned === true) {
+        button.disabled = true;
+        button.title = 'Unpin this world to delete it';
+        button.setAttribute('aria-label', button.title);
+      }
       row.append(button);
     }
     return row;
@@ -494,7 +517,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('pin')) toggleWorldPin(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
-  else if (b.classList.contains('del') && confirm('Delete this world permanently?')) { localStorage.removeItem('llt_wilderness_world_' + id); saveIndex(loadIndex().filter((w) => w.id !== id)); renderWorlds(); }
+  else if (b.classList.contains('del')) deleteSavedWorld(id);
 });
 renderWorlds();
 $('bNew').onclick = () => { sound.init(); startGame(false); };
