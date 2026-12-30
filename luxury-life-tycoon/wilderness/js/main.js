@@ -387,7 +387,7 @@ function copySavedWorld(id) {
       ui.toast('Could not save the expedition copy.');
       return;
     }
-    renderWorlds();
+    renderWorlds(copyId);
   } catch {
     ui.toast('Could not copy the expedition. Check browser storage.');
   }
@@ -401,11 +401,21 @@ $('worldlist').before(worldSearch);
 let listedWorlds = [];
 worldSearch.addEventListener('input', renderWorldMatches);
 
-function renderWorlds() {
+function renderWorlds(preferredId) {
+  const list = $('worldlist');
+  const previous = document.activeElement;
+  const hadFocus = list.contains(previous) && previous.matches('button.wb');
+  const rowIndex = hadFocus ? Array.from(list.children).indexOf(previous.closest('.wrow')) : -1;
   listedWorlds = loadIndex().sort((a, b) => b.date - a.date);
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
   renderWorldMatches();
+  if (!hadFocus) return;
+  const playButtons = Array.from(list.querySelectorAll('button.play'));
+  const selected = playButtons.find(button => button.dataset.id === (preferredId || previous.dataset.id));
+  const nearby = playButtons[Math.min(rowIndex, playButtons.length - 1)];
+  const fallback = worldSearch.hidden ? $('bNew') : worldSearch;
+  (selected || nearby || fallback).focus();
 }
 function renderWorldMatches() {
   const el = $('worldlist');
