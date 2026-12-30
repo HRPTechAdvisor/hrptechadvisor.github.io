@@ -611,12 +611,45 @@ function compareWorlds(a, b) {
 let listedWorlds = [];
 worldSearch.addEventListener('input', renderWorldMatches);
 
+function latestWorldForSeed(worlds, seed) {
+  if (!Number.isSafeInteger(seed)) return null;
+  const recent = [...worlds].sort((a, b) => (b.date || 0) - (a.date || 0));
+  for (const world of recent) {
+    try {
+      const save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + world.id));
+      if (isWorldSave(save) && save.seed === seed) return world;
+    } catch {
+      // An unreadable slot does not prevent resuming another copy.
+    }
+  }
+  return null;
+}
+const linkedSeedText = new URLSearchParams(location.search).get('seed');
+const linkedSeed = /^-?\d+$/.test(linkedSeedText) ? Number(linkedSeedText) : NaN;
+const resumeLinked = document.createElement('button');
+resumeLinked.type = 'button';
+resumeLinked.className = 'btn';
+resumeLinked.style.display = 'none';
+$('bNew').before(resumeLinked);
+function updateLinkedResume() {
+  const match = latestWorldForSeed(listedWorlds, linkedSeed);
+  resumeLinked.style.display = match ? '' : 'none';
+  if (match) {
+    resumeLinked.textContent = 'Resume ' + (match.name || 'World') + ' (shared seed)';
+    resumeLinked.onclick = () => {
+      if (!latestWorldForSeed([match], linkedSeed)) { renderWorlds(); return; }
+      sound.init();
+      startGame(true, match.id);
+    };
+  }
+}
 function renderWorlds(preferredId) {
   const list = $('worldlist');
   const previous = document.activeElement;
   const hadFocus = list.contains(previous) && previous.matches('button.wb');
   const rowIndex = hadFocus ? Array.from(list.children).indexOf(previous.closest('.wrow')) : -1;
   listedWorlds = loadIndex();
+  updateLinkedResume();
   worldSort.hidden = listedWorlds.length < 2;
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
