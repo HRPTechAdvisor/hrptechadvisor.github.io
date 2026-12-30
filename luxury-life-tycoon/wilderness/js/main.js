@@ -608,12 +608,24 @@ function copySavedWorld(id) {
   }
 }
 async function importSavedWorld(file) {
-  if (!file) return;
+  if (!file || importButton.disabled) return;
+  importButton.disabled = true;
+  importStatus.textContent = 'Reading backup…';
+  let failure = 'Could not read the file. Choose a readable Wilderness backup.';
   try {
-    if (file.size > 12 * 1024 * 1024) throw Error();
-    const backup = JSON.parse(await file.text());
+    if (!file.size || file.size > 12 * 1024 * 1024) {
+      failure = file.size ? 'This backup exceeds the 12 MiB import limit.' : 'This file is empty. Choose another backup.';
+      throw Error();
+    }
+    const contents = await file.text();
+    failure = 'Invalid backup data. Choose an intact Wilderness world export.';
+    const backup = JSON.parse(contents);
     const save = backup?.save;
-    if (backup?.format !== 'wilderness-world' || backup.version !== 1 || !isWorldSave(save)) throw Error();
+    if (backup?.format === 'wilderness-world' && backup.version !== 1) {
+      failure = 'Unsupported backup version. This game reads version 1.';
+      throw Error();
+    }
+    if (backup?.format !== 'wilderness-world' || !isWorldSave(save)) throw Error();
     const p = save.player;
     const numeric = ['x','y','z','yaw','pitch','health','hunger','sat','sel'];
     const point = v => v && ['x','y','z'].every(k => Number.isFinite(v[k]) && Math.abs(v[k]) < 100000000);
@@ -630,6 +642,7 @@ async function importSavedWorld(file) {
       !/^[a-z]+$/i.test(k) || k === 'constructor' || !(Number.isFinite(v) || typeof v === 'boolean'))) throw Error();
     if (save.adv && (!Array.isArray(save.adv) || !save.adv.every(v => typeof v === 'string'))) throw Error();
     if (save.played != null && !Number.isFinite(save.played)) throw Error();
+    failure = 'Browser storage could not save this world. Keep the backup and retry in a browser with available storage.';
     const index = loadIndex();
     const id = 'w' + crypto.randomUUID();
     const key = 'llt_wilderness_world_' + id;
@@ -643,9 +656,12 @@ async function importSavedWorld(file) {
     worldSearch.value = '';
     worldModeFilter.value = 'all';
     renderWorlds(id);
-    ui.toast('Imported ' + name);
+    importStatus.textContent = 'Imported ' + name;
+    ui.toast(importStatus.textContent);
   } catch {
-    ui.toast('Import failed. Check the backup file and available browser storage.');
+    importStatus.textContent = failure;
+  } finally {
+    importButton.disabled = false;
   }
 }
 const worldSearch = document.createElement('input');
@@ -661,7 +677,9 @@ const backupPicker = document.createElement('input');
 backupPicker.type = 'file';
 backupPicker.accept = '.json,.txt,application/json,text/plain';
 backupPicker.hidden = true;
-worldSearch.before(importButton, backupPicker);
+const importStatus = document.createElement('div');
+importStatus.setAttribute('role', 'status');
+worldSearch.before(importButton, backupPicker, importStatus);
 importButton.onclick = () => backupPicker.click();
 backupPicker.onchange = () => {
   const file = backupPicker.files[0];
