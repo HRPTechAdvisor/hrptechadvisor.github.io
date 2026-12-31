@@ -751,9 +751,6 @@ async function readBackupText(file) {
 }
 
 async function importSavedWorld(file) {
-  if (!file || importButton.disabled) return;
-  importButton.disabled = true;
-  importStatus.textContent = 'Reading backup…';
   let failure = 'Could not read the file. Choose a readable Wilderness backup.';
   try {
     if (!file.size || file.size > MAX_BACKUP_BYTES) {
@@ -805,13 +802,33 @@ async function importSavedWorld(file) {
       localStorage.removeItem(key);
       throw Error();
     }
-    worldSearch.value = '';
-    worldModeFilter.value = 'all';
-    renderWorlds(id);
-    importStatus.textContent = 'Imported ' + name;
-    ui.toast(importStatus.textContent);
+    return { id, name };
   } catch {
-    importStatus.textContent = failure;
+    return { error: failure };
+  }
+}
+
+async function importSavedWorlds(files) {
+  if (!files.length || importButton.disabled) return;
+  importButton.disabled = true;
+  const errors = [];
+  let lastImported;
+  try {
+    for (const [index, file] of files.entries()) {
+      importStatus.textContent = 'Reading backup ' + (index + 1) + ' of ' + files.length + '…';
+      const result = await importSavedWorld(file);
+      if (result.error) errors.push(file.name + ' — ' + result.error);
+      else lastImported = result;
+    }
+    if (lastImported) {
+      worldSearch.value = '';
+      worldModeFilter.value = 'all';
+      renderWorlds(lastImported.id);
+    }
+    const summary = files.length === 1 && lastImported ? 'Imported ' + lastImported.name
+      : 'Imported ' + (files.length - errors.length) + ' of ' + files.length + ' backups.';
+    importStatus.textContent = [summary, ...errors].join('\n');
+    if (lastImported) ui.toast(summary);
   } finally {
     importButton.disabled = false;
   }
@@ -824,19 +841,21 @@ worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
 const importButton = document.createElement('button');
 importButton.type = 'button';
-importButton.textContent = 'Import world';
+importButton.textContent = 'Import worlds';
 const backupPicker = document.createElement('input');
 backupPicker.type = 'file';
+backupPicker.multiple = true;
 backupPicker.accept = '.json,.txt,.gz,application/json,text/plain,application/gzip';
 backupPicker.hidden = true;
 const importStatus = document.createElement('div');
 importStatus.setAttribute('role', 'status');
+importStatus.style.whiteSpace = 'pre-line';
 worldSearch.before(importButton, backupPicker, importStatus);
 importButton.onclick = () => backupPicker.click();
 backupPicker.onchange = () => {
-  const file = backupPicker.files[0];
+  const files = Array.from(backupPicker.files);
   backupPicker.value = '';
-  importSavedWorld(file);
+  importSavedWorlds(files);
 };
 
 function strandedLegacySave() {
