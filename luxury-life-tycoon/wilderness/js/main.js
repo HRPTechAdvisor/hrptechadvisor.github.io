@@ -325,7 +325,13 @@ backupCurrent.className = $('bSave').className;
 backupCurrent.textContent = 'Download current world';
 const saveStatus = document.createElement('p');
 saveStatus.setAttribute('role', 'status');
-$('bSave').after(saveStatus, backupCurrent);
+const saveCopy = document.createElement('button');
+saveCopy.type = 'button';
+saveCopy.className = backupCurrent.className;
+saveCopy.textContent = 'Continue as a separate world';
+saveCopy.hidden = true;
+saveCopy.onclick = () => { if (saveGame(true)) ui.toast('Continuing in ' + currentName); };
+$('bSave').after(saveStatus, saveCopy, backupCurrent);
 backupCurrent.onclick = async () => {
   if (!game.world || !currentId) return;
   try {
@@ -879,25 +885,34 @@ function snapshotWorld() {
 }
 
 let lastWorldPayload = null;
-function saveGame() {
+function saveGame(asCopy = false) {
   if (!game.world || !currentId) return false;
   try {
-    const key = 'llt_wilderness_world_' + currentId;
+    const targetId = asCopy ? 'w' + crypto.randomUUID() : currentId;
+    const key = 'llt_wilderness_world_' + targetId;
     const existing = loadIndex();
     const payload = JSON.stringify(snapshotWorld());
-    if (localStorage.getItem(key) !== lastWorldPayload) {
-      const message = 'This saved world changed in another tab. Download current world from the pause menu to keep this session.';
+    if (localStorage.getItem(key) !== (asCopy ? null : lastWorldPayload)) {
+      const message = 'This saved world changed in another tab. Use the pause menu to save this session as a separate world or download it.';
       if (saveStatus.textContent !== message) ui.toast(message);
+      saveCopy.hidden = false;
       saveStatus.textContent = message;
       return false;
     }
     localStorage.setItem(key, payload);
-    lastWorldPayload = payload;
-    const previous = existing.find(w => w.id === currentId);
-    currentName = previous?.name ?? currentName;
+    if (!asCopy) lastWorldPayload = payload;
+    const previous = existing.find(w => w.id === targetId);
+    const name = asCopy ? availableWorldName(existing, 'Copy of ' + currentName) : previous?.name ?? currentName;
     const savedAt = new Date();
-    const idx = existing.filter((w) => w.id !== currentId); idx.push({ ...previous, id: currentId, name: currentName, seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
-    if (!saveIndex(idx)) throw new Error('World index write failed');
+    const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    if (!saveIndex(idx)) {
+      if (asCopy) localStorage.removeItem(key);
+      throw new Error('World index write failed');
+    }
+    currentId = targetId;
+    currentName = name;
+    lastWorldPayload = payload;
+    saveCopy.hidden = true;
     saveStatus.textContent = 'Last saved on this device at ' + savedAt.toLocaleTimeString() + '.';
     return true;
   } catch (e) {
@@ -934,6 +949,7 @@ function startGame(cont, id) {
     } catch {}
   }
   if(cont&&!isWorldSave(save)){ui.toast('World save is invalid; original data preserved');return;}
+  saveCopy.hidden = true;
   lastWorldPayload = loadedPayload;
   saveStatus.textContent = save ? 'Opened a saved world. No new save this session yet.' : 'This world has not been saved yet.';
   frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
