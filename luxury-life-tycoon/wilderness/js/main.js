@@ -1133,10 +1133,28 @@ enterPoint.onclick = () => {
     ui.toast('This landmark belongs to terrain seed ' + point.seed + '. Open its link to explore that terrain.');
     return;
   }
+  followReturnPoint(world, point);
+};
+function followReturnPoint(world, point) {
   rememberReturnPoint(world, point);
   returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
   followingShared.delete(world);
   updateLandmarkDirections();
+}
+const followSpawn = document.createElement('button');
+followSpawn.type = 'button';
+followSpawn.className = 'field-item';
+followSpawn.textContent = 'Set return point to respawn location';
+fieldBody.append(followSpawn);
+followSpawn.onclick = () => {
+  const world = game.world;
+  if (!world || orbit.active || player.dead) return;
+  const spawn = player.spawn;
+  if (!spawn || ![spawn.x, spawn.y, spawn.z].every(Number.isFinite)) {
+    ui.toast('Respawn location is unavailable.');
+    return;
+  }
+  followReturnPoint(world, { x: Math.floor(spawn.x), y: Math.floor(spawn.y), z: Math.floor(spawn.z) });
 };
 const restorePoint = document.createElement('button');
 restorePoint.type = 'button';
