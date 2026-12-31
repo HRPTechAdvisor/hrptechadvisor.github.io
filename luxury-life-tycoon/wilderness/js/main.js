@@ -1104,6 +1104,24 @@ fieldBody.prepend(landmarkPanel);
 const landmarkCue = document.createElement('span');
 landmarkCue.style.cssText = 'display:block;font-size:.85em';
 fieldToggle.append(landmarkCue);
+const compassOption = document.createElement('label');
+compassOption.className = 'opt';
+const compassLabel = document.createElement('span');
+compassLabel.textContent = 'Show landmark compass during play';
+const compassCheckbox = document.createElement('input');
+compassCheckbox.type = 'checkbox';
+compassCheckbox.checked = settings.showLandmarkCompass !== false;
+compassOption.append(compassLabel, compassCheckbox);
+$('pSens').closest('.opt').after(compassOption);
+function applyCompassVisibility() {
+  landmarkCue.style.display = compassCheckbox.checked ? 'block' : 'none';
+}
+applyCompassVisibility();
+compassCheckbox.onchange = () => {
+  settings.showLandmarkCompass = compassCheckbox.checked;
+  applyCompassVisibility();
+  saveSettings();
+};
 
 // Each loaded world owns its marker. The world save carries it across sessions.
 const returnPoints = new WeakMap();
