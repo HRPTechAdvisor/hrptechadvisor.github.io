@@ -125,7 +125,16 @@ hyperButton.id='combatBoost';document.body.append(hyperButton);
 const hyperFX=document.createElement('div');hyperFX.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:14;display:none;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 17deg,#a6e8ff55 18deg 18.5deg,transparent 19deg 30deg);mask-image:radial-gradient(transparent 25%,black 90%)';document.body.append(hyperFX);
 function activateHyper(){if(game.state!=='play'||game.paused||ui.isOpen||player.dead||hyperTime>0)return;game.enableFlight();hyperTime=1.1;ui.toast('HYPER BOOST ENGAGED');}
 hyperButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();activateHyper()});
-window.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat)activateHyper()});
+function controlOwnsKey(event) {
+  const target = event.target;
+  if (event.defaultPrevented || event.isComposing || target?.isContentEditable) return true;
+  if (target?.closest?.('input, textarea, select, [role="textbox"]')) return true;
+  return ['Space', 'Enter', 'NumpadEnter', 'Tab'].includes(event.code)
+    && Boolean(target?.closest?.('button, a[href], [role="button"]'));
+}
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyH' && !e.repeat && !controlOwnsKey(e)) activateHyper();
+});
 
 const orbit = createOrbit(game);
 sound.musicOn = !!settings.music;
@@ -208,7 +217,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('wheel', (e) => { if (!controlOn() || ui.isOpen) return; player.sel = (player.sel + (e.deltaY > 0 ? 1 : 8)) % 9; }, { passive: true });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; });
 document.addEventListener('keydown', (e) => {
-  if (e.target && e.target.tagName === 'INPUT') return;
+  if (controlOwnsKey(e)) return;
   if (game.state !== 'play') return;
   if (e.code === 'F3') { e.preventDefault(); const d = $('debug'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; return; }
   if (e.repeat && e.code !== 'KeyQ') { keys[e.code] = true; return; }
