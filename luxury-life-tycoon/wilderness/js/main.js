@@ -635,7 +635,7 @@ function shareableWorldFile(blob, filename) {
   }
   return null;
 }
-async function exportSavedWorld(id, share = false) {
+async function exportSavedWorld(id, share = false, compress = false) {
   try {
     const raw = localStorage.getItem('llt_wilderness_world_' + id);
     const save = JSON.parse(raw);
@@ -644,12 +644,12 @@ async function exportSavedWorld(id, share = false) {
       return;
     }
     const name = loadIndex().find(world => world.id === id)?.name || 'World';
-    await exportWorldData(raw, name, share);
+    await exportWorldData(raw, name, share, compress);
   } catch {
     ui.toast('Could not export this world.');
   }
 }
-async function exportWorldData(raw, name, share = false) {
+async function exportWorldData(raw, name, share = false, compress = false) {
   const exportedAt = new Date().toISOString();
   const safeName = Array.from(String(name).normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _-]/gu, '_').trim()).slice(0, 48).join('') || 'World';
   const filename = exportedAt.replace(/:/g, '-') + '_' + safeName;
@@ -668,11 +668,15 @@ async function exportWorldData(raw, name, share = false) {
     }
     return;
   }
-  const url = URL.createObjectURL(file);
+  if (file.size > MAX_BACKUP_BYTES) ui.toast('This archive exceeds the 12 MiB restore limit, even when compressed.');
+  const download = compress
+    ? await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+    : file;
+  const url = URL.createObjectURL(download);
   const link = document.createElement('a');
   try {
     link.href = url;
-    link.download = filename + '.wilderness.json';
+    link.download = filename + (compress ? '.wilderness.json.gz' : '.wilderness.json');
     document.body.append(link);
     link.click();
   } finally {
@@ -721,17 +725,48 @@ function backupTimestamp(value) {
   return Number.isFinite(date.getTime()) && date.toISOString() === value ? date : null;
 }
 
+const MAX_BACKUP_BYTES = 12 * 1024 * 1024;
+async function readBackupText(file) {
+  const signature = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  if (signature[0] !== 31 || signature[1] !== 139) return file.text();
+  if (typeof DecompressionStream !== 'function') throw new Error('Extract the gzip file before importing in this browser.');
+  const reader = file.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > MAX_BACKUP_BYTES) {
+        await reader.cancel();
+        throw new Error('Expanded backup exceeds the 12 MiB import limit.');
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function importSavedWorld(file) {
   if (!file || importButton.disabled) return;
   importButton.disabled = true;
   importStatus.textContent = 'Reading backup…';
   let failure = 'Could not read the file. Choose a readable Wilderness backup.';
   try {
-    if (!file.size || file.size > 12 * 1024 * 1024) {
+    if (!file.size || file.size > MAX_BACKUP_BYTES) {
       failure = file.size ? 'This backup exceeds the 12 MiB import limit.' : 'This file is empty. Choose another backup.';
       throw Error();
     }
-    const contents = await file.text();
+    let contents;
+    try {
+      contents = await readBackupText(file);
+    } catch (error) {
+      failure = error.message || failure;
+      throw error;
+    }
     failure = 'Invalid backup data. Choose an intact Wilderness world export.';
     const backup = JSON.parse(contents);
     const save = backup?.save;
@@ -792,7 +827,7 @@ importButton.type = 'button';
 importButton.textContent = 'Import world';
 const backupPicker = document.createElement('input');
 backupPicker.type = 'file';
-backupPicker.accept = '.json,.txt,application/json,text/plain';
+backupPicker.accept = '.json,.txt,.gz,application/json,text/plain,application/gzip';
 backupPicker.hidden = true;
 const importStatus = document.createElement('div');
 importStatus.setAttribute('role', 'status');
@@ -937,7 +972,8 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+      if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
       const button = document.createElement('button');
       button.type = 'button';
@@ -962,6 +998,7 @@ $('worldlist').addEventListener('click', (e) => {
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
   else if (b.classList.contains('pin')) toggleWorldPin(id);
   else if (b.classList.contains('share')) exportSavedWorld(id, true);
+  else if (b.classList.contains('gzip')) exportSavedWorld(id, false, true);
   else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('replay')) prepareSeedReplay(id);
   else if (b.classList.contains('seed')) copySavedSeedLink(id);
