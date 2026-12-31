@@ -974,7 +974,9 @@ function saveGame(asCopy = false) {
 }
 setInterval(() => { if (game.state === 'play' && !player.dead) saveGame(); }, 30000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && game.state === 'play' && !player.dead) saveGame();
+  if (document.visibilityState !== 'hidden' || game.state !== 'play' || player.dead) return;
+  if (!game.paused && !ui.isOpen) showPause(true);
+  saveGame();
 });
 window.addEventListener('beforeunload', () => { if (game.state === 'play') saveGame(); });
 
@@ -1944,7 +1946,8 @@ function frame(now) {
   if (game.state !== 'play') { return; }
   const w = game.world;
   const active = !game.paused;
-  game.time += dt; $('toasts').style.display = ui.isOpen ? 'none' : 'block';
+  if (active) game.time += dt;
+  $('toasts').style.display = ui.isOpen ? 'none' : 'block';
   if (active) {
     const open = ui.isOpen || player.dead;
     input.fwd = open ? 0 : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); input.strafe = open ? 0 : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
