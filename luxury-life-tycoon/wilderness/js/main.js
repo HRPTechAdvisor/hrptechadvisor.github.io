@@ -227,7 +227,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') { if (ui.isOpen) ui.close(); else ui.openInventory(); e.preventDefault(); return; }
   if (ui.isOpen) return;
   if (/^Digit[1-9]$/.test(e.code)) player.sel = +e.code[5] - 1;
-  if (e.code === 'KeyQ') { const s = player.held(); if (s) { const n = e.ctrlKey ? s.n : 1; const p = player, cp = Math.cos(p.pitch); game.spawnItem(s.id, n, p.x, p.eyeY - 0.3, p.z, s.d, [-Math.sin(p.yaw) * cp * 5, Math.sin(p.pitch) * 5 + 1.5, -Math.cos(p.yaw) * cp * 5]); s.n -= n; if (s.n <= 0) p.inv[p.sel] = null; ui.dirtyInv = true; } }
+  if (e.code === 'KeyQ' && settings.lockKeyboardDrops !== true) { const s = player.held(); if (s) { const n = e.ctrlKey ? s.n : 1; const p = player, cp = Math.cos(p.pitch); game.spawnItem(s.id, n, p.x, p.eyeY - 0.3, p.z, s.d, [-Math.sin(p.yaw) * cp * 5, Math.sin(p.pitch) * 5 + 1.5, -Math.cos(p.yaw) * cp * 5]); s.n -= n; if (s.n <= 0) p.inv[p.sel] = null; ui.dirtyInv = true; } }
   if (e.code === 'Space') {
     e.preventDefault(); const now = performance.now();
     if (!e.repeat && now - lastSpace < 300) game.toggleFlight();
@@ -338,6 +338,18 @@ invertMouse.type = 'checkbox';
 invertMouse.checked = settings.invertMouseY === true;
 invertOption.append('Invert vertical mouse look', invertMouse);
 $('pSens').closest('.opt').after(invertOption);
+const dropOption = document.createElement('label');
+dropOption.className = 'opt';
+const dropLock = document.createElement('input');
+dropLock.type = 'checkbox';
+dropLock.checked = settings.lockKeyboardDrops === true;
+dropOption.append('Prevent item drops with Q and Ctrl+Q', dropLock);
+invertOption.after(dropOption);
+dropLock.onchange = () => {
+  settings.lockKeyboardDrops = dropLock.checked;
+  saveSettings();
+};
+
 invertMouse.onchange = () => {
   settings.invertMouseY = invertMouse.checked;
   saveSettings();
