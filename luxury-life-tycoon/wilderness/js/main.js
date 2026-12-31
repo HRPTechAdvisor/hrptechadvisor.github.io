@@ -187,7 +187,10 @@ document.addEventListener('mousemove', (e) => {
   mouseX = e.clientX; mouseY = e.clientY; mouseIn = true;
   if (!locked() || game.paused || ui.isOpen || player.dead) return;
   const s = 0.0022 * settings.sens / 100;
-  player.yaw -= e.movementX * s; player.pitch -= e.movementY * s; player.pitch = Math.max(-1.5533, Math.min(1.5533, player.pitch));
+  player.yaw -= e.movementX * s;
+  const pitchDelta = e.movementY * s;
+  player.pitch += settings.invertMouseY === true ? pitchDelta : -pitchDelta;
+  player.pitch = Math.max(-1.5533, Math.min(1.5533, player.pitch));
 });
 document.addEventListener('mousedown', (e) => {
   if (game.state === 'play' && !game.paused && !ui.isOpen && !player.dead && !locked() && !touchMode && !(e.target && e.target.closest && e.target.closest('#pause,#screen,#death'))) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
@@ -317,6 +320,17 @@ motionRange.oninput = () => { syncMotionRange(motionRange.valueAsNumber); saveSe
 $('pFov').value = settings.fov; $('pFovV').textContent = settings.fov;
 $('pFov').oninput = (e) => { settings.fov = +e.target.value; $('pFovV').textContent = settings.fov; saveSettings(); };
 $('pVol').value = settings.vol; $('pVol').oninput = (e) => { settings.vol = +e.target.value; sound.setVolume(settings.vol / 100); saveSettings(); };
+const invertOption = document.createElement('label');
+invertOption.className = 'opt';
+const invertMouse = document.createElement('input');
+invertMouse.type = 'checkbox';
+invertMouse.checked = settings.invertMouseY === true;
+invertOption.append('Invert vertical mouse look', invertMouse);
+$('pSens').closest('.opt').after(invertOption);
+invertMouse.onchange = () => {
+  settings.invertMouseY = invertMouse.checked;
+  saveSettings();
+};
 $('pSens').value = settings.sens; $('pSens').oninput = (e) => { settings.sens = +e.target.value; saveSettings(); };
 sound.volume = settings.vol / 100;
 $('bResume').onclick = () => { showPause(false); game.requestPointer(); };
