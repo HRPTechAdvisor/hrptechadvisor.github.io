@@ -1045,13 +1045,18 @@ const input = { fwd: 0, strafe: 0, jump: false, sneak: false, sprint: false, lef
 const fieldDock=document.createElement('aside');fieldDock.id='field-dock';fieldDock.hidden=true;
 const fieldToggle=document.createElement('button');fieldToggle.textContent='Field kit';fieldToggle.setAttribute('aria-expanded','false');
 const fieldBody=document.createElement('div');fieldBody.hidden=true;fieldBody.className='field-body';
+function parseLandmarkCoordinates(text) {
+  const parts = text.trim().split(/\s*,\s*|\s+/);
+  if (parts.length !== 3 || !parts.every(part => /^-?\d+$/.test(part))) return null;
+  const [x, y, z] = parts.map(Number);
+  return [x, y, z].every(Number.isSafeInteger) ? { x, y, z } : null;
+}
 function readSharedLandmark(search) {
   const params = new URLSearchParams(search);
-  const raw = params.get('landmark') || '';
-  if (!/^-?\d+,-?\d+,-?\d+$/.test(raw) || !/^-?\d+$/.test(params.get('seed') || '')) return null;
-  const [x, y, z] = raw.split(',').map(Number);
-  const seed = Number(params.get('seed'));
-  return [seed, x, y, z].every(Number.isSafeInteger) ? { seed, x, y, z } : null;
+  const seedText = params.get('seed') || '';
+  const point = parseLandmarkCoordinates(params.get('landmark') || '');
+  const seed = Number(seedText);
+  return point && /^-?\d+$/.test(seedText) && Number.isSafeInteger(seed) ? { seed, ...point } : null;
 }
 const sharedLandmark = readSharedLandmark(location.search);
 const landmarkPanel = document.createElement('div');
@@ -1084,6 +1089,26 @@ returnButton.onclick = () => {
   updateLandmarkDirections();
 };
 const followingShared = new WeakSet();
+const enterPoint = document.createElement('button');
+enterPoint.type = 'button';
+enterPoint.className = 'field-item';
+enterPoint.textContent = 'Set return point by coordinates';
+fieldBody.append(enterPoint);
+enterPoint.onclick = () => {
+  const world = game.world;
+  if (!world || orbit.active || player.dead) return;
+  const current = returnPoints.get(world);
+  const answer = window.prompt('Set the return point for this world (X, Y, Z)', current ? [current.x, current.y, current.z].join(', ') : '');
+  if (answer === null) return;
+  const point = parseLandmarkCoordinates(answer);
+  if (!point) {
+    ui.toast('Enter three whole block coordinates, such as -12, 64, 30.');
+    return;
+  }
+  returnPoints.set(world, point);
+  followingShared.delete(world);
+  updateLandmarkDirections();
+};
 const switchTarget = document.createElement('button');
 switchTarget.type = 'button';
 switchTarget.className = 'field-item';
