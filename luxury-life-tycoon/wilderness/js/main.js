@@ -183,13 +183,15 @@ document.addEventListener('pointerlockchange', () => {
   if (!locked() && everLocked && game.state === 'play' && !ui.isOpen && !player.dead && performance.now() - (ui.lastToggle || 0) > 500) showPause(true);
 });
 function showPause(v) { game.paused = v; $('pause').style.display = v ? 'flex' : 'none'; if (v) { $('pRender').value = settings.render; $('pRenderV').textContent = settings.render; } }
+function mousePitchDelta(verticalMovement) {
+  return settings.invertMouseY === true ? verticalMovement : -verticalMovement;
+}
 document.addEventListener('mousemove', (e) => {
   mouseX = e.clientX; mouseY = e.clientY; mouseIn = true;
   if (!locked() || game.paused || ui.isOpen || player.dead) return;
   const s = 0.0022 * settings.sens / 100;
   player.yaw -= e.movementX * s;
-  const pitchDelta = e.movementY * s;
-  player.pitch += settings.invertMouseY === true ? pitchDelta : -pitchDelta;
+  player.pitch += mousePitchDelta(e.movementY * s);
   player.pitch = Math.max(-1.5533, Math.min(1.5533, player.pitch));
 });
 document.addEventListener('mousedown', (e) => {
@@ -1954,7 +1956,15 @@ function frame(now) {
     if(!open && keys.ArrowUp && !orbit.landed) game.enableFlight();
     input.jump = !open && !!(keys.Space || keys.ArrowUp); input.sneak = !open && (!!keys.KeyC || !!keys.ControlLeft || !!keys.ArrowDown); input.sprint = !open && (!!keys.ShiftLeft || !!keys.ShiftRight);
     input.left = !open && mouseL && controlOn(); input.right = !open && mouseR && controlOn(); input.rightPressed = rightPressed && !open; rightPressed = false;
-    if (!open && lockFail && !locked() && mouseIn && !game.touchMode) { const dz = (v) => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * (a - 0.12) / 0.88; }; const nx = (mouseX - innerWidth / 2) / (innerWidth / 2), ny = (mouseY - innerHeight / 2) / (innerHeight / 2); player.yaw -= dz(nx) * 3.0 * dt * settings.sens / 100; player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch - dz(ny) * 2.0 * dt * settings.sens / 100)); }
+    if (!open && lockFail && !locked() && mouseIn && !game.touchMode) {
+      const deadZone = (value) => Math.sign(value) * Math.max(0, Math.abs(value) - 0.12) / 0.88;
+      const nx = mouseX / (innerWidth / 2) - 1;
+      const ny = mouseY / (innerHeight / 2) - 1;
+      const scale = dt * settings.sens / 100;
+      player.yaw -= deadZone(nx) * 3 * scale;
+      const pitch = player.pitch + mousePitchDelta(deadZone(ny) * 2 * scale);
+      player.pitch = Math.max(-1.55, Math.min(1.55, pitch));
+    }
     if (!open && (keys.ArrowLeft || keys.ArrowRight)) { player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 2 * dt; }
     if (!open && game.touch) { const T = game.touch; input.fwd = Math.max(-1, Math.min(1, input.fwd + T.fwd)); input.strafe = Math.max(-1, Math.min(1, input.strafe + T.strafe)); input.jump = input.jump || T.jump; input.sneak = input.sneak || T.sneak; input.sprint = input.sprint || T.sprint; input.left = input.left || T.left; input.right = input.right || T.right; input.rightPressed = input.rightPressed || T.rightPressed; T.rightPressed = false; }
     if (game.force) Object.assign(input, game.force);
