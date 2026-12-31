@@ -706,6 +706,12 @@ function copySavedWorld(id) {
     ui.toast('Could not copy the expedition. Check browser storage.');
   }
 }
+function backupTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString() === value ? date : null;
+}
+
 async function importSavedWorld(file) {
   if (!file || importButton.disabled) return;
   importButton.disabled = true;
@@ -748,7 +754,10 @@ async function importSavedWorld(file) {
     const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     const name = availableWorldName(index, requestedName);
     localStorage.setItem(key, JSON.stringify(save));
-    if (!saveIndex([...index, { id, name, seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 }])) {
+    const entry = { id, name, seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 };
+    const sourceDate = backupTimestamp(backup.exportedAt);
+    if (sourceDate) entry.backupExportedAt = sourceDate.toISOString();
+    if (!saveIndex([...index, entry])) {
       localStorage.removeItem(key);
       throw Error();
     }
@@ -904,6 +913,8 @@ function renderWorldMatches() {
     const date = new Date(world.date);
     const played = world.played ? Math.floor(world.played / 3600) + 'h ' + Math.floor(world.played % 3600 / 60) + 'm played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
+    const backupDate = backupTimestamp(world.backupExportedAt);
+    if (backupDate) details.textContent += ' · Restored from backup dated ' + backupDate.toLocaleString();
     info.append(title, details);
     row.append(info);
     const manage = document.createElement('details');
