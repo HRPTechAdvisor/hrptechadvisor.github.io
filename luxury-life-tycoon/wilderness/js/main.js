@@ -879,6 +879,7 @@ function snapshotWorld() {
   return {
     seed: game.world.seed, mode: settings.mode, diff: settings.diff, tod: game.env.tod, edits, containers: ui.serialize(),
     returnPoint: returnPoints.get(game.world),
+    previousReturnPoint: previousReturnPoints.get(game.world),
     player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
     frontier: {...frontier,charge:expeditionCharge}, adv: [...game.adv], played: basePlayed + game.time,
   };
@@ -972,9 +973,10 @@ function startGame(cont, id) {
     if (c.loot) for (const l of c.loot) { const k = l.x + ',' + l.y + ',' + l.z; if (ui.containers.has(k)) continue; const slots = new Array(27).fill(null); for (const it of l.items.slice(0,27)) { let i = Math.floor(Math.random() * 27); while (slots[i]) i = (i + 1) % 27; slots[i] = { id: it.id, n: it.n }; } ui.containers.set(k, { type: 'chest', slots }); }
     if (!c.spawns) return; for (const s of c.spawns) if (game.mobs.length < 60) game.mobs.push(new Mob(game, s.kind, s.x, s.y, s.z)); };
   if (save) {
-    const point = save.returnPoint;
-    if (point && [point.x, point.y, point.z].every(Number.isSafeInteger)) {
-      returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
+    for (const [point, markers] of [[save.returnPoint, returnPoints], [save.previousReturnPoint, previousReturnPoints]]) {
+      if (point && [point.x, point.y, point.z].every(Number.isSafeInteger)) {
+        markers.set(world, { x: point.x, y: point.y, z: point.z });
+      }
     }
     for (const k in save.edits) { const a = save.edits[k], m = new Map(); if(!Array.isArray(a)||!Number.isFinite(+k))continue; for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); world.edits.set(+k, m); }
     ui.restore(save.containers); Object.assign(player, save.player); player.inv = save.player.inv; game.env.tod = Number.isFinite(save.tod)?save.tod:.05; game.adv = new Set(Array.isArray(save.adv)?save.adv:[]);
@@ -1069,6 +1071,13 @@ fieldToggle.append(landmarkCue);
 
 // Each loaded world owns its marker. The world save carries it across sessions.
 const returnPoints = new WeakMap();
+const previousReturnPoints = new WeakMap();
+function rememberReturnPoint(world, next) {
+  const point = returnPoints.get(world);
+  if (point && (point.x !== next?.x || point.y !== next?.y || point.z !== next?.z)) {
+    previousReturnPoints.set(world, point);
+  }
+}
 const returnButton = document.createElement('button');
 returnButton.type = 'button';
 returnButton.className = 'field-item';
@@ -1078,6 +1087,7 @@ returnButton.onclick = () => {
   const world = game.world;
   if (!world || orbit.active || player.dead) return;
   if (returnPoints.has(world)) {
+    rememberReturnPoint(world, null);
     returnPoints.delete(world);
     followingShared.delete(world);
   } else {
@@ -1123,7 +1133,23 @@ enterPoint.onclick = () => {
     ui.toast('This landmark belongs to terrain seed ' + point.seed + '. Open its link to explore that terrain.');
     return;
   }
+  rememberReturnPoint(world, point);
   returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
+  followingShared.delete(world);
+  updateLandmarkDirections();
+};
+const restorePoint = document.createElement('button');
+restorePoint.type = 'button';
+restorePoint.className = 'field-item';
+restorePoint.textContent = 'Restore previous return point';
+restorePoint.hidden = true;
+fieldBody.append(restorePoint);
+restorePoint.onclick = () => {
+  const world = game.world;
+  const point = previousReturnPoints.get(world);
+  if (!point || orbit.active || player.dead) return;
+  returnPoints.set(world, point);
+  previousReturnPoints.delete(world);
   followingShared.delete(world);
   updateLandmarkDirections();
 };
@@ -1152,6 +1178,7 @@ function landmarkBearing(dx, dy, dz, yaw) {
 }
 function updateLandmarkDirections() {
   const returnPoint = returnPoints.get(game.world);
+  restorePoint.hidden = !previousReturnPoints.has(game.world) || orbit.active;
   copyReturnPoint.hidden = !returnPoint;
   const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
   const target = shared && followingShared.has(game.world) ? shared : returnPoint || shared;
