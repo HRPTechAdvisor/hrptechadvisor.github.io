@@ -349,6 +349,12 @@ respawnWithMarker.type = 'button';
 respawnWithMarker.className = $('bRespawn').className;
 respawnWithMarker.textContent = 'Respawn and mark death site';
 $('bRespawn').after(respawnWithMarker);
+const copyDeathSite = addDiscoveryButton('Copy death-site directions', () => {
+  if (player.dead && pendingDeathSite?.world === game.world) return pendingDeathSite.point;
+  return null;
+}, false, respawnWithMarker.parentElement);
+copyDeathSite.className = respawnWithMarker.className;
+copyDeathSite.hidden = true;
 function captureDeathSite() {
   const coordinates = [player.x, player.y, player.z].map(Math.floor);
   pendingDeathSite = null;
@@ -357,6 +363,8 @@ function captureDeathSite() {
     pendingDeathSite = { world: game.world, point: { x, y, z } };
   }
   respawnWithMarker.hidden = !pendingDeathSite;
+  copyDeathSite.hidden = !pendingDeathSite;
+  if (pendingDeathSite) copyDeathSite.textContent = 'Copy death site · XYZ ' + coordinates.join(', ');
 }
 function finishRespawn(markSite) {
   if (!player.dead) return;
@@ -1250,12 +1258,12 @@ function updateLandmarkDirections() {
   if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
   landmarkPanel.textContent = (target === returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
 }
-function addDiscoveryButton(label, getPosition, nativeShare = false) {
+function addDiscoveryButton(label, getPosition, nativeShare = false, parent = fieldBody) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'field-item';
   button.textContent = label;
-  fieldBody.append(button);
+  parent.append(button);
   button.onclick = async () => {
     if (!game.world || !Number.isSafeInteger(game.world.seed)) return;
     const link = terrainSeedURL(game.world.seed);
