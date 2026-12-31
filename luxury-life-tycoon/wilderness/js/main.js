@@ -856,6 +856,26 @@ for (const [value, label] of [['all', 'All modes'], ['s', 'Survival'], ['c', 'Cr
 worldSort.after(worldModeFilter);
 worldModeFilter.addEventListener('change', renderWorldMatches);
 
+const playtimeSummary = document.createElement('div');
+playtimeSummary.className = 'hint';
+playtimeSummary.title = 'Each save includes its own recorded progress, including time inherited from copies or imports.';
+worldModeFilter.after(playtimeSummary);
+
+function formatPlayed(seconds) {
+  if (seconds > 0 && seconds < 60) return '<1m';
+  const minutes = Math.floor(seconds / 60);
+  return minutes >= 60 ? Math.floor(minutes / 60) + 'h ' + minutes % 60 + 'm' : minutes + 'm';
+}
+
+function updatePlaytimeSummary(worlds) {
+  const timed = worlds.filter(world => Number.isFinite(world.played) && world.played >= 0);
+  playtimeSummary.hidden = worlds.length < 2 || !timed.length;
+  if (playtimeSummary.hidden) return;
+  const total = timed.reduce((sum, world) => sum + world.played, 0);
+  playtimeSummary.textContent = formatPlayed(total) + ' across ' + timed.length + ' of ' + worlds.length +
+    ' visible saves with recorded time (includes copied progress)';
+}
+
 const compareWorldNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 function compareWorlds(a, b) {
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
@@ -938,6 +958,7 @@ function renderWorldMatches() {
     const matchesSeed = Number.isSafeInteger(world.seed) && String(world.seed) === query;
     return (mode === 'all' || mode === worldMode) && (matchesName || matchesSeed);
   }).sort(compareWorlds);
+  updatePlaytimeSummary(list);
   if (!list.length && listedWorlds.length) {
     el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
     return;
@@ -957,7 +978,7 @@ function renderWorldMatches() {
     title.textContent = name;
     const details = document.createElement('span');
     const date = new Date(world.date);
-    const played = world.played ? Math.floor(world.played / 3600) + 'h ' + Math.floor(world.played % 3600 / 60) + 'm played · ' : '';
+    const played = Number.isFinite(world.played) && world.played >= 0 ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
     const backupDate = backupTimestamp(world.backupExportedAt);
