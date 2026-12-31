@@ -105,6 +105,7 @@ const game = window.game = {
     this.shake = Math.max(this.shake || 0, Math.max(0, 1 - Math.hypot(this.player.x - x, this.player.z - z) / 25));
   },
   onPlayerDeath() {
+    captureDeathSite();
     $('deathmsg').textContent = ['You were slain.', 'That did not go well.', 'The world claimed you.', 'Ouch.'][Math.floor(Math.random() * 4)];
     setTimeout(() => { $('death').style.display = 'flex'; this.releasePointer(); }, 700);
   },
@@ -342,7 +343,34 @@ backupCurrent.onclick = async () => {
 };
 $('bSave').onclick = () => { if (saveGame()) ui.toast('World saved'); };
 $('bQuit').onclick = () => { if (saveGame()) location.reload(); };
-$('bRespawn').onclick = () => { $('death').style.display = 'none'; player.respawn(); ui.dirtyInv = true; game.requestPointer(); };
+let pendingDeathSite = null;
+const respawnWithMarker = document.createElement('button');
+respawnWithMarker.type = 'button';
+respawnWithMarker.className = $('bRespawn').className;
+respawnWithMarker.textContent = 'Respawn and mark death site';
+$('bRespawn').after(respawnWithMarker);
+function captureDeathSite() {
+  const coordinates = [player.x, player.y, player.z].map(Math.floor);
+  pendingDeathSite = null;
+  if (game.world && !orbit.active && coordinates.every(Number.isSafeInteger)) {
+    const [x, y, z] = coordinates;
+    pendingDeathSite = { world: game.world, point: { x, y, z } };
+  }
+  respawnWithMarker.hidden = !pendingDeathSite;
+}
+function finishRespawn(markSite) {
+  if (!player.dead) return;
+  if (markSite && pendingDeathSite && pendingDeathSite.world === game.world) {
+    followReturnPoint(game.world, pendingDeathSite.point);
+  }
+  pendingDeathSite = null;
+  $('death').style.display = 'none';
+  player.respawn();
+  ui.dirtyInv = true;
+  game.requestPointer();
+}
+$('bRespawn').onclick = () => finishRespawn(false);
+respawnWithMarker.onclick = () => finishRespawn(true);
 // ---- world list (multiple save slots)
 const IDX_KEY = 'vc_index_v1'; let currentId = null;
 function saveIndex(a) { try { localStorage.setItem(IDX_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
