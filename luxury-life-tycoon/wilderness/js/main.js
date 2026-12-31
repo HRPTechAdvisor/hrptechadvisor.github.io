@@ -1134,7 +1134,7 @@ function updateLandmarkDirections() {
   if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
   landmarkPanel.textContent = (target === returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
 }
-function addDiscoveryCopyButton(label, getPosition) {
+function addDiscoveryButton(label, getPosition, nativeShare = false) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'field-item';
@@ -1155,18 +1155,30 @@ function addDiscoveryCopyButton(label, getPosition) {
       link.searchParams.set('landmark', coords.join(','));
       message = 'Wilderness Expeditions · XYZ ' + coords.join(', ') + '\n' + link.href;
     }
+    if (nativeShare) {
+      try {
+        await navigator.share({ title: 'Wilderness Expeditions', text: 'XYZ ' + link.searchParams.get('landmark'), url: link.href });
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        // A browser may expose sharing but block it in an embedded game.
+      }
+    }
     try {
       await navigator.clipboard.writeText(message);
       ui.toast(getPosition ? 'Landmark directions copied' : 'Terrain seed link copied');
     } catch {
-      window.prompt(label, message);
+      window.prompt(nativeShare ? 'Copy landmark directions' : label, message);
     }
   };
   return button;
 }
-addDiscoveryCopyButton('Copy terrain seed link');
-addDiscoveryCopyButton('Copy landmark directions', () => player);
-const copyReturnPoint = addDiscoveryCopyButton('Copy return point directions', () => returnPoints.get(game.world));
+addDiscoveryButton('Copy terrain seed link');
+addDiscoveryButton('Copy landmark directions', () => player);
+if (typeof navigator.share === 'function') {
+  addDiscoveryButton('Share current landmark', () => player, true);
+}
+const copyReturnPoint = addDiscoveryButton('Copy return point directions', () => returnPoints.get(game.world));
 copyReturnPoint.hidden = true;
 let thirdPerson = LOCAL_AVATAR_ENABLED && settings.cameraPerspective === 'third';
 let blasterCooldown=0,blasterAmmo=20,reloadTime=0,fireHeld=false;
