@@ -878,12 +878,21 @@ function snapshotWorld() {
   };
 }
 
+let lastWorldPayload = null;
 function saveGame() {
   if (!game.world || !currentId) return false;
   try {
-    const data = snapshotWorld();
+    const key = 'llt_wilderness_world_' + currentId;
     const existing = loadIndex();
-    localStorage.setItem('llt_wilderness_world_' + currentId, JSON.stringify(data));
+    const payload = JSON.stringify(snapshotWorld());
+    if (localStorage.getItem(key) !== lastWorldPayload) {
+      const message = 'This saved world changed in another tab. Download current world from the pause menu to keep this session.';
+      if (saveStatus.textContent !== message) ui.toast(message);
+      saveStatus.textContent = message;
+      return false;
+    }
+    localStorage.setItem(key, payload);
+    lastWorldPayload = payload;
     const previous = existing.find(w => w.id === currentId);
     currentName = previous?.name ?? currentName;
     const savedAt = new Date();
@@ -916,8 +925,16 @@ worldNameInput.maxLength = 100;
 worldNameRow.append(worldNameLabel, worldNameInput);
 $('mSeed').closest('.opt').before(worldNameRow);
 function startGame(cont, id) {
-  let save = null; if (cont) { try { save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id)); } catch (e) {} }
+  let loadedPayload = null;
+  let save = null;
+  if (cont) {
+    try {
+      loadedPayload = localStorage.getItem('llt_wilderness_world_' + id);
+      save = JSON.parse(loadedPayload);
+    } catch {}
+  }
   if(cont&&!isWorldSave(save)){ui.toast('World save is invalid; original data preserved');return;}
+  lastWorldPayload = loadedPayload;
   saveStatus.textContent = save ? 'Opened a saved world. No new save this session yet.' : 'This world has not been saved yet.';
   frontier=Object.assign({xp:0,regions:[],kills:0,crafted:0,rest:0},save?.frontier||{});expeditionCharge=save?.frontier?.charge||0;updateExpedition();
   const seedStr = $('mSeed').value.trim();
