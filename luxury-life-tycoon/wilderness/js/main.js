@@ -380,6 +380,7 @@ backupCurrent.onclick = async () => {
 };
 $('bSave').onclick = () => { if (saveGame()) ui.toast('World saved'); };
 $('bQuit').onclick = () => { if (saveGame()) location.reload(); };
+const deathSites = new WeakMap();
 let pendingDeathSite = null;
 const respawnWithMarker = document.createElement('button');
 respawnWithMarker.type = 'button';
@@ -398,6 +399,7 @@ function captureDeathSite() {
   if (game.world && !orbit.active && coordinates.every(Number.isSafeInteger)) {
     const [x, y, z] = coordinates;
     pendingDeathSite = { world: game.world, point: { x, y, z } };
+    deathSites.set(game.world, pendingDeathSite.point);
   }
   respawnWithMarker.hidden = !pendingDeathSite;
   copyDeathSite.hidden = !pendingDeathSite;
@@ -951,6 +953,7 @@ function snapshotWorld() {
   const edits = {}; for (const [k, m] of game.world.edits) { const a = []; for (const [i, v] of m) a.push(i, v); edits[k] = a; }
   return {
     seed: game.world.seed, mode: settings.mode, diff: settings.diff, tod: game.env.tod, edits, containers: ui.serialize(),
+    lastSurfaceDeath: deathSites.get(game.world),
     returnPoint: returnPoints.get(game.world),
     previousReturnPoint: previousReturnPoints.get(game.world),
     player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, health: player.health, hunger: player.hunger, sat: player.sat, inv: player.inv, sel: player.sel, spawn: player.spawn, flying: player.flying, armor: player.armor },
@@ -1048,7 +1051,7 @@ function startGame(cont, id) {
     if (c.loot) for (const l of c.loot) { const k = l.x + ',' + l.y + ',' + l.z; if (ui.containers.has(k)) continue; const slots = new Array(27).fill(null); for (const it of l.items.slice(0,27)) { let i = Math.floor(Math.random() * 27); while (slots[i]) i = (i + 1) % 27; slots[i] = { id: it.id, n: it.n }; } ui.containers.set(k, { type: 'chest', slots }); }
     if (!c.spawns) return; for (const s of c.spawns) if (game.mobs.length < 60) game.mobs.push(new Mob(game, s.kind, s.x, s.y, s.z)); };
   if (save) {
-    for (const [point, markers] of [[save.returnPoint, returnPoints], [save.previousReturnPoint, previousReturnPoints]]) {
+    for (const [point, markers] of [[save.returnPoint, returnPoints], [save.previousReturnPoint, previousReturnPoints], [save.lastSurfaceDeath, deathSites]]) {
       if (point && [point.x, point.y, point.z].every(Number.isSafeInteger)) {
         markers.set(world, { x: point.x, y: point.y, z: point.z });
       }
@@ -1249,6 +1252,16 @@ followSpawn.onclick = () => {
   }
   followReturnPoint(world, { x: Math.floor(spawn.x), y: Math.floor(spawn.y), z: Math.floor(spawn.z) });
 };
+const followDeath = document.createElement('button');
+followDeath.type = 'button';
+followDeath.className = 'field-item';
+followDeath.textContent = 'Follow last world death site';
+followDeath.hidden = true;
+fieldBody.append(followDeath);
+followDeath.onclick = () => {
+  const point = deathSites.get(game.world);
+  if (point && !orbit.active && !player.dead) followReturnPoint(game.world, point);
+};
 const restorePoint = document.createElement('button');
 restorePoint.type = 'button';
 restorePoint.className = 'field-item';
@@ -1289,6 +1302,7 @@ function landmarkBearing(dx, dy, dz, yaw) {
 }
 function updateLandmarkDirections() {
   const returnPoint = returnPoints.get(game.world);
+  followDeath.hidden = !deathSites.has(game.world) || orbit.active || player.dead;
   restorePoint.hidden = !previousReturnPoints.has(game.world) || orbit.active;
   copyReturnPoint.hidden = !returnPoint;
   const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
