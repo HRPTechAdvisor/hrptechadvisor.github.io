@@ -1220,15 +1220,15 @@ switchTarget.onclick = () => {
   updateLandmarkDirections();
 };
 function landmarkBearing(dx, dy, dz, yaw) {
-  if (dx === 0 && dz === 0) {
-    if (dy === 0) return 'Landmark reached';
-    return 'Landmark ' + Math.abs(dy) + (dy > 0 ? ' above' : ' below');
-  }
+  const elevation = Math.abs(dy) + (dy > 0 ? ' above' : ' below');
+  if (dx === 0 && dz === 0) return dy === 0 ? 'Landmark reached' : 'Landmark ' + elevation;
   // Forward at zero yaw is −Z. Increasing yaw turns the camera left.
   const angle = Math.atan2(dx, -dz) + yaw;
   const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   const arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
-  return 'Landmark ' + arrows[sector] + ' ' + Math.round(Math.hypot(dx, dz)) + ' blocks';
+  const distance = Math.round(Math.hypot(dx, dz));
+  const bearing = 'Landmark ' + arrows[sector] + ' ' + distance + (distance === 1 ? ' block' : ' blocks');
+  return dy === 0 ? bearing : bearing + ' · ' + elevation;
 }
 function updateLandmarkDirections() {
   const returnPoint = returnPoints.get(game.world);
