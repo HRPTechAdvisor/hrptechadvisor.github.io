@@ -1089,6 +1089,20 @@ returnButton.onclick = () => {
   updateLandmarkDirections();
 };
 const followingShared = new WeakSet();
+function parsePastedLandmark(text) {
+  const coords = parseLandmarkCoordinates(text);
+  if (coords) return coords;
+  // Clipboard and native shares both include the terrain URL as a separate token.
+  const links = text.trim().split(/\s+/).filter(word => /^https?:\/\//i.test(word));
+  if (links.length !== 1) return null;
+  try {
+    const url = new URL(links[0]);
+    if (url.origin !== location.origin || url.pathname !== location.pathname) return null;
+    return readSharedLandmark(url.search);
+  } catch {
+    return null;
+  }
+}
 const enterPoint = document.createElement('button');
 enterPoint.type = 'button';
 enterPoint.className = 'field-item';
@@ -1098,14 +1112,18 @@ enterPoint.onclick = () => {
   const world = game.world;
   if (!world || orbit.active || player.dead) return;
   const current = returnPoints.get(world);
-  const answer = window.prompt('Set the return point for this world (X, Y, Z)', current ? [current.x, current.y, current.z].join(', ') : '');
+  const answer = window.prompt('Paste coordinates, a Wilderness landmark link, or a shared landmark message', current ? [current.x, current.y, current.z].join(', ') : '');
   if (answer === null) return;
-  const point = parseLandmarkCoordinates(answer);
+  const point = parsePastedLandmark(answer);
   if (!point) {
-    ui.toast('Enter three whole block coordinates, such as -12, 64, 30.');
+    ui.toast('Enter three whole block coordinates or a Wilderness landmark link.');
     return;
   }
-  returnPoints.set(world, point);
+  if (point.seed !== undefined && point.seed !== world.seed) {
+    ui.toast('This landmark belongs to terrain seed ' + point.seed + '. Open its link to explore that terrain.');
+    return;
+  }
+  returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
   followingShared.delete(world);
   updateLandmarkDirections();
 };
