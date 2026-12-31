@@ -599,18 +599,27 @@ function terrainSeedURL(seed) {
   link.searchParams.set('seed', String(seed));
   return link;
 }
-async function copySavedSeedLink(id) {
-  let save;
+function readSavedSeed(id) {
   try {
-    save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id));
+    const save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id));
+    if (Number.isSafeInteger(save?.seed)) return save.seed;
   } catch {
-    // Missing or unreadable slots cannot supply a terrain seed.
+    // The slot may have been removed or storage may be unavailable.
   }
-  if (!Number.isSafeInteger(save?.seed)) {
-    ui.toast('This world has no readable terrain seed.');
-    return;
-  }
-  const url = terrainSeedURL(save.seed).href;
+  ui.toast('This world has no readable terrain seed.');
+  return null;
+}
+function prepareSeedReplay(id) {
+  const seed = readSavedSeed(id);
+  if (seed === null) return;
+  $('mSeed').value = String(seed);
+  worldNameInput.focus();
+  ui.toast('Terrain seed ready. Choose your settings and start a new world.');
+}
+async function copySavedSeedLink(id) {
+  const seed = readSavedSeed(id);
+  if (seed === null) return;
+  const url = terrainSeedURL(seed).href;
   try {
     await navigator.clipboard.writeText(url);
     ui.toast('Terrain seed link copied');
@@ -928,7 +937,7 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if (action === 'share' && !canShareWorld) continue;
       const button = document.createElement('button');
       button.type = 'button';
@@ -954,6 +963,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('pin')) toggleWorldPin(id);
   else if (b.classList.contains('share')) exportSavedWorld(id, true);
   else if (b.classList.contains('export')) exportSavedWorld(id);
+  else if (b.classList.contains('replay')) prepareSeedReplay(id);
   else if (b.classList.contains('seed')) copySavedSeedLink(id);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
