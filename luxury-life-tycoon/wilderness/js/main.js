@@ -774,7 +774,7 @@ async function importSavedWorld(file) {
 }
 const worldSearch = document.createElement('input');
 worldSearch.type = 'search';
-worldSearch.placeholder = 'Search saved worlds';
+worldSearch.placeholder = 'Search by world name or exact seed';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
@@ -890,7 +890,9 @@ function renderWorldMatches() {
   const mode = worldModeFilter.value;
   const list = listedWorlds.filter(world => {
     const worldMode = world.mode === 'c' ? 'c' : 's';
-    return (mode === 'all' || mode === worldMode) && String(world.name ?? 'World').toLowerCase().includes(query);
+    const matchesName = String(world.name ?? 'World').toLowerCase().includes(query);
+    const matchesSeed = Number.isSafeInteger(world.seed) && String(world.seed) === query;
+    return (mode === 'all' || mode === worldMode) && (matchesName || matchesSeed);
   }).sort(compareWorlds);
   if (!list.length && listedWorlds.length) {
     el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
@@ -913,6 +915,7 @@ function renderWorldMatches() {
     const date = new Date(world.date);
     const played = world.played ? Math.floor(world.played / 3600) + 'h ' + Math.floor(world.played % 3600 / 60) + 'm played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
+    if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
     const backupDate = backupTimestamp(world.backupExportedAt);
     if (backupDate) details.textContent += ' · Restored from backup dated ' + backupDate.toLocaleString();
     info.append(title, details);
