@@ -839,6 +839,32 @@ backupPicker.onchange = () => {
   importSavedWorld(file);
 };
 
+function strandedLegacySave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw || raw === localStorage.getItem('llt_wilderness_world_legacy')) return null;
+    return isWorldSave(JSON.parse(raw)) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+const legacyBackupButton = document.createElement('button');
+legacyBackupButton.type = 'button';
+legacyBackupButton.textContent = 'Download original legacy world';
+importButton.after(legacyBackupButton);
+legacyBackupButton.onclick = async () => {
+  const raw = strandedLegacySave();
+  if (!raw) {
+    renderWorlds();
+    return;
+  }
+  try {
+    await exportWorldData(raw, 'Original legacy world');
+  } catch {
+    ui.toast('Download failed. The original legacy save is still on this device.');
+  }
+};
+
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
@@ -932,6 +958,7 @@ function renderWorlds(preferredId) {
   const hadFocus = list.contains(previous) && previous.matches('button.wb');
   const rowIndex = hadFocus ? Array.from(list.children).indexOf(previous.closest('.wrow')) : -1;
   listedWorlds = loadIndex();
+  legacyBackupButton.hidden = strandedLegacySave() === null;
   updateLinkedResume();
   worldSort.hidden = listedWorlds.length < 2;
   const hasCreative = listedWorlds.some(world => world.mode === 'c');
