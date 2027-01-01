@@ -629,12 +629,33 @@ async function shareSavedSeedLink(id, nativeShare = false) {
       // Embedded browsers may expose sharing but deny the request.
     }
   }
+  await copyWorldLink(url, 'Terrain seed link');
+}
+async function copyWorldLink(url, label) {
   try {
     await navigator.clipboard.writeText(url);
-    ui.toast('Terrain seed link copied');
+    ui.toast(label + ' copied');
   } catch {
-    window.prompt('Copy terrain seed link', url);
+    window.prompt('Copy ' + label.toLowerCase(), url);
   }
+}
+async function copySavedReturnLink(id) {
+  let save;
+  try {
+    save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + id));
+  } catch {
+    // A previously listed save may no longer be readable.
+  }
+  const point = save?.returnPoint;
+  if (!Number.isSafeInteger(save?.seed) || !point || ![point.x, point.y, point.z].every(Number.isSafeInteger)) {
+    ui.toast('This save has no readable return point.');
+    return;
+  }
+  const link = terrainSeedURL(save.seed);
+  link.searchParams.set('landmark', [point.x, point.y, point.z].join(','));
+  const name = returnPointName(point.name);
+  if (name) link.searchParams.set('place', name);
+  await copyWorldLink(link.href, 'Return point link');
 }
 function shareableWorldFile(blob, filename) {
   if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File !== 'function') return null;
@@ -1143,9 +1164,10 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
+      if (action === 'returnlink' && !world.returnName) continue;
       if (action === 'shareseed' && typeof navigator.share !== 'function') continue;
       const button = document.createElement('button');
       button.type = 'button';
@@ -1174,6 +1196,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('replay')) prepareSeedReplay(id);
   else if (b.classList.contains('seed')) shareSavedSeedLink(id);
+  else if (b.classList.contains('returnlink')) copySavedReturnLink(id);
   else if (b.classList.contains('shareseed')) shareSavedSeedLink(id, true);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
