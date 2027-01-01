@@ -1280,7 +1280,10 @@ function startGame(cont, id) {
   if (save) {
     for (const [point, markers] of [[save.returnPoint, returnPoints], [save.previousReturnPoint, previousReturnPoints], [save.lastSurfaceDeath, deathSites]]) {
       if (point && [point.x, point.y, point.z].every(Number.isSafeInteger)) {
-        markers.set(world, { x: point.x, y: point.y, z: point.z });
+        const restored = { x: point.x, y: point.y, z: point.z };
+        const name = returnPointName(point.name);
+        if (name && markers !== deathSites) restored.name = name;
+        markers.set(world, restored);
       }
     }
     for (const k in save.edits) { const a = save.edits[k], m = new Map(); if(!Array.isArray(a)||!Number.isFinite(+k))continue; for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); world.edits.set(+k, m); }
@@ -1421,6 +1424,25 @@ returnButton.onclick = () => {
   }
   updateLandmarkDirections();
 };
+function returnPointName(value) {
+  return typeof value === 'string' ? Array.from(value.trim().replace(/\s+/g, ' ')).slice(0, 32).join('') : '';
+}
+const renamePoint = document.createElement('button');
+renamePoint.type = 'button';
+renamePoint.className = 'field-item';
+renamePoint.textContent = 'Name return point';
+renamePoint.hidden = true;
+fieldBody.append(renamePoint);
+renamePoint.onclick = () => {
+  const point = returnPoints.get(game.world);
+  if (!point || orbit.active) return;
+  const answer = window.prompt('Return point name (blank to clear)', point.name || '');
+  if (answer === null) return;
+  const name = returnPointName(answer);
+  if (name) point.name = name;
+  else delete point.name;
+  updateLandmarkDirections();
+};
 const followingShared = new WeakSet();
 function parsePastedLandmark(text) {
   const coords = parseLandmarkCoordinates(text);
@@ -1460,7 +1482,10 @@ enterPoint.onclick = () => {
 };
 function followReturnPoint(world, point) {
   rememberReturnPoint(world, point);
-  returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
+  const current = returnPoints.get(world);
+  if (!current || current.x !== point.x || current.y !== point.y || current.z !== point.z) {
+    returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
+  }
   followingShared.delete(world);
   updateLandmarkDirections();
 }
@@ -1533,6 +1558,7 @@ function updateLandmarkDirections() {
   followDeath.hidden = !deathSites.has(game.world) || orbit.active || player.dead;
   restorePoint.hidden = !previousReturnPoints.has(game.world) || orbit.active;
   copyReturnPoint.hidden = !returnPoint;
+  renamePoint.hidden = !returnPoint || orbit.active;
   const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
   const target = shared && followingShared.has(game.world) ? shared : returnPoint || shared;
   switchTarget.hidden = !(shared && returnPoint) || orbit.active;
@@ -1550,12 +1576,13 @@ function updateLandmarkDirections() {
   const dx = x - Math.floor(player.x);
   const dy = y - Math.floor(player.y);
   const dz = z - Math.floor(player.z);
-  landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw, target === returnPoint ? 'Return point' : 'Shared landmark');
+  const destination = target === returnPoint ? (returnPoint.name || 'Return point') : 'Shared landmark';
+  landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw, destination);
   const steps = [];
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
   if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
   if (dy) steps.push(Math.abs(dy) + (dy > 0 ? ' up' : ' down'));
-  landmarkPanel.textContent = (target === returnPoint ? 'Return point · ' : 'Shared landmark · ') + (steps.join(', ') || 'You are here');
+  landmarkPanel.textContent = destination + ' · ' + (steps.join(', ') || 'You are here');
 }
 function addDiscoveryButton(label, getPosition, nativeShare = false, parent = fieldBody) {
   const button = document.createElement('button');
