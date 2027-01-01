@@ -1537,6 +1537,17 @@ restorePoint.onclick = () => {
   followingShared.delete(world);
   updateLandmarkDirections();
 };
+const keepShared = document.createElement('button');
+keepShared.type = 'button';
+keepShared.className = 'field-item';
+keepShared.textContent = 'Use shared landmark as return point';
+keepShared.hidden = true;
+fieldBody.append(keepShared);
+keepShared.onclick = () => {
+  const world = game.world;
+  if (!world || !sharedLandmark || world.seed !== sharedLandmark.seed || orbit.active || player.dead) return;
+  followReturnPoint(world, sharedLandmark);
+};
 const switchTarget = document.createElement('button');
 switchTarget.type = 'button';
 switchTarget.className = 'field-item';
@@ -1574,6 +1585,8 @@ function updateLandmarkDirections() {
   copyReturnPoint.hidden = !returnPoint;
   renamePoint.hidden = !returnPoint || orbit.active;
   const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
+  const alreadyMarked = shared && returnPoint && shared.x === returnPoint.x && shared.y === returnPoint.y && shared.z === returnPoint.z;
+  keepShared.hidden = !shared || orbit.active || player.dead || Boolean(alreadyMarked && (returnPoint.name || !shared.name));
   const target = shared && followingShared.has(game.world) ? shared : returnPoint || shared;
   switchTarget.hidden = !(shared && returnPoint) || orbit.active;
   if (!switchTarget.hidden) {
