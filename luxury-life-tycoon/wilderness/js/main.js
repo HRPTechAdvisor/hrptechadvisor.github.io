@@ -739,8 +739,13 @@ function copySavedWorld(id) {
     }
     const copyId = 'w' + crypto.randomUUID();
     const key = prefix + copyId;
-    localStorage.setItem(key, data);
+    const save = JSON.parse(data);
+    if (!isWorldSave(save)) {
+      ui.toast('This world could not be copied because its save data is invalid.');
+      return;
+    }
     const copy = { ...source, pinned: false, id: copyId, name: availableWorldName(index, 'Copy of ' + (source.name || 'World')), date: Date.now() };
+    localStorage.setItem(key, JSON.stringify({ ...save, worldName: copy.name, savedAt: copy.date }));
     if (!saveIndex([...index, copy])) {
       localStorage.removeItem(key);
       ui.toast('Could not save the expedition copy.');
