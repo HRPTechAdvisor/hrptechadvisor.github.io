@@ -1510,7 +1510,7 @@ function pastedBlockPosition(text) {
   const [x, y, z] = fields.slice(0, 3).map(field => Math.floor(Number(field)));
   return [x, y, z].every(Number.isSafeInteger) ? { x, y, z } : null;
 }
-function parseJourneyMapPoint(input) {
+function parseJourneyMapPoint(input, fallbackY) {
   if (!input.endsWith(']')) return null;
   const fields = new Map();
   for (const pair of input.slice(1, -1).split(',')) {
@@ -1521,6 +1521,7 @@ function parseJourneyMapPoint(input) {
     fields.set(key, match[2].trim());
   }
   if (fields.has('dim') && fields.get('dim') !== '0') return null;
+  if (!fields.has('y') && Number.isSafeInteger(fallbackY)) fields.set('y', String(fallbackY));
   const axes = ['x', 'y', 'z'].map(key => fields.get(key));
   if (!axes.every(value => /^-?\d+$/.test(value))) return null;
   const point = parseLandmarkCoordinates(axes.join(','));
@@ -1528,9 +1529,9 @@ function parseJourneyMapPoint(input) {
   if (point && name) point.name = name;
   return point;
 }
-function parsePastedLandmark(text) {
+function parsePastedLandmark(text, fallbackY) {
   const input = text.trim();
-  if (input.startsWith('[')) return parseJourneyMapPoint(input);
+  if (input.startsWith('[')) return parseJourneyMapPoint(input, fallbackY);
   const coords = pastedBlockPosition(text);
   if (coords) return coords;
   // Clipboard and native shares both include the terrain URL as a separate token.
@@ -1553,11 +1554,11 @@ enterPoint.onclick = () => {
   const world = game.world;
   if (!world || orbit.active || player.dead) return;
   const current = returnPoints.get(world);
-  const answer = window.prompt('Paste XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint with XYZ, or a Wilderness landmark link or message', current ? [current.x, current.y, current.z].join(', ') : '');
+  const answer = window.prompt('Paste XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint (XZ uses your current elevation), or a Wilderness landmark link or message', current ? [current.x, current.y, current.z].join(', ') : '');
   if (answer === null) return;
-  const point = parsePastedLandmark(answer);
+  const point = parsePastedLandmark(answer, Math.floor(player.y));
   if (!point) {
-    ui.toast('Enter absolute XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint with XYZ, or a Wilderness landmark link.');
+    ui.toast('Enter absolute XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint (XZ uses your current elevation), or a Wilderness landmark link.');
     return;
   }
   if (point.seed !== undefined && point.seed !== world.seed) {
