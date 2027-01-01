@@ -887,7 +887,7 @@ legacyBackupButton.onclick = async () => {
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['name', 'Name A–Z']]) {
+for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['size', 'Largest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
 worldSearch.after(worldSort);
@@ -922,7 +922,26 @@ function updatePlaytimeSummary(worlds) {
 }
 
 const compareWorldNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+// Entries are replaced when the world list reloads; keep measurements out of the saved index.
+const measuredWorldBytes = new WeakMap();
+function worldJsonBytes(world) {
+  if (!measuredWorldBytes.has(world)) {
+    let bytes = -1;
+    try {
+      const raw = localStorage.getItem('llt_wilderness_world_' + world.id);
+      if (raw !== null) bytes = new Blob([raw]).size;
+    } catch {
+      // Keep the world available even when its data cannot be measured.
+    }
+    measuredWorldBytes.set(world, bytes);
+  }
+  return measuredWorldBytes.get(world);
+}
 function compareWorlds(a, b) {
+  if (worldSort.value === 'size') {
+    const sizeOrder = worldJsonBytes(b) - worldJsonBytes(a);
+    if (sizeOrder) return sizeOrder;
+  }
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
   if (pinOrder) return pinOrder;
   if (worldSort.value === 'name') {
@@ -979,7 +998,7 @@ function renderWorlds(preferredId) {
   listedWorlds = loadIndex();
   legacyBackupButton.hidden = strandedLegacySave() === null;
   updateLinkedResume();
-  worldSort.hidden = listedWorlds.length < 2;
+  worldSort.hidden = listedWorlds.length === 0;
   const hasCreative = listedWorlds.some(world => world.mode === 'c');
   const hasSurvival = listedWorlds.some(world => world.mode !== 'c');
   worldModeFilter.hidden = !(hasCreative && hasSurvival);
@@ -1027,6 +1046,10 @@ function renderWorldMatches() {
     const played = Number.isFinite(world.played) && world.played >= 0 ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
+    if (worldSort.value === 'size') {
+      const bytes = worldJsonBytes(world);
+      details.textContent += bytes < 0 ? ' · Size unavailable' : ' · Save JSON: ' + bytes.toLocaleString() + ' bytes';
+    }
     const backupDate = backupTimestamp(world.backupExportedAt);
     if (backupDate) details.textContent += ' · Restored from backup dated ' + backupDate.toLocaleString();
     info.append(title, details);
