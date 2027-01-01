@@ -1516,15 +1516,16 @@ switchTarget.onclick = () => {
   else followingShared.add(world);
   updateLandmarkDirections();
 };
-function landmarkBearing(dx, dy, dz, yaw) {
+function landmarkBearing(dx, dy, dz, yaw, label = 'Landmark') {
   const elevation = Math.abs(dy) + (dy > 0 ? ' above' : ' below');
-  if (dx === 0 && dz === 0) return dy === 0 ? 'Landmark reached' : 'Landmark ' + elevation;
+  if (dx === 0 && dz === 0) return dy === 0 ? label + ' reached' : label + ' ' + elevation;
   // Forward at zero yaw is −Z. Increasing yaw turns the camera left.
-  const angle = Math.atan2(dx, -dz) + yaw;
-  const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const heading = Math.atan2(dx, -dz);
+  const sector = angle => ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
   const distance = Math.round(Math.hypot(dx, dz));
-  const bearing = 'Landmark ' + arrows[sector] + ' ' + distance + (distance === 1 ? ' block' : ' blocks');
+  const bearing = label + ' ' + arrows[sector(heading + yaw)] + ' ' + directions[sector(heading)] + ' ' + distance + (distance === 1 ? ' block' : ' blocks');
   return dy === 0 ? bearing : bearing + ' · ' + elevation;
 }
 function updateLandmarkDirections() {
@@ -1549,7 +1550,7 @@ function updateLandmarkDirections() {
   const dx = x - Math.floor(player.x);
   const dy = y - Math.floor(player.y);
   const dz = z - Math.floor(player.z);
-  landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw);
+  landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw, target === returnPoint ? 'Return point' : 'Shared landmark');
   const steps = [];
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
   if (dz) steps.push(Math.abs(dz) + (dz > 0 ? ' toward +Z' : ' toward −Z'));
