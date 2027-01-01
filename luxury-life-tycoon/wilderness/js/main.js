@@ -1021,7 +1021,25 @@ function updateLinkedResume() {
     };
   }
 }
+const refreshWorlds = document.createElement('button');
+refreshWorlds.type = 'button';
+refreshWorlds.textContent = 'Refresh worlds changed in another tab';
+refreshWorlds.hidden = true;
+worldSearch.before(refreshWorlds);
+window.addEventListener('storage', event => {
+  if (game.state !== 'menu' || event.storageArea !== localStorage) return;
+  const key = event.key;
+  if (key === null || key === IDX_KEY || key === SAVE_KEY || key.startsWith('llt_wilderness_world_')) {
+    refreshWorlds.hidden = false;
+  }
+});
+refreshWorlds.onclick = () => {
+  renderWorlds();
+  (worldSearch.hidden ? $('bNew') : worldSearch).focus();
+};
+
 function renderWorlds(preferredId) {
+  refreshWorlds.hidden = true;
   const list = $('worldlist');
   const previous = document.activeElement;
   const hadFocus = list.contains(previous) && previous.matches('button.wb');
