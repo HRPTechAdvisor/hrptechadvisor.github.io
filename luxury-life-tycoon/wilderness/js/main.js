@@ -616,10 +616,19 @@ function prepareSeedReplay(id) {
   worldNameInput.focus();
   ui.toast('Terrain seed ready. Choose your settings and start a new world.');
 }
-async function copySavedSeedLink(id) {
+async function shareSavedSeedLink(id, nativeShare = false) {
   const seed = readSavedSeed(id);
   if (seed === null) return;
   const url = terrainSeedURL(seed).href;
+  if (nativeShare) {
+    try {
+      await navigator.share({ title: 'Wilderness Expeditions', url });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      // Embedded browsers may expose sharing but deny the request.
+    }
+  }
   try {
     await navigator.clipboard.writeText(url);
     ui.toast('Terrain seed link copied');
@@ -1111,9 +1120,10 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
+      if (action === 'shareseed' && typeof navigator.share !== 'function') continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'wb ' + action;
@@ -1140,7 +1150,8 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('gzip')) exportSavedWorld(id, false, true);
   else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('replay')) prepareSeedReplay(id);
-  else if (b.classList.contains('seed')) copySavedSeedLink(id);
+  else if (b.classList.contains('seed')) shareSavedSeedLink(id);
+  else if (b.classList.contains('shareseed')) shareSavedSeedLink(id, true);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
