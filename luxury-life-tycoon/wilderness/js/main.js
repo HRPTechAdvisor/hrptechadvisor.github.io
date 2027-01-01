@@ -1494,8 +1494,24 @@ renamePoint.onclick = () => {
   updateLandmarkDirections();
 };
 const followingShared = new WeakSet();
+function pastedBlockPosition(text) {
+  const input = text.trim();
+  const teleport = /^\/execute\s+in\s+minecraft:overworld\s+run\s+tp\s+@s\s+(.+)$/i.exec(input);
+  let fields;
+  if (teleport) {
+    fields = teleport[1].trim().split(/\s+/);
+    if (fields.length !== 3 && fields.length !== 5) return null;
+  } else {
+    const labelled = /^x\s*:\s*([^,\s]+)[,\s]+y\s*:\s*([^,\s]+)[,\s]+z\s*:\s*([^,\s]+)$/i.exec(input);
+    fields = labelled ? labelled.slice(1) : input.split(/\s*,\s*|\s+/);
+    if (fields.length !== 3) return null;
+  }
+  if (!fields.every(field => /^[+-]?\d+(?:\.\d+)?$/.test(field))) return null;
+  const [x, y, z] = fields.slice(0, 3).map(field => Math.floor(Number(field)));
+  return [x, y, z].every(Number.isSafeInteger) ? { x, y, z } : null;
+}
 function parsePastedLandmark(text) {
-  const coords = parseLandmarkCoordinates(text);
+  const coords = pastedBlockPosition(text);
   if (coords) return coords;
   // Clipboard and native shares both include the terrain URL as a separate token.
   const links = text.trim().split(/\s+/).filter(word => /^https?:\/\//i.test(word));
@@ -1517,11 +1533,11 @@ enterPoint.onclick = () => {
   const world = game.world;
   if (!world || orbit.active || player.dead) return;
   const current = returnPoints.get(world);
-  const answer = window.prompt('Paste coordinates, a Wilderness landmark link, or a shared landmark message', current ? [current.x, current.y, current.z].join(', ') : '');
+  const answer = window.prompt('Paste XYZ coordinates, an Overworld F3+C position, or a Wilderness landmark link or message', current ? [current.x, current.y, current.z].join(', ') : '');
   if (answer === null) return;
   const point = parsePastedLandmark(answer);
   if (!point) {
-    ui.toast('Enter three whole block coordinates or a Wilderness landmark link.');
+    ui.toast('Enter absolute XYZ coordinates, an Overworld F3+C position, or a Wilderness landmark link.');
     return;
   }
   if (point.seed !== undefined && point.seed !== world.seed) {
