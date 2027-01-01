@@ -726,7 +726,7 @@ function availableWorldName(index, base) {
   }
 }
 
-function copySavedWorld(id) {
+function copySavedWorld(id, creativePractice = false) {
   const prefix = 'llt_wilderness_world_';
   try {
     const index = loadIndex();
@@ -744,7 +744,9 @@ function copySavedWorld(id) {
       ui.toast('This world could not be copied because its save data is invalid.');
       return;
     }
-    const copy = { ...source, pinned: false, id: copyId, name: availableWorldName(index, 'Copy of ' + (source.name || 'World')), date: Date.now() };
+    const namePrefix = creativePractice ? 'Creative practice · ' : 'Copy of ';
+    if (creativePractice) save.mode = 'c';
+    const copy = { ...source, mode: save.mode === 'c' ? 'c' : 's', pinned: false, id: copyId, name: availableWorldName(index, namePrefix + (source.name || 'World')), date: Date.now() };
     localStorage.setItem(key, JSON.stringify({ ...save, worldName: copy.name, savedAt: copy.date }));
     if (!saveIndex([...index, copy])) {
       localStorage.removeItem(key);
@@ -1185,7 +1187,8 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+      if (action === 'practice' && world.mode === 'c') continue;
       if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
       if (action === 'returnlink' && !world.returnName) continue;
@@ -1220,6 +1223,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('returnlink')) copySavedReturnLink(id);
   else if (b.classList.contains('shareseed')) shareSavedSeedLink(id, true);
   else if (b.classList.contains('copy')) copySavedWorld(id);
+  else if (b.classList.contains('practice')) copySavedWorld(id, true);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
 });
