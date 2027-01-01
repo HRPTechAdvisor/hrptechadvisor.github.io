@@ -438,7 +438,9 @@ function recoverUnlistedWorlds(index) {
       if (!isWorldSave(save)) continue;
       index.push({
         id,
-        name: 'Recovered world · ' + id,
+        name: (typeof save.worldName === 'string' && save.worldName.trim().slice(0, 100)) || 'Recovered world · ' + id,
+        date: Number.isSafeInteger(save.savedAt) && save.savedAt > 0 && save.savedAt <= 8640000000000000 ? save.savedAt : undefined,
+        returnName: returnPointName(save.returnPoint?.name),
         seed: save.seed,
         mode: save.mode === 'c' ? 'c' : 's',
         played: Number.isFinite(save.played) ? save.played : 0,
@@ -1239,7 +1241,6 @@ function saveGame(asCopy = false) {
     const targetId = asCopy ? 'w' + crypto.randomUUID() : currentId;
     const key = 'llt_wilderness_world_' + targetId;
     const existing = loadIndex();
-    const payload = JSON.stringify(snapshotWorld());
     const storedPayload = localStorage.getItem(key);
     if (storedPayload !== (asCopy ? null : lastWorldPayload)) {
       const message = 'This saved world changed in another tab. Use the pause menu to save this session as a separate world or download it.';
@@ -1251,6 +1252,7 @@ function saveGame(asCopy = false) {
     const previous = existing.find(w => w.id === targetId);
     const name = asCopy ? availableWorldName(existing, 'Copy of ' + currentName) : previous?.name ?? currentName;
     const savedAt = new Date();
+    const payload = JSON.stringify({ ...snapshotWorld(), worldName: name, savedAt: savedAt.getTime() });
     const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, returnName: returnPointName(returnPoints.get(game.world)?.name), seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     localStorage.setItem(key, payload);
     if (!saveIndex(idx)) {
