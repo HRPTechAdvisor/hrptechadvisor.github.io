@@ -1018,6 +1018,12 @@ function compareWorlds(a, b) {
 let listedWorlds = [];
 worldSearch.addEventListener('input', renderWorldMatches);
 
+const sharedLandmark = readSharedLandmark(location.search);
+function horizontalLandmarkDistance(player, point) {
+  if (!point || !Number.isFinite(player?.x) || !Number.isFinite(player?.z)) return null;
+  const blocks = Math.round(Math.hypot(point.x - Math.floor(player.x), point.z - Math.floor(player.z)));
+  return Number.isSafeInteger(blocks) ? blocks : null;
+}
 function worldsForSeed(worlds, seed) {
   if (!Number.isSafeInteger(seed)) return [];
   const matches = [];
@@ -1026,7 +1032,7 @@ function worldsForSeed(worlds, seed) {
     if (Number.isSafeInteger(world.seed) && world.seed !== seed) continue;
     try {
       const save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + world.id));
-      if (isWorldSave(save) && save.seed === seed) matches.push(world);
+      if (isWorldSave(save) && save.seed === seed) matches.push({ ...world, distance: horizontalLandmarkDistance(save.player, sharedLandmark) });
     } catch {
       // An unreadable slot does not prevent resuming another copy.
     }
@@ -1041,14 +1047,22 @@ resumeLinked.className = 'btn';
 resumeLinked.style.display = 'none';
 const linkedWorldPicker = document.createElement('select');
 linkedWorldPicker.setAttribute('aria-label', 'Saved world to resume for this seed');
-$('bNew').before(linkedWorldPicker, resumeLinked);
+const landmarkPreview = document.createElement('p');
+landmarkPreview.className = 'hint';
+landmarkPreview.hidden = !sharedLandmark;
+if (sharedLandmark) {
+  const { name, x, y, z } = sharedLandmark;
+  landmarkPreview.textContent = (name || 'Shared landmark') + ' · XYZ ' + [x, y, z].join(', ');
+}
+$('bNew').before(landmarkPreview, linkedWorldPicker, resumeLinked);
 function updateLinkedResume() {
   const matches = worldsForSeed(listedWorlds, linkedSeed);
   const previous = linkedWorldPicker.value;
   linkedWorldPicker.replaceChildren();
   for (const world of matches) {
     const mode = world.mode === 'c' ? 'Creative' : 'Survival';
-    linkedWorldPicker.add(new Option((world.name || 'World') + ' · ' + mode, world.id));
+    const distance = world.distance === null ? '' : ' · ' + world.distance + (world.distance === 1 ? ' block' : ' blocks') + ' horizontally from landmark';
+    linkedWorldPicker.add(new Option((world.name || 'World') + ' · ' + mode + distance, world.id));
   }
   if (matches.some(world => world.id === previous)) linkedWorldPicker.value = previous;
   linkedWorldPicker.hidden = matches.length < 2;
@@ -1405,7 +1419,6 @@ function readSharedLandmark(search) {
   if (name) point.name = name;
   return { seed, ...point };
 }
-const sharedLandmark = readSharedLandmark(location.search);
 const landmarkPanel = document.createElement('div');
 landmarkPanel.className = 'field-item';
 landmarkPanel.hidden = true;
