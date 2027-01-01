@@ -1240,21 +1240,26 @@ function saveGame(asCopy = false) {
     const key = 'llt_wilderness_world_' + targetId;
     const existing = loadIndex();
     const payload = JSON.stringify(snapshotWorld());
-    if (localStorage.getItem(key) !== (asCopy ? null : lastWorldPayload)) {
+    const storedPayload = localStorage.getItem(key);
+    if (storedPayload !== (asCopy ? null : lastWorldPayload)) {
       const message = 'This saved world changed in another tab. Use the pause menu to save this session as a separate world or download it.';
       if (saveStatus.textContent !== message) ui.toast(message);
       saveCopy.hidden = false;
       saveStatus.textContent = message;
       return false;
     }
-    localStorage.setItem(key, payload);
-    if (!asCopy) lastWorldPayload = payload;
     const previous = existing.find(w => w.id === targetId);
     const name = asCopy ? availableWorldName(existing, 'Copy of ' + currentName) : previous?.name ?? currentName;
     const savedAt = new Date();
     const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, returnName: returnPointName(returnPoints.get(game.world)?.name), seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    localStorage.setItem(key, payload);
     if (!saveIndex(idx)) {
-      if (asCopy) localStorage.removeItem(key);
+      if (storedPayload === null && localStorage.getItem(key) === payload) {
+        localStorage.removeItem(key);
+      } else if (!asCopy && storedPayload !== null) {
+        // The existing world is still reachable. Retry its metadata on the next save.
+        lastWorldPayload = payload;
+      }
       throw new Error('World index write failed');
     }
     currentId = targetId;
