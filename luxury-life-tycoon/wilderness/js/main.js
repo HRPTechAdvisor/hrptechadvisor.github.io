@@ -1366,7 +1366,10 @@ function readSharedLandmark(search) {
   const seedText = params.get('seed') || '';
   const point = parseLandmarkCoordinates(params.get('landmark') || '');
   const seed = Number(seedText);
-  return point && /^-?\d+$/.test(seedText) && Number.isSafeInteger(seed) ? { seed, ...point } : null;
+  if (!point || !/^-?\d+$/.test(seedText) || !Number.isSafeInteger(seed)) return null;
+  const name = returnPointName(params.get('place'));
+  if (name) point.name = name;
+  return { seed, ...point };
 }
 const sharedLandmark = readSharedLandmark(location.search);
 const landmarkPanel = document.createElement('div');
@@ -1486,6 +1489,9 @@ function followReturnPoint(world, point) {
   if (!current || current.x !== point.x || current.y !== point.y || current.z !== point.z) {
     returnPoints.set(world, { x: point.x, y: point.y, z: point.z });
   }
+  const destination = returnPoints.get(world);
+  const name = returnPointName(point.name);
+  if (name && !destination.name) destination.name = name;
   followingShared.delete(world);
   updateLandmarkDirections();
 }
@@ -1584,7 +1590,7 @@ function updateLandmarkDirections() {
   const dx = x - Math.floor(player.x);
   const dy = y - Math.floor(player.y);
   const dz = z - Math.floor(player.z);
-  const destination = target === returnPoint ? (returnPoint.name || 'Return point') : 'Shared landmark';
+  const destination = target.name || (target === returnPoint ? 'Return point' : 'Shared landmark');
   landmarkCue.textContent = landmarkBearing(dx, dy, dz, player.yaw, destination);
   const steps = [];
   if (dx) steps.push(Math.abs(dx) + (dx > 0 ? ' toward +X' : ' toward −X'));
@@ -1611,6 +1617,7 @@ function addDiscoveryButton(label, getPosition, nativeShare = false, parent = fi
         return;
       }
       link.searchParams.set('landmark', coords.join(','));
+      if (point === returnPoints.get(game.world) && point.name) link.searchParams.set('place', point.name);
       message = 'Wilderness Expeditions · XYZ ' + coords.join(', ') + '\n' + link.href;
     }
     if (nativeShare) {
