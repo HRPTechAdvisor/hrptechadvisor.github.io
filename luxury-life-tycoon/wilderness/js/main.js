@@ -1276,7 +1276,7 @@ document.addEventListener('visibilitychange', () => {
   saveGame();
 });
 window.addEventListener('beforeunload', event => {
-  if (game.state !== 'play' || saveGame()) return;
+  if (game.state !== 'play' || player.dead || saveGame()) return;
   event.preventDefault();
   event.returnValue = true;
 });
@@ -1373,6 +1373,8 @@ function startGame(cont, id) {
     ui.dirtyInv = true; game.requestPointer();
     if (!save) ui.toast(player.creative ? 'Welcome to Wilderness (Creative)' : 'Survive. Punch a tree to begin.');
     if (!save && !player.creative) ui.toast('Press E for inventory & crafting');
+    // Commit the resolved spawn before the first periodic autosave.
+    if (!save) saveGame();
   };
   requestAnimationFrame(prime);
 }
