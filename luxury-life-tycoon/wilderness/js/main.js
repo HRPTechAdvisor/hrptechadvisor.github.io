@@ -804,7 +804,7 @@ async function importSavedWorld(file) {
     const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     const name = availableWorldName(index, requestedName);
     localStorage.setItem(key, JSON.stringify(save));
-    const entry = { id, name, seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 };
+    const entry = { id, name, returnName: returnPointName(save.returnPoint?.name), seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 };
     const sourceDate = backupTimestamp(backup.exportedAt);
     if (sourceDate) entry.backupExportedAt = sourceDate.toISOString();
     if (!saveIndex([...index, entry])) {
@@ -866,7 +866,7 @@ async function importSavedWorlds(files) {
 }
 const worldSearch = document.createElement('input');
 worldSearch.type = 'search';
-worldSearch.placeholder = 'Search by world name or exact seed';
+worldSearch.placeholder = 'Search by world, return point, or exact seed';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
@@ -1059,6 +1059,15 @@ refreshWorlds.onclick = () => {
   (worldSearch.hidden ? $('bNew') : worldSearch).focus();
 };
 
+function savedReturnName(world) {
+  if (typeof world.returnName === 'string') return world.returnName;
+  try {
+    const raw = localStorage.getItem('llt_wilderness_world_' + world.id);
+    return returnPointName(JSON.parse(raw)?.returnPoint?.name);
+  } catch {
+    return '';
+  }
+}
 function renderWorlds(preferredId) {
   refreshWorlds.hidden = true;
   const list = $('worldlist');
@@ -1066,6 +1075,7 @@ function renderWorlds(preferredId) {
   const hadFocus = list.contains(previous) && previous.matches('button.wb');
   const rowIndex = hadFocus ? Array.from(list.children).indexOf(previous.closest('.wrow')) : -1;
   listedWorlds = loadIndex();
+  for (const world of listedWorlds) world.returnName = savedReturnName(world);
   legacyBackupButton.hidden = strandedLegacySave() === null;
   updateLinkedResume();
   worldSort.hidden = listedWorlds.length === 0;
@@ -1091,7 +1101,7 @@ function renderWorldMatches() {
     const worldMode = world.mode === 'c' ? 'c' : 's';
     const matchesName = String(world.name ?? 'World').toLowerCase().includes(query);
     const matchesSeed = Number.isSafeInteger(world.seed) && String(world.seed) === query;
-    return (mode === 'all' || mode === worldMode) && (matchesName || matchesSeed);
+    return (mode === 'all' || mode === worldMode) && (matchesName || matchesSeed || world.returnName.toLowerCase().includes(query));
   }).sort(compareWorlds);
   updatePlaytimeSummary(list);
   if (!list.length && listedWorlds.length) {
@@ -1120,6 +1130,7 @@ function renderWorldMatches() {
       const bytes = worldJsonBytes(world);
       details.textContent += bytes < 0 ? ' · Size unavailable' : ' · Save JSON: ' + bytes.toLocaleString() + ' bytes';
     }
+    if (world.returnName) details.textContent += ' · Return point: ' + world.returnName;
     const backupDate = backupTimestamp(world.backupExportedAt);
     if (backupDate) details.textContent += ' · Restored from backup dated ' + backupDate.toLocaleString();
     info.append(title, details);
@@ -1204,7 +1215,7 @@ function saveGame(asCopy = false) {
     const previous = existing.find(w => w.id === targetId);
     const name = asCopy ? availableWorldName(existing, 'Copy of ' + currentName) : previous?.name ?? currentName;
     const savedAt = new Date();
-    const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, returnName: returnPointName(returnPoints.get(game.world)?.name), seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     if (!saveIndex(idx)) {
       if (asCopy) localStorage.removeItem(key);
       throw new Error('World index write failed');
