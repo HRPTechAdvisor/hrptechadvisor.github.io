@@ -1186,7 +1186,11 @@ document.addEventListener('visibilitychange', () => {
   if (!game.paused && !ui.isOpen) showPause(true);
   saveGame();
 });
-window.addEventListener('beforeunload', () => { if (game.state === 'play') saveGame(); });
+window.addEventListener('beforeunload', event => {
+  if (game.state !== 'play' || saveGame()) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
 
 // ---------------------------------------------------------------- start
 let currentName = 'World', basePlayed = 0;
