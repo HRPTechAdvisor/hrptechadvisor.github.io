@@ -890,8 +890,16 @@ worldSort.setAttribute('aria-controls', 'worldlist');
 for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['size', 'Largest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
+const savedSort = settings.worldSort;
+if (Array.from(worldSort.options).some(option => option.value === savedSort)) {
+  worldSort.value = savedSort;
+}
 worldSearch.after(worldSort);
-worldSort.addEventListener('change', renderWorldMatches);
+worldSort.addEventListener('change', () => {
+  settings.worldSort = worldSort.value;
+  saveSettings();
+  renderWorldMatches();
+});
 const worldModeFilter = document.createElement('select');
 worldModeFilter.setAttribute('aria-label', 'Filter saved worlds by game mode');
 worldModeFilter.setAttribute('aria-controls', 'worldlist');
