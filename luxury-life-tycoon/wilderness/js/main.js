@@ -1510,7 +1510,27 @@ function pastedBlockPosition(text) {
   const [x, y, z] = fields.slice(0, 3).map(field => Math.floor(Number(field)));
   return [x, y, z].every(Number.isSafeInteger) ? { x, y, z } : null;
 }
+function parseJourneyMapPoint(input) {
+  if (!input.endsWith(']')) return null;
+  const fields = new Map();
+  for (const pair of input.slice(1, -1).split(',')) {
+    const match = /^(x|y|z|dim|name)\s*:\s*([^\[\]\r\n]+)$/i.exec(pair.trim());
+    if (!match) return null;
+    const key = match[1].toLowerCase();
+    if (fields.has(key)) return null;
+    fields.set(key, match[2].trim());
+  }
+  if (fields.has('dim') && fields.get('dim') !== '0') return null;
+  const axes = ['x', 'y', 'z'].map(key => fields.get(key));
+  if (!axes.every(value => /^-?\d+$/.test(value))) return null;
+  const point = parseLandmarkCoordinates(axes.join(','));
+  const name = returnPointName(fields.get('name'));
+  if (point && name) point.name = name;
+  return point;
+}
 function parsePastedLandmark(text) {
+  const input = text.trim();
+  if (input.startsWith('[')) return parseJourneyMapPoint(input);
   const coords = pastedBlockPosition(text);
   if (coords) return coords;
   // Clipboard and native shares both include the terrain URL as a separate token.
@@ -1533,11 +1553,11 @@ enterPoint.onclick = () => {
   const world = game.world;
   if (!world || orbit.active || player.dead) return;
   const current = returnPoints.get(world);
-  const answer = window.prompt('Paste XYZ coordinates, an Overworld F3+C position, or a Wilderness landmark link or message', current ? [current.x, current.y, current.z].join(', ') : '');
+  const answer = window.prompt('Paste XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint with XYZ, or a Wilderness landmark link or message', current ? [current.x, current.y, current.z].join(', ') : '');
   if (answer === null) return;
   const point = parsePastedLandmark(answer);
   if (!point) {
-    ui.toast('Enter absolute XYZ coordinates, an Overworld F3+C position, or a Wilderness landmark link.');
+    ui.toast('Enter absolute XYZ coordinates, an Overworld F3+C position or JourneyMap waypoint with XYZ, or a Wilderness landmark link.');
     return;
   }
   if (point.seed !== undefined && point.seed !== world.seed) {
