@@ -997,19 +997,20 @@ function compareWorlds(a, b) {
 let listedWorlds = [];
 worldSearch.addEventListener('input', renderWorldMatches);
 
-function latestWorldForSeed(worlds, seed) {
-  if (!Number.isSafeInteger(seed)) return null;
+function worldsForSeed(worlds, seed) {
+  if (!Number.isSafeInteger(seed)) return [];
+  const matches = [];
   const recent = [...worlds].sort((a, b) => (b.date || 0) - (a.date || 0));
   for (const world of recent) {
     if (Number.isSafeInteger(world.seed) && world.seed !== seed) continue;
     try {
       const save = JSON.parse(localStorage.getItem('llt_wilderness_world_' + world.id));
-      if (isWorldSave(save) && save.seed === seed) return world;
+      if (isWorldSave(save) && save.seed === seed) matches.push(world);
     } catch {
       // An unreadable slot does not prevent resuming another copy.
     }
   }
-  return null;
+  return matches;
 }
 const linkedSeedText = new URLSearchParams(location.search).get('seed');
 const linkedSeed = /^-?\d+$/.test(linkedSeedText) ? Number(linkedSeedText) : NaN;
@@ -1017,18 +1018,29 @@ const resumeLinked = document.createElement('button');
 resumeLinked.type = 'button';
 resumeLinked.className = 'btn';
 resumeLinked.style.display = 'none';
-$('bNew').before(resumeLinked);
+const linkedWorldPicker = document.createElement('select');
+linkedWorldPicker.setAttribute('aria-label', 'Saved world to resume for this seed');
+$('bNew').before(linkedWorldPicker, resumeLinked);
 function updateLinkedResume() {
-  const match = latestWorldForSeed(listedWorlds, linkedSeed);
-  resumeLinked.style.display = match ? '' : 'none';
-  if (match) {
-    resumeLinked.textContent = 'Resume ' + (match.name || 'World') + ' (shared seed)';
-    resumeLinked.onclick = () => {
-      if (!latestWorldForSeed([match], linkedSeed)) { renderWorlds(); return; }
-      sound.init();
-      startGame(true, match.id);
-    };
+  const matches = worldsForSeed(listedWorlds, linkedSeed);
+  const previous = linkedWorldPicker.value;
+  linkedWorldPicker.replaceChildren();
+  for (const world of matches) {
+    const mode = world.mode === 'c' ? 'Creative' : 'Survival';
+    linkedWorldPicker.add(new Option((world.name || 'World') + ' · ' + mode, world.id));
   }
+  if (matches.some(world => world.id === previous)) linkedWorldPicker.value = previous;
+  linkedWorldPicker.hidden = matches.length < 2;
+  resumeLinked.style.display = matches.length ? '' : 'none';
+  resumeLinked.textContent = matches.length === 1
+    ? 'Resume ' + (matches[0].name || 'World') + ' (shared seed)'
+    : 'Resume selected world';
+  resumeLinked.onclick = () => {
+    const chosen = matches.find(world => world.id === linkedWorldPicker.value);
+    if (!chosen || !worldsForSeed([chosen], linkedSeed).length) { renderWorlds(); return; }
+    sound.init();
+    startGame(true, chosen.id);
+  };
 }
 const refreshWorlds = document.createElement('button');
 refreshWorlds.type = 'button';
