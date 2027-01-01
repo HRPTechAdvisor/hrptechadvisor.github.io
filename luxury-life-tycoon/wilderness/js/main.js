@@ -1524,8 +1524,10 @@ restorePoint.onclick = () => {
   const world = game.world;
   const point = previousReturnPoints.get(world);
   if (!point || orbit.active || player.dead) return;
+  const current = returnPoints.get(world);
+  if (current) previousReturnPoints.set(world, current);
+  else previousReturnPoints.delete(world);
   returnPoints.set(world, point);
-  previousReturnPoints.delete(world);
   followingShared.delete(world);
   updateLandmarkDirections();
 };
@@ -1556,7 +1558,13 @@ function landmarkBearing(dx, dy, dz, yaw, label = 'Landmark') {
 function updateLandmarkDirections() {
   const returnPoint = returnPoints.get(game.world);
   followDeath.hidden = !deathSites.has(game.world) || orbit.active || player.dead;
-  restorePoint.hidden = !previousReturnPoints.has(game.world) || orbit.active;
+  const previous = previousReturnPoints.get(game.world);
+  restorePoint.hidden = !previous || orbit.active || player.dead;
+  if (!restorePoint.hidden) {
+    const destination = previous.name || [previous.x, previous.y, previous.z].join(', ');
+    const action = (returnPoint ? 'Switch return point to ' : 'Restore return point at ') + destination;
+    if (restorePoint.textContent !== action) restorePoint.textContent = action;
+  }
   copyReturnPoint.hidden = !returnPoint;
   renamePoint.hidden = !returnPoint || orbit.active;
   const shared = game.world?.seed === sharedLandmark?.seed ? sharedLandmark : null;
