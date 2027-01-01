@@ -812,13 +812,18 @@ async function importSavedWorlds(files) {
   if (!files.length || importButton.disabled) return;
   importButton.disabled = true;
   const errors = [];
+  const restored = [];
+  importResults.replaceChildren();
   let lastImported;
   try {
     for (const [index, file] of files.entries()) {
       importStatus.textContent = 'Reading backup ' + (index + 1) + ' of ' + files.length + '…';
       const result = await importSavedWorld(file);
       if (result.error) errors.push(file.name + ' — ' + result.error);
-      else lastImported = result;
+      else {
+        lastImported = result;
+        restored.push({ fileName: file.name, ...result });
+      }
     }
     if (lastImported) {
       worldSearch.value = '';
@@ -828,6 +833,23 @@ async function importSavedWorlds(files) {
     const summary = files.length === 1 && lastImported ? 'Imported ' + lastImported.name
       : 'Imported ' + (files.length - errors.length) + ' of ' + files.length + ' backups.';
     importStatus.textContent = [summary, ...errors].join('\n');
+    for (const { fileName, id, name } of restored) {
+      const locate = document.createElement('button');
+      locate.type = 'button';
+      locate.textContent = fileName + ' → Find ' + name;
+      locate.onclick = () => {
+        worldSearch.value = '';
+        worldModeFilter.value = 'all';
+        renderWorlds();
+        const play = Array.from($('worldlist').querySelectorAll('button.play')).find(button => button.dataset.id === id);
+        if (play) play.focus();
+        else {
+          locate.disabled = true;
+          importStatus.textContent = 'This restored world is no longer on this device.';
+        }
+      };
+      importResults.append(locate);
+    }
     if (lastImported) ui.toast(summary);
   } finally {
     importButton.disabled = false;
@@ -850,7 +872,8 @@ backupPicker.hidden = true;
 const importStatus = document.createElement('div');
 importStatus.setAttribute('role', 'status');
 importStatus.style.whiteSpace = 'pre-line';
-worldSearch.before(importButton, backupPicker, importStatus);
+const importResults = document.createElement('div');
+worldSearch.before(importButton, backupPicker, importStatus, importResults);
 importButton.onclick = () => backupPicker.click();
 backupPicker.onchange = () => {
   const files = Array.from(backupPicker.files);
