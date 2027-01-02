@@ -791,10 +791,20 @@ function backupTimestamp(value) {
 const MAX_BACKUP_BYTES = 12 * 1024 * 1024;
 async function readBackupText(file) {
   const signature = new Uint8Array(await file.slice(0, 2).arrayBuffer());
-  if (signature[0] !== 31 || signature[1] !== 139) return file.text();
+  if (signature[0] !== 31 || signature[1] !== 139) {
+    let encoding = 'utf-8';
+    if (signature[0] === 255 && signature[1] === 254) encoding = 'utf-16le';
+    if (signature[0] === 254 && signature[1] === 255) encoding = 'utf-16be';
+    const buffer = await file.arrayBuffer();
+    try {
+      return new TextDecoder(encoding, { fatal: true }).decode(buffer);
+    } catch {
+      throw new Error('Backup text is damaged or uses an unsupported encoding. Try the original export.');
+    }
+  }
   if (typeof DecompressionStream !== 'function') throw new Error('Extract the gzip file before importing in this browser.');
   const reader = file.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
   let bytes = 0;
   let text = '';
   try {
