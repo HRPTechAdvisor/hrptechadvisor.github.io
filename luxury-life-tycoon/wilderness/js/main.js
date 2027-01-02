@@ -567,17 +567,20 @@ function deleteSavedWorld(id) {
     renderWorlds();
     return;
   }
-  if (!confirm('Delete “' + (original.name || 'World') + '”? You can undo the latest deletion in this tab.')) return;
+  const key = 'llt_wilderness_world_' + id;
+  const raw = localStorage.getItem(key);
+  if (raw === null) { renderWorlds(); return; }
+  const undoNotice = deletedWorld
+    ? 'This replaces your undo copy of “' + (deletedWorld.entry.name || 'World') + '”.'
+    : 'You can undo the latest deletion in this tab.';
+  if (!confirm('Delete “' + (original.name || 'World') + '”? ' + undoNotice)) return;
   const index = loadIndex();
   const current = index.find(world => world.id === id);
-  if (!current || current.pinned === true || current.name !== original.name) {
+  if (!current || current.pinned === true || current.name !== original.name || localStorage.getItem(key) !== raw) {
     renderWorlds();
     ui.toast('Saved worlds changed. Review the list before deleting.');
     return;
   }
-  const key = 'llt_wilderness_world_' + id;
-  const raw = localStorage.getItem(key);
-  if (raw === null) { renderWorlds(); return; }
   localStorage.removeItem(key);
   deletedWorld = { entry: current, raw };
   try {
