@@ -554,7 +554,7 @@ undoDelete.onclick = () => {
     downloadDeleted.hidden = true;
     undoDelete.hidden = true;
     worldSearch.value = '';
-    worldModeFilter.value = 'all';
+    worldFilter.value = 'all';
     renderWorlds(id);
     ui.toast('Restored ' + name);
   } catch {
@@ -978,7 +978,7 @@ async function importSavedWorlds(files) {
     }
     if (lastImported) {
       worldSearch.value = '';
-      worldModeFilter.value = 'all';
+      worldFilter.value = 'all';
       renderWorlds(lastImported.id);
     }
     const summary = files.length === 1 && lastImported ? 'Imported ' + lastImported.name
@@ -991,7 +991,7 @@ async function importSavedWorlds(files) {
       locate.textContent = fileName + ' → Find ' + name;
       locate.onclick = () => {
         worldSearch.value = '';
-        worldModeFilter.value = 'all';
+        worldFilter.value = 'all';
         renderWorlds();
         const play = Array.from($('worldlist').querySelectorAll('button.play')).find(button => button.dataset.id === id);
         if (play) play.focus();
@@ -1109,19 +1109,19 @@ worldSort.addEventListener('change', () => {
   saveSettings();
   renderWorldMatches();
 });
-const worldModeFilter = document.createElement('select');
-worldModeFilter.setAttribute('aria-label', 'Filter saved worlds by game mode');
-worldModeFilter.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['all', 'All modes'], ['s', 'Survival'], ['c', 'Creative']]) {
-  worldModeFilter.add(new Option(label, value));
+const worldFilter = document.createElement('select');
+worldFilter.setAttribute('aria-label', 'Filter saved worlds');
+worldFilter.setAttribute('aria-controls', 'worldlist');
+for (const [value, label] of [['all', 'All worlds'], ['s', 'Survival'], ['c', 'Creative'], ['notes', 'With session notes']]) {
+  worldFilter.add(new Option(label, value));
 }
-worldSort.after(worldModeFilter);
-worldModeFilter.addEventListener('change', renderWorldMatches);
+worldSort.after(worldFilter);
+worldFilter.addEventListener('change', renderWorldMatches);
 
 const playtimeSummary = document.createElement('div');
 playtimeSummary.className = 'hint';
 playtimeSummary.title = 'Each save includes its own recorded progress, including time inherited from copies or imports.';
-worldModeFilter.after(playtimeSummary);
+worldFilter.after(playtimeSummary);
 
 function formatPlayed(seconds) {
   if (seconds > 0 && seconds < 60) return '<1m';
@@ -1302,13 +1302,15 @@ function renderWorlds(preferredId) {
   worldSort.hidden = listedWorlds.length === 0;
   const hasCreative = listedWorlds.some(world => world.mode === 'c');
   const hasSurvival = listedWorlds.some(world => world.mode !== 'c');
-  worldModeFilter.hidden = !(hasCreative && hasSurvival);
-  if (worldModeFilter.hidden) worldModeFilter.value = 'all';
+  const hasNotes = listedWorlds.some(hasSessionNote);
+  worldFilter.hidden = !(hasCreative && hasSurvival) && !hasNotes;
+  if (!hasNotes && worldFilter.value === 'notes') worldFilter.value = 'all';
+  if (worldFilter.hidden) worldFilter.value = 'all';
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
   const preferred = preferredId && listedWorlds.find(world => world.id === preferredId);
   if (preferred) {
-    if (!matchesWorldMode(preferred, worldModeFilter.value)) worldModeFilter.value = 'all';
+    if (!matchesWorldFilter(preferred, worldFilter.value)) worldFilter.value = 'all';
     if (!matchesWorldSearch(preferred, worldSearchTerms(worldSearch.value))) worldSearch.value = '';
   }
   renderWorldMatches();
@@ -1319,8 +1321,12 @@ function renderWorlds(preferredId) {
   const fallback = worldSearch.hidden ? $('bNew') : worldSearch;
   (selected || nearby || fallback).focus();
 }
-function matchesWorldMode(world, mode) {
-  return mode === 'all' || mode === (world.mode === 'c' ? 'c' : 's');
+function hasSessionNote(world) {
+  return typeof world.note === 'string' && world.note.trim().length > 0;
+}
+function matchesWorldFilter(world, filter) {
+  if (filter === 'notes') return hasSessionNote(world);
+  return filter === 'all' || filter === (world.mode === 'c' ? 'c' : 's');
 }
 function searchableWorldText(value) {
   return String(value).toLowerCase().normalize('NFD')
@@ -1340,11 +1346,11 @@ function matchesWorldSearch(world, terms) {
 function renderWorldMatches() {
   const el = $('worldlist');
   const terms = worldSearchTerms(worldSearch.value);
-  const mode = worldModeFilter.value;
-  const list = listedWorlds.filter(world => matchesWorldMode(world, mode) && matchesWorldSearch(world, terms)).sort(compareWorlds);
+  const mode = worldFilter.value;
+  const list = listedWorlds.filter(world => matchesWorldFilter(world, mode) && matchesWorldSearch(world, terms)).sort(compareWorlds);
   updatePlaytimeSummary(list);
   if (!list.length && listedWorlds.length) {
-    el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
+    el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or world filter.</div>';
     return;
   }
   if (!list.length) { el.innerHTML = '<div class="hint">No saved worlds yet. Create a new one below.</div>'; return; }
