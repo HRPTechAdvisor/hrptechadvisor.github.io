@@ -899,6 +899,7 @@ async function importSavedWorlds(files) {
       importResults.append(locate);
     }
     if (lastImported) ui.toast(summary);
+    return restored.length;
   } finally {
     importButton.disabled = false;
   }
@@ -921,7 +922,33 @@ const importStatus = document.createElement('div');
 importStatus.setAttribute('role', 'status');
 importStatus.style.whiteSpace = 'pre-line';
 const importResults = document.createElement('div');
-worldSearch.before(importButton, backupPicker, importStatus, importResults);
+const pastePanel = document.createElement('details');
+const pasteLabel = document.createElement('summary');
+pasteLabel.textContent = 'Paste a world backup';
+const backupText = document.createElement('textarea');
+backupText.setAttribute('aria-label', 'Wilderness backup JSON');
+backupText.placeholder = 'Paste the contents of a Wilderness JSON backup';
+backupText.spellcheck = false;
+const restoreText = document.createElement('button');
+restoreText.type = 'button';
+restoreText.textContent = 'Restore pasted world';
+restoreText.onclick = async () => {
+  if (importButton.disabled) return;
+  const text = backupText.value.trim();
+  if (!text) {
+    backupText.focus();
+    return;
+  }
+  const file = new File([text], 'Pasted backup.json', { type: 'application/json' });
+  if (await importSavedWorlds([file])) {
+    if (backupText.value.trim() === text) {
+      backupText.value = '';
+      pastePanel.open = false;
+    }
+  }
+};
+pastePanel.append(pasteLabel, backupText, restoreText);
+worldSearch.before(importButton, backupPicker, pastePanel, importStatus, importResults);
 importButton.onclick = () => backupPicker.click();
 backupPicker.onchange = () => {
   const files = Array.from(backupPicker.files);
