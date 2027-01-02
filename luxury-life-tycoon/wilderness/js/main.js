@@ -438,7 +438,7 @@ function recoverUnlistedWorlds(index) {
       if (!isWorldSave(save)) continue;
       index.push({
         id,
-        name: (typeof save.worldName === 'string' && save.worldName.trim().slice(0, 100)) || 'Recovered world · ' + id,
+        name: (typeof save.worldName === 'string' && save.worldName.trim()) || 'Recovered world · ' + id,
         date: Number.isSafeInteger(save.savedAt) && save.savedAt > 0 && save.savedAt <= 8640000000000000 ? save.savedAt : undefined,
         returnName: returnPointName(save.returnPoint?.name),
         seed: save.seed,
@@ -842,10 +842,10 @@ async function importSavedWorld(file) {
     const key = 'llt_wilderness_world_' + id;
     const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     const name = availableWorldName(index, requestedName);
-    localStorage.setItem(key, JSON.stringify(save));
     const entry = { id, name, returnName: returnPointName(save.returnPoint?.name), seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 };
     const sourceDate = backupTimestamp(backup.exportedAt);
     if (sourceDate) entry.backupExportedAt = sourceDate.toISOString();
+    localStorage.setItem(key, JSON.stringify({ ...save, worldName: name, savedAt: entry.date }));
     if (!saveIndex([...index, entry])) {
       localStorage.removeItem(key);
       throw Error();
