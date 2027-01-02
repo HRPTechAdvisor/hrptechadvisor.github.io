@@ -771,6 +771,7 @@ function copySavedWorld(id, targetMode, emptyInventory = false) {
       namePrefix = 'Unequipped survival · ';
     }
     const copy = { ...source, mode: save.mode === 'c' ? 'c' : 's', pinned: false, id: copyId, name: availableWorldName(index, namePrefix + (source.name || 'World')), date: Date.now() };
+    copy.addedAt = copy.date;
     localStorage.setItem(key, JSON.stringify({ ...save, worldName: copy.name, savedAt: copy.date }));
     if (!saveIndex([...index, copy])) {
       localStorage.removeItem(key);
@@ -874,6 +875,7 @@ async function importSavedWorld(file, batch) {
     const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     const name = availableWorldName(index, requestedName);
     const entry = { id, name, returnName: returnPointName(save.returnPoint?.name), seed: save.seed, date: Date.now(), mode: save.mode, played: save.played };
+    entry.addedAt = entry.date;
     const sourceDate = backupTimestamp(backup.exportedAt);
     if (sourceDate) entry.backupExportedAt = sourceDate.toISOString();
     localStorage.setItem(key, JSON.stringify({ ...save, worldName: name, savedAt: entry.date }));
@@ -1038,7 +1040,7 @@ legacyBackupButton.onclick = async () => {
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['recent', 'Recently saved'], ['oldestSave', 'Oldest save first'], ['played', 'Most played'], ['leastPlayed', 'Least played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
+for (const [value, label] of [['recent', 'Recently saved'], ['oldestSave', 'Oldest save first'], ['firstAdded', 'First added on this device'], ['played', 'Most played'], ['leastPlayed', 'Least played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
 const savedSort = settings.worldSort;
@@ -1114,6 +1116,11 @@ function compareWorlds(a, b) {
     if ((left < 0) !== (right < 0)) return left < 0 ? 1 : -1;
     const sizeOrder = worldSort.value === 'sizeAsc' ? left - right : right - left;
     if (sizeOrder) return sizeOrder;
+  }
+  if (worldSort.value === 'firstAdded') {
+    const left = Number.isFinite(a.addedAt) ? a.addedAt : Infinity;
+    const right = Number.isFinite(b.addedAt) ? b.addedAt : Infinity;
+    if (left !== right) return left < right ? -1 : 1;
   }
   if (worldSort.value === 'oldestSave') {
     const left = savedWorldTime(a);
@@ -1300,6 +1307,11 @@ function renderWorldMatches() {
     const date = new Date(savedWorldTime(world));
     const played = Number.isFinite(recordedPlaytime(world)) ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
+    if (worldSort.value === 'firstAdded') {
+      details.textContent += Number.isFinite(world.addedAt)
+        ? ' · Added ' + new Date(world.addedAt).toLocaleDateString()
+        : ' · Date added unknown';
+    }
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
     if (sortingBySize()) {
       const bytes = worldJsonBytes(world);
@@ -1398,7 +1410,7 @@ function saveGame(asCopy = false) {
     const name = asCopy ? availableWorldName(existing, 'Copy of ' + currentName) : previous?.name ?? currentName;
     const savedAt = new Date();
     const payload = JSON.stringify({ ...snapshotWorld(), worldName: name, savedAt: savedAt.getTime() });
-    const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, id: targetId, name, returnName: returnPointName(returnPoints.get(game.world)?.name), seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
+    const idx = existing.filter((w) => w.id !== targetId); idx.push({ ...previous, addedAt: previous || storedPayload !== null ? previous?.addedAt : savedAt.getTime(), id: targetId, name, returnName: returnPointName(returnPoints.get(game.world)?.name), seed: game.world.seed, date: savedAt.getTime(), mode: settings.mode, played: Math.round(basePlayed + game.time) });
     localStorage.setItem(key, payload);
     if (!saveIndex(idx)) {
       if (storedPayload === null && localStorage.getItem(key) === payload) {
