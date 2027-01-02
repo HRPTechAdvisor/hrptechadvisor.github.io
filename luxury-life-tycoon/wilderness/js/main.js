@@ -525,17 +525,24 @@ const downloadDeleted = document.createElement('button');
 downloadDeleted.type = 'button';
 downloadDeleted.textContent = 'Download deleted world';
 downloadDeleted.hidden = !deletedWorld;
-$('worldlist').before(undoDelete, downloadDeleted);
-downloadDeleted.onclick = async () => {
+const compressedDeleted = document.createElement('button');
+compressedDeleted.type = 'button';
+compressedDeleted.textContent = 'Download compressed deleted world';
+const supportsGzipBackup = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+compressedDeleted.hidden = !deletedWorld || !supportsGzipBackup;
+$('worldlist').before(undoDelete, downloadDeleted, compressedDeleted);
+downloadDeleted.onclick = () => exportDeletedWorld('download');
+compressedDeleted.onclick = () => exportDeletedWorld('gzip');
+async function exportDeletedWorld(mode) {
   if (!deletedWorld) return;
   const { entry, raw } = deletedWorld;
   try {
     if (!isWorldSave(JSON.parse(raw))) throw Error();
-    await exportWorldData(raw, entry.name || 'World');
+    await exportWorldData(raw, entry.name || 'World', mode);
   } catch {
     ui.toast('Could not export the deleted world. Its undo copy is still available.');
   }
-};
+}
 undoDelete.onclick = () => {
   if (!deletedWorld) return;
   try {
@@ -551,6 +558,7 @@ undoDelete.onclick = () => {
     }
     clearStoredUndo();
     deletedWorld = null;
+    compressedDeleted.hidden = true;
     downloadDeleted.hidden = true;
     undoDelete.hidden = true;
     worldSearch.value = '';
@@ -590,6 +598,7 @@ function deleteSavedWorld(id) {
     ui.toast('Undo is available until you reload this page. Tab storage is unavailable or full.');
   }
   undoDelete.textContent = 'Undo deletion of ' + (current.name || 'World');
+  compressedDeleted.hidden = !supportsGzipBackup;
   downloadDeleted.hidden = false;
   undoDelete.hidden = false;
   saveIndex(index.filter(world => world.id !== id));
@@ -1405,7 +1414,7 @@ function renderWorldMatches() {
       if ((action === 'survivalcopy' || action === 'emptycopy') && world.mode !== 'c') continue;
       if (action === 'practice' && world.mode === 'c') continue;
       if (action === 'copybackup' && !navigator.clipboard?.writeText) continue;
-      if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
+      if (action === 'gzip' && !supportsGzipBackup) continue;
       if (action === 'share' && !canShareWorld) continue;
       if (action === 'returnlink' && !world.returnName) continue;
       if (action === 'shareseed' && typeof navigator.share !== 'function') continue;
