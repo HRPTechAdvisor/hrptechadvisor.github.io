@@ -1038,7 +1038,7 @@ legacyBackupButton.onclick = async () => {
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
+for (const [value, label] of [['recent', 'Recently saved'], ['oldestSave', 'Oldest save first'], ['played', 'Most played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
 const savedSort = settings.worldSort;
@@ -1099,6 +1099,11 @@ function worldJsonBytes(world) {
 function sortingBySize() {
   return worldSort.value === 'size' || worldSort.value === 'sizeAsc';
 }
+function savedWorldTime(world) {
+  if (typeof world.date !== 'number' && typeof world.date !== 'string') return Infinity;
+  const time = new Date(world.date).getTime();
+  return Number.isFinite(time) ? time : Infinity;
+}
 function compareWorlds(a, b) {
   if (sortingBySize()) {
     const left = worldJsonBytes(a);
@@ -1106,6 +1111,11 @@ function compareWorlds(a, b) {
     if ((left < 0) !== (right < 0)) return left < 0 ? 1 : -1;
     const sizeOrder = worldSort.value === 'sizeAsc' ? left - right : right - left;
     if (sizeOrder) return sizeOrder;
+  }
+  if (worldSort.value === 'oldestSave') {
+    const left = savedWorldTime(a);
+    const right = savedWorldTime(b);
+    if (left !== right) return left < right ? -1 : 1;
   }
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
   if (pinOrder) return pinOrder;
@@ -1117,6 +1127,7 @@ function compareWorlds(a, b) {
     const order = (b.played || 0) - (a.played || 0);
     if (order) return order;
   }
+  if (worldSort.value === 'oldestSave') return 0;
   return (b.date || 0) - (a.date || 0);
 }
 let listedWorlds = [];
@@ -1278,7 +1289,7 @@ function renderWorldMatches() {
     const title = document.createElement('b');
     title.textContent = name;
     const details = document.createElement('span');
-    const date = new Date(world.date);
+    const date = new Date(savedWorldTime(world));
     const played = Number.isFinite(world.played) && world.played >= 0 ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
