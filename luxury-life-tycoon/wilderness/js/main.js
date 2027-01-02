@@ -726,7 +726,7 @@ function availableWorldName(index, base) {
   }
 }
 
-function copySavedWorld(id, targetMode) {
+function copySavedWorld(id, targetMode, emptyInventory = false) {
   const prefix = 'llt_wilderness_world_';
   try {
     const index = loadIndex();
@@ -748,6 +748,12 @@ function copySavedWorld(id, targetMode) {
     if (targetMode === 'c' || targetMode === 's') {
       save.mode = targetMode;
       namePrefix = targetMode === 'c' ? 'Creative practice · ' : 'Survival · ';
+    }
+    if (targetMode === 's' && emptyInventory) {
+      save.player.inv = Array(36).fill(null);
+      save.player.armor = Array(4).fill(null);
+      save.player.sel = 0;
+      namePrefix = 'Unequipped survival · ';
     }
     const copy = { ...source, mode: save.mode === 'c' ? 'c' : 's', pinned: false, id: copyId, name: availableWorldName(index, namePrefix + (source.name || 'World')), date: Date.now() };
     localStorage.setItem(key, JSON.stringify({ ...save, worldName: copy.name, savedAt: copy.date }));
@@ -1198,8 +1204,8 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
-      if (action === 'survivalcopy' && world.mode !== 'c') continue;
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy with gear'], ['emptycopy', 'Create survival copy without gear'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+      if ((action === 'survivalcopy' || action === 'emptycopy') && world.mode !== 'c') continue;
       if (action === 'practice' && world.mode === 'c') continue;
       if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
@@ -1236,6 +1242,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('shareseed')) shareSavedSeedLink(id, true);
   else if (b.classList.contains('copy')) copySavedWorld(id);
   else if (b.classList.contains('practice')) copySavedWorld(id, 'c');
+  else if (b.classList.contains('emptycopy')) copySavedWorld(id, 's', true);
   else if (b.classList.contains('survivalcopy')) copySavedWorld(id, 's');
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
