@@ -602,7 +602,8 @@ function toggleWorldPin(id) {
       return;
     }
   }
-  renderWorlds(id);
+  const leavesPinnedView = worldFilter.value === 'pinned' && entry?.pinned !== true;
+  renderWorlds(leavesPinnedView ? undefined : id);
 }
 function editWorldNote(id, fromPause = false) {
   const original = loadIndex().find(world => world.id === id);
@@ -1112,7 +1113,7 @@ worldSort.addEventListener('change', () => {
 const worldFilter = document.createElement('select');
 worldFilter.setAttribute('aria-label', 'Filter saved worlds');
 worldFilter.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['all', 'All worlds'], ['s', 'Survival'], ['c', 'Creative'], ['notes', 'With session notes']]) {
+for (const [value, label] of [['all', 'All worlds'], ['s', 'Survival'], ['c', 'Creative'], ['pinned', 'Pinned worlds'], ['notes', 'With session notes']]) {
   worldFilter.add(new Option(label, value));
 }
 worldSort.after(worldFilter);
@@ -1303,7 +1304,9 @@ function renderWorlds(preferredId) {
   const hasCreative = listedWorlds.some(world => world.mode === 'c');
   const hasSurvival = listedWorlds.some(world => world.mode !== 'c');
   const hasNotes = listedWorlds.some(hasSessionNote);
-  worldFilter.hidden = !(hasCreative && hasSurvival) && !hasNotes;
+  const hasPins = listedWorlds.some(world => world.pinned === true);
+  worldFilter.hidden = !(hasCreative && hasSurvival) && !hasNotes && !hasPins;
+  if (!hasPins && worldFilter.value === 'pinned') worldFilter.value = 'all';
   if (!hasNotes && worldFilter.value === 'notes') worldFilter.value = 'all';
   if (worldFilter.hidden) worldFilter.value = 'all';
   worldSearch.hidden = listedWorlds.length === 0;
@@ -1325,6 +1328,7 @@ function hasSessionNote(world) {
   return typeof world.note === 'string' && world.note.trim().length > 0;
 }
 function matchesWorldFilter(world, filter) {
+  if (filter === 'pinned') return world.pinned === true;
   if (filter === 'notes') return hasSessionNote(world);
   return filter === 'all' || filter === (world.mode === 'c' ? 'c' : 's');
 }
