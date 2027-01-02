@@ -191,7 +191,27 @@ document.addEventListener('pointerlockchange', () => {
   if (locked()) { everLocked = true; lockFail = false; }
   if (!locked() && everLocked && game.state === 'play' && !ui.isOpen && !player.dead && performance.now() - (ui.lastToggle || 0) > 500) showPause(true);
 });
-function showPause(v) { game.paused = v; $('pause').style.display = v ? 'flex' : 'none'; if (v) { $('pRender').value = settings.render; $('pRenderV').textContent = settings.render; } }
+function showPause(v) {
+  game.paused = v;
+  $('pause').style.display = v ? 'flex' : 'none';
+  if (v) {
+    $('pRender').value = settings.render;
+    $('pRenderV').textContent = settings.render;
+    refreshPauseNote();
+  }
+}
+function refreshPauseNote() {
+  let note = '';
+  try {
+    const index = JSON.parse(localStorage.getItem(IDX_KEY) || '[]');
+    const entry = index.find(world => world?.id === currentId);
+    if (typeof entry?.note === 'string') note = entry.note;
+  } catch {
+    // The pause controls remain usable when local storage is unavailable.
+  }
+  pauseReminder.textContent = note ? 'Next session: ' + note : '';
+  pauseReminder.hidden = !note;
+}
 function mousePitchDelta(verticalMovement) {
   return settings.invertMouseY === true ? verticalMovement : -verticalMovement;
 }
@@ -368,7 +388,10 @@ saveCopy.type = 'button';
 saveCopy.className = backupCurrent.className;
 saveCopy.textContent = 'Continue as a separate world';
 saveCopy.hidden = true;
-saveCopy.onclick = () => { if (saveGame(true)) ui.toast('Continuing in ' + currentName); };
+saveCopy.onclick = () => { if (saveGame(true)) { refreshPauseNote(); ui.toast('Continuing in ' + currentName); } };
+const pauseReminder = document.createElement('p');
+pauseReminder.hidden = true;
+pauseReminder.style.overflowWrap = 'anywhere';
 const pauseNote = document.createElement('button');
 pauseNote.type = 'button';
 pauseNote.className = backupCurrent.className;
@@ -376,7 +399,7 @@ pauseNote.textContent = 'Save world and edit session note';
 pauseNote.onclick = () => {
   if (saveGame()) editWorldNote(currentId, true);
 };
-$('bSave').after(saveStatus, saveCopy, backupCurrent, pauseNote);
+$('bSave').after(saveStatus, saveCopy, backupCurrent, pauseReminder, pauseNote);
 backupCurrent.onclick = async () => {
   if (!game.world || !currentId) return;
   try {
@@ -601,7 +624,10 @@ function editWorldNote(id, fromPause = false) {
     ui.toast('Could not save the session note.');
     return;
   }
-  if (fromPause) ui.toast(note ? 'Session note saved.' : 'Session note cleared.');
+  if (fromPause) {
+    refreshPauseNote();
+    ui.toast(note ? 'Session note saved.' : 'Session note cleared.');
+  }
   else renderWorlds(id);
 }
 function renameSavedWorld(id) {
