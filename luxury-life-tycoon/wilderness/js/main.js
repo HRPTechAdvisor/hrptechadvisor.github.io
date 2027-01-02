@@ -1129,24 +1129,32 @@ function renderWorlds(preferredId) {
   if (worldModeFilter.hidden) worldModeFilter.value = 'all';
   worldSearch.hidden = listedWorlds.length === 0;
   if (worldSearch.hidden) worldSearch.value = '';
+  const preferred = preferredId && listedWorlds.find(world => world.id === preferredId);
+  if (preferred) {
+    if (!matchesWorldMode(preferred, worldModeFilter.value)) worldModeFilter.value = 'all';
+    if (!matchesWorldSearch(preferred, worldSearch.value.trim().toLowerCase())) worldSearch.value = '';
+  }
   renderWorldMatches();
-  if (!hadFocus) return;
+  if (!hadFocus && !preferred) return;
   const playButtons = Array.from(list.querySelectorAll('button.play'));
-  const selected = playButtons.find(button => button.dataset.id === (preferredId || previous.dataset.id));
+  const selected = playButtons.find(button => button.dataset.id === (preferredId || previous?.dataset?.id));
   const nearby = playButtons[Math.min(rowIndex, playButtons.length - 1)];
   const fallback = worldSearch.hidden ? $('bNew') : worldSearch;
   (selected || nearby || fallback).focus();
+}
+function matchesWorldMode(world, mode) {
+  return mode === 'all' || mode === (world.mode === 'c' ? 'c' : 's');
+}
+function matchesWorldSearch(world, query) {
+  return String(world.name ?? 'World').toLowerCase().includes(query)
+    || (Number.isSafeInteger(world.seed) && String(world.seed) === query)
+    || world.returnName.toLowerCase().includes(query);
 }
 function renderWorldMatches() {
   const el = $('worldlist');
   const query = worldSearch.value.trim().toLowerCase();
   const mode = worldModeFilter.value;
-  const list = listedWorlds.filter(world => {
-    const worldMode = world.mode === 'c' ? 'c' : 's';
-    const matchesName = String(world.name ?? 'World').toLowerCase().includes(query);
-    const matchesSeed = Number.isSafeInteger(world.seed) && String(world.seed) === query;
-    return (mode === 'all' || mode === worldMode) && (matchesName || matchesSeed || world.returnName.toLowerCase().includes(query));
-  }).sort(compareWorlds);
+  const list = listedWorlds.filter(world => matchesWorldMode(world, mode) && matchesWorldSearch(world, query)).sort(compareWorlds);
   updatePlaytimeSummary(list);
   if (!list.length && listedWorlds.length) {
     el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
