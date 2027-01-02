@@ -443,7 +443,7 @@ function recoverUnlistedWorlds(index) {
         returnName: returnPointName(save.returnPoint?.name),
         seed: save.seed,
         mode: save.mode === 'c' ? 'c' : 's',
-        played: Number.isFinite(save.played) ? save.played : 0,
+        played: save.played,
       });
       known.add(id);
     } catch {
@@ -873,7 +873,7 @@ async function importSavedWorld(file, batch) {
     const key = 'llt_wilderness_world_' + id;
     const requestedName = typeof backup.name === 'string' && backup.name.trim() ? backup.name.trim().slice(0,100) : 'Imported world';
     const name = availableWorldName(index, requestedName);
-    const entry = { id, name, returnName: returnPointName(save.returnPoint?.name), seed: save.seed, date: Date.now(), mode: save.mode, played: save.played || 0 };
+    const entry = { id, name, returnName: returnPointName(save.returnPoint?.name), seed: save.seed, date: Date.now(), mode: save.mode, played: save.played };
     const sourceDate = backupTimestamp(backup.exportedAt);
     if (sourceDate) entry.backupExportedAt = sourceDate.toISOString();
     localStorage.setItem(key, JSON.stringify({ ...save, worldName: name, savedAt: entry.date }));
@@ -1038,7 +1038,7 @@ legacyBackupButton.onclick = async () => {
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['recent', 'Recently saved'], ['oldestSave', 'Oldest save first'], ['played', 'Most played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
+for (const [value, label] of [['recent', 'Recently saved'], ['oldestSave', 'Oldest save first'], ['played', 'Most played'], ['leastPlayed', 'Least played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
 const savedSort = settings.worldSort;
@@ -1072,7 +1072,7 @@ function formatPlayed(seconds) {
 }
 
 function updatePlaytimeSummary(worlds) {
-  const timed = worlds.filter(world => Number.isFinite(world.played) && world.played >= 0);
+  const timed = worlds.filter(world => Number.isFinite(recordedPlaytime(world)));
   playtimeSummary.hidden = worlds.length < 2 || !timed.length;
   if (playtimeSummary.hidden) return;
   const total = timed.reduce((sum, world) => sum + world.played, 0);
@@ -1104,6 +1104,9 @@ function savedWorldTime(world) {
   const time = new Date(world.date).getTime();
   return Number.isFinite(time) ? time : Infinity;
 }
+function recordedPlaytime(world) {
+  return Number.isFinite(world.played) && world.played >= 0 ? world.played : Infinity;
+}
 function compareWorlds(a, b) {
   if (sortingBySize()) {
     const left = worldJsonBytes(a);
@@ -1115,6 +1118,11 @@ function compareWorlds(a, b) {
   if (worldSort.value === 'oldestSave') {
     const left = savedWorldTime(a);
     const right = savedWorldTime(b);
+    if (left !== right) return left < right ? -1 : 1;
+  }
+  if (worldSort.value === 'leastPlayed') {
+    const left = recordedPlaytime(a);
+    const right = recordedPlaytime(b);
     if (left !== right) return left < right ? -1 : 1;
   }
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
@@ -1290,7 +1298,7 @@ function renderWorldMatches() {
     title.textContent = name;
     const details = document.createElement('span');
     const date = new Date(savedWorldTime(world));
-    const played = Number.isFinite(world.played) && world.played >= 0 ? formatPlayed(world.played) + ' played · ' : '';
+    const played = Number.isFinite(recordedPlaytime(world)) ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
     if (sortingBySize()) {
