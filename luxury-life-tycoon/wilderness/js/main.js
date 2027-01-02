@@ -1038,7 +1038,7 @@ legacyBackupButton.onclick = async () => {
 const worldSort = document.createElement('select');
 worldSort.setAttribute('aria-label', 'Sort saved worlds');
 worldSort.setAttribute('aria-controls', 'worldlist');
-for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['size', 'Largest save data'], ['name', 'Name A–Z']]) {
+for (const [value, label] of [['recent', 'Recently saved'], ['played', 'Most played'], ['size', 'Largest save data'], ['sizeAsc', 'Smallest save data'], ['name', 'Name A–Z']]) {
   worldSort.add(new Option(label, value));
 }
 const savedSort = settings.worldSort;
@@ -1096,9 +1096,15 @@ function worldJsonBytes(world) {
   }
   return measuredWorldBytes.get(world);
 }
+function sortingBySize() {
+  return worldSort.value === 'size' || worldSort.value === 'sizeAsc';
+}
 function compareWorlds(a, b) {
-  if (worldSort.value === 'size') {
-    const sizeOrder = worldJsonBytes(b) - worldJsonBytes(a);
+  if (sortingBySize()) {
+    const left = worldJsonBytes(a);
+    const right = worldJsonBytes(b);
+    if ((left < 0) !== (right < 0)) return left < 0 ? 1 : -1;
+    const sizeOrder = worldSort.value === 'sizeAsc' ? left - right : right - left;
     if (sizeOrder) return sizeOrder;
   }
   const pinOrder = Number(b.pinned === true) - Number(a.pinned === true);
@@ -1276,7 +1282,7 @@ function renderWorldMatches() {
     const played = Number.isFinite(world.played) && world.played >= 0 ? formatPlayed(world.played) + ' played · ' : '';
     details.textContent = (world.mode === 'c' ? 'Creative' : 'Survival') + ' · ' + played + (Number.isFinite(date.getTime()) ? date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Save date unknown');
     if (Number.isSafeInteger(world.seed)) details.textContent += ' · Seed ' + world.seed;
-    if (worldSort.value === 'size') {
+    if (sortingBySize()) {
       const bytes = worldJsonBytes(world);
       details.textContent += bytes < 0 ? ' · Size unavailable' : ' · Save JSON: ' + bytes.toLocaleString() + ' bytes';
     }
