@@ -369,7 +369,14 @@ saveCopy.className = backupCurrent.className;
 saveCopy.textContent = 'Continue as a separate world';
 saveCopy.hidden = true;
 saveCopy.onclick = () => { if (saveGame(true)) ui.toast('Continuing in ' + currentName); };
-$('bSave').after(saveStatus, saveCopy, backupCurrent);
+const pauseNote = document.createElement('button');
+pauseNote.type = 'button';
+pauseNote.className = backupCurrent.className;
+pauseNote.textContent = 'Save world and edit session note';
+pauseNote.onclick = () => {
+  if (saveGame()) editWorldNote(currentId, true);
+};
+$('bSave').after(saveStatus, saveCopy, backupCurrent, pauseNote);
 backupCurrent.onclick = async () => {
   if (!game.world || !currentId) return;
   try {
@@ -574,7 +581,7 @@ function toggleWorldPin(id) {
   }
   renderWorlds(id);
 }
-function editWorldNote(id) {
+function editWorldNote(id, fromPause = false) {
   const original = loadIndex().find(world => world.id === id);
   if (!original) return;
   const answer = window.prompt('Next session note (saved on this device). Leave blank to clear.', original.note ?? '');
@@ -584,7 +591,7 @@ function editWorldNote(id) {
   const index = loadIndex();
   const entry = index.find(world => world.id === id);
   if (!entry || entry.note !== original.note) {
-    renderWorlds();
+    if (!fromPause) renderWorlds();
     ui.toast('Saved worlds changed. Try again.');
     return;
   }
@@ -594,7 +601,8 @@ function editWorldNote(id) {
     ui.toast('Could not save the session note.');
     return;
   }
-  renderWorlds(id);
+  if (fromPause) ui.toast(note ? 'Session note saved.' : 'Session note cleared.');
+  else renderWorlds(id);
 }
 function renameSavedWorld(id) {
   const original = loadIndex().find(world => world.id === id);
