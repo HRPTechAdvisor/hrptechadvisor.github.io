@@ -955,7 +955,7 @@ async function importSavedWorlds(files) {
 }
 const worldSearch = document.createElement('input');
 worldSearch.type = 'search';
-worldSearch.placeholder = 'Search by world, return point, or exact seed';
+worldSearch.placeholder = 'Search world names, return points, and exact seeds';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
@@ -1221,7 +1221,7 @@ function renderWorlds(preferredId) {
   const preferred = preferredId && listedWorlds.find(world => world.id === preferredId);
   if (preferred) {
     if (!matchesWorldMode(preferred, worldModeFilter.value)) worldModeFilter.value = 'all';
-    if (!matchesWorldSearch(preferred, worldSearch.value.trim().toLowerCase())) worldSearch.value = '';
+    if (!matchesWorldSearch(preferred, worldSearchTerms(worldSearch.value))) worldSearch.value = '';
   }
   renderWorldMatches();
   if (!hadFocus && !preferred) return;
@@ -1234,16 +1234,25 @@ function renderWorlds(preferredId) {
 function matchesWorldMode(world, mode) {
   return mode === 'all' || mode === (world.mode === 'c' ? 'c' : 's');
 }
-function matchesWorldSearch(world, query) {
-  return String(world.name ?? 'World').toLowerCase().includes(query)
-    || (Number.isSafeInteger(world.seed) && String(world.seed) === query)
-    || world.returnName.toLowerCase().includes(query);
+function searchableWorldText(value) {
+  return String(value).toLowerCase().normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
+}
+function worldSearchTerms(query) {
+  return searchableWorldText(query).trim().split(/\s+/u).filter(Boolean);
+}
+function matchesWorldSearch(world, terms) {
+  if (!terms.length) return true;
+  const name = searchableWorldText(world.name ?? 'World');
+  const returnPoint = searchableWorldText(world.returnName ?? '');
+  const seed = Number.isSafeInteger(world.seed) ? String(world.seed) : null;
+  return terms.every(term => name.includes(term) || returnPoint.includes(term) || seed === term);
 }
 function renderWorldMatches() {
   const el = $('worldlist');
-  const query = worldSearch.value.trim().toLowerCase();
+  const terms = worldSearchTerms(worldSearch.value);
   const mode = worldModeFilter.value;
-  const list = listedWorlds.filter(world => matchesWorldMode(world, mode) && matchesWorldSearch(world, query)).sort(compareWorlds);
+  const list = listedWorlds.filter(world => matchesWorldMode(world, mode) && matchesWorldSearch(world, terms)).sort(compareWorlds);
   updatePlaytimeSummary(list);
   if (!list.length && listedWorlds.length) {
     el.innerHTML = '<div class="hint">No matching worlds. Adjust the search or game mode.</div>';
