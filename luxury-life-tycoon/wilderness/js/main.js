@@ -574,6 +574,28 @@ function toggleWorldPin(id) {
   }
   renderWorlds(id);
 }
+function editWorldNote(id) {
+  const original = loadIndex().find(world => world.id === id);
+  if (!original) return;
+  const answer = window.prompt('Next session note (saved on this device). Leave blank to clear.', original.note ?? '');
+  if (answer === null) return;
+  const note = answer.trim();
+  if (note === (original.note ?? '')) return;
+  const index = loadIndex();
+  const entry = index.find(world => world.id === id);
+  if (!entry || entry.note !== original.note) {
+    renderWorlds();
+    ui.toast('Saved worlds changed. Try again.');
+    return;
+  }
+  if (note) entry.note = note;
+  else delete entry.note;
+  if (!saveIndex(index)) {
+    ui.toast('Could not save the session note.');
+    return;
+  }
+  renderWorlds(id);
+}
 function renameSavedWorld(id) {
   const original = loadIndex().find(world => world.id === id);
   if (!original) return;
@@ -957,7 +979,7 @@ async function importSavedWorlds(files) {
 }
 const worldSearch = document.createElement('input');
 worldSearch.type = 'search';
-worldSearch.placeholder = 'Search world names, return points, and exact seeds';
+worldSearch.placeholder = 'Search worlds, notes, return points, and exact seeds';
 worldSearch.setAttribute('aria-label', worldSearch.placeholder);
 worldSearch.setAttribute('aria-controls', 'worldlist');
 $('worldlist').before(worldSearch);
@@ -1278,7 +1300,8 @@ function matchesWorldSearch(world, terms) {
   const name = searchableWorldText(world.name ?? 'World');
   const returnPoint = searchableWorldText(world.returnName ?? '');
   const seed = Number.isSafeInteger(world.seed) ? String(world.seed) : null;
-  return terms.every(term => name.includes(term) || returnPoint.includes(term) || seed === term);
+  const note = searchableWorldText(world.note ?? '');
+  return terms.every(term => note.includes(term) || name.includes(term) || returnPoint.includes(term) || seed === term);
 }
 function renderWorldMatches() {
   const el = $('worldlist');
@@ -1317,6 +1340,7 @@ function renderWorldMatches() {
       const bytes = worldJsonBytes(world);
       details.textContent += bytes < 0 ? ' · Size unavailable' : ' · Save JSON: ' + bytes.toLocaleString() + ' bytes';
     }
+    if (world.note) details.textContent += ' · Next session: ' + world.note;
     if (world.returnName) details.textContent += ' · Return point: ' + world.returnName;
     const backupDate = backupTimestamp(world.backupExportedAt);
     if (backupDate) details.textContent += ' · Restored from backup dated ' + backupDate.toLocaleString();
@@ -1330,7 +1354,7 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy with gear'], ['emptycopy', 'Create survival copy without gear'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['copybackup', 'Copy backup text'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy with gear'], ['emptycopy', 'Create survival copy without gear'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['copybackup', 'Copy backup text'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['note', world.note ? 'Edit session note' : 'Add session note'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if ((action === 'survivalcopy' || action === 'emptycopy') && world.mode !== 'c') continue;
       if (action === 'practice' && world.mode === 'c') continue;
       if (action === 'copybackup' && !navigator.clipboard?.writeText) continue;
@@ -1372,6 +1396,7 @@ $('worldlist').addEventListener('click', (e) => {
   else if (b.classList.contains('practice')) copySavedWorld(id, 'c');
   else if (b.classList.contains('emptycopy')) copySavedWorld(id, 's', true);
   else if (b.classList.contains('survivalcopy')) copySavedWorld(id, 's');
+  else if (b.classList.contains('note')) editWorldNote(id);
   else if (b.classList.contains('rename')) renameSavedWorld(id);
   else if (b.classList.contains('del')) deleteSavedWorld(id);
 });
