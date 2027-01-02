@@ -667,7 +667,7 @@ function shareableWorldFile(blob, filename) {
   }
   return null;
 }
-async function exportSavedWorld(id, share = false, compress = false) {
+async function exportSavedWorld(id, mode = 'download') {
   try {
     const raw = localStorage.getItem('llt_wilderness_world_' + id);
     const save = JSON.parse(raw);
@@ -676,18 +676,32 @@ async function exportSavedWorld(id, share = false, compress = false) {
       return;
     }
     const name = loadIndex().find(world => world.id === id)?.name || 'World';
-    await exportWorldData(raw, name, share, compress);
+    await exportWorldData(raw, name, mode);
   } catch {
     ui.toast('Could not export this world.');
   }
 }
-async function exportWorldData(raw, name, share = false, compress = false) {
+async function exportWorldData(raw, name, mode = 'download') {
   const exportedAt = new Date().toISOString();
   const safeName = Array.from(String(name).normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _-]/gu, '_').trim()).slice(0, 48).join('') || 'World';
   const filename = exportedAt.replace(/:/g, '-') + '_' + safeName;
   const header = JSON.stringify({ format: 'wilderness-world', version: 1, name, exportedAt });
-  const file = new Blob([header.slice(0, -1), ',"save":', raw, '}'], { type: 'application/json' });
-  if (share) {
+  const text = header.slice(0, -1) + ',"save":' + raw + '}';
+  const file = new Blob([text], { type: 'application/json' });
+  if (mode === 'clipboard') {
+    if (file.size > MAX_BACKUP_BYTES) {
+      ui.toast('Backup exceeds the 12 MiB restore limit.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      ui.toast('Backup copied. Choose Paste a world backup to restore it.');
+    } catch {
+      ui.toast('Clipboard unavailable. Use Export to download this backup.');
+    }
+    return;
+  }
+  if (mode === 'share') {
     const attachment = shareableWorldFile(file, filename);
     if (!attachment) {
       ui.toast('This browser cannot share this file. Use Export to download it.');
@@ -701,6 +715,7 @@ async function exportWorldData(raw, name, share = false, compress = false) {
     return;
   }
   if (file.size > MAX_BACKUP_BYTES) ui.toast('This archive exceeds the 12 MiB restore limit, even when compressed.');
+  const compress = mode === 'gzip';
   const download = compress
     ? await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob()
     : file;
@@ -1231,9 +1246,10 @@ function renderWorldMatches() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
     manage.append(summary, actions);
-    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy with gear'], ['emptycopy', 'Create survival copy without gear'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
+    for (const [action, label] of [['play', 'Play'], ['pin', world.pinned === true ? 'Unpin' : 'Pin'], ['copy', 'Copy'], ['practice', 'Create creative practice copy'], ['survivalcopy', 'Create survival copy with gear'], ['emptycopy', 'Create survival copy without gear'], ['seed', 'Copy seed link'], ['shareseed', 'Share terrain seed'], ['returnlink', 'Copy return point link'], ['replay', 'Use seed for new world'], ['export', 'Export'], ['copybackup', 'Copy backup text'], ['gzip', 'Download compressed backup'], ['share', 'Share file'], ['rename', 'Rename'], ['del', 'Delete']]) {
       if ((action === 'survivalcopy' || action === 'emptycopy') && world.mode !== 'c') continue;
       if (action === 'practice' && world.mode === 'c') continue;
+      if (action === 'copybackup' && !navigator.clipboard?.writeText) continue;
       if (action === 'gzip' && (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')) continue;
       if (action === 'share' && !canShareWorld) continue;
       if (action === 'returnlink' && !world.returnName) continue;
@@ -1260,8 +1276,9 @@ $('worldlist').addEventListener('click', (e) => {
   const b = e.target.closest('.wb'); if (!b) return; const id = b.dataset.id;
   if (b.classList.contains('play')) { sound.init(); startGame(true, id); }
   else if (b.classList.contains('pin')) toggleWorldPin(id);
-  else if (b.classList.contains('share')) exportSavedWorld(id, true);
-  else if (b.classList.contains('gzip')) exportSavedWorld(id, false, true);
+  else if (b.classList.contains('share')) exportSavedWorld(id, 'share');
+  else if (b.classList.contains('gzip')) exportSavedWorld(id, 'gzip');
+  else if (b.classList.contains('copybackup')) exportSavedWorld(id, 'clipboard');
   else if (b.classList.contains('export')) exportSavedWorld(id);
   else if (b.classList.contains('replay')) prepareSeedReplay(id);
   else if (b.classList.contains('seed')) shareSavedSeedLink(id);
