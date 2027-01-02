@@ -823,7 +823,7 @@ async function readBackupText(file) {
   }
 }
 
-async function importSavedWorld(file) {
+async function importSavedWorld(file, batch) {
   let failure = 'Could not read the file. Choose a readable Wilderness backup.';
   try {
     if (!file.size || file.size > MAX_BACKUP_BYTES) {
@@ -838,6 +838,12 @@ async function importSavedWorld(file) {
       throw error;
     }
     failure = 'Invalid backup data. Choose an intact Wilderness world export.';
+    let fingerprint;
+    if (batch && globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(contents));
+      fingerprint = Array.from(new Uint8Array(digest)).join('.');
+      if (batch.has(fingerprint)) return { duplicateOf: batch.get(fingerprint) };
+    }
     const backup = JSON.parse(contents);
     const save = backup?.save;
     if (backup?.format === 'wilderness-world' && backup.version !== 1) {
@@ -875,6 +881,7 @@ async function importSavedWorld(file) {
       localStorage.removeItem(key);
       throw Error();
     }
+    if (fingerprint) batch.set(fingerprint, name);
     return { id, name };
   } catch {
     return { error: failure };
@@ -886,13 +893,15 @@ async function importSavedWorlds(files) {
   importButton.disabled = true;
   const errors = [];
   const restored = [];
+  const batch = files.length > 1 ? new Map() : null;
   importResults.replaceChildren();
   let lastImported;
   try {
     for (const [index, file] of files.entries()) {
       importStatus.textContent = 'Reading backup ' + (index + 1) + ' of ' + files.length + '…';
-      const result = await importSavedWorld(file);
-      if (result.error) errors.push(file.name + ' — ' + result.error);
+      const result = await importSavedWorld(file, batch);
+      if (result.duplicateOf) errors.push(file.name + ' — Duplicate skipped. Already restored as ' + result.duplicateOf + '.');
+      else if (result.error) errors.push(file.name + ' — ' + result.error);
       else {
         lastImported = result;
         restored.push({ fileName: file.name, ...result });
@@ -904,7 +913,7 @@ async function importSavedWorlds(files) {
       renderWorlds(lastImported.id);
     }
     const summary = files.length === 1 && lastImported ? 'Imported ' + lastImported.name
-      : 'Imported ' + (files.length - errors.length) + ' of ' + files.length + ' backups.';
+      : 'Imported ' + restored.length + ' of ' + files.length + ' backups.';
     importStatus.textContent = [summary, ...errors].join('\n');
     for (const { fileName, id, name } of restored) {
       const locate = document.createElement('button');
