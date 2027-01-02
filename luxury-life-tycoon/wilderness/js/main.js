@@ -894,12 +894,23 @@ async function importSavedWorlds(files) {
   const errors = [];
   const restored = [];
   const batch = files.length > 1 ? new Map() : null;
+  let stopRequested = false;
+  let processed = 0;
+  stopImport.hidden = !batch;
+  stopImport.onclick = () => {
+    stopRequested = true;
+    stopImport.disabled = true;
+    importStatus.textContent = 'Finishing the current backup…';
+  };
   importResults.replaceChildren();
   let lastImported;
   try {
     for (const [index, file] of files.entries()) {
+      if (stopRequested) break;
+      stopImport.hidden = index === files.length - 1;
       importStatus.textContent = 'Reading backup ' + (index + 1) + ' of ' + files.length + '…';
       const result = await importSavedWorld(file, batch);
+      processed++;
       if (result.duplicateOf) errors.push(file.name + ' — Duplicate skipped. Already restored as ' + result.duplicateOf + '.');
       else if (result.error) errors.push(file.name + ' — ' + result.error);
       else {
@@ -914,6 +925,7 @@ async function importSavedWorlds(files) {
     }
     const summary = files.length === 1 && lastImported ? 'Imported ' + lastImported.name
       : 'Imported ' + restored.length + ' of ' + files.length + ' backups.';
+    if (processed < files.length) errors.push('Stopped with ' + (files.length - processed) + ' remaining.');
     importStatus.textContent = [summary, ...errors].join('\n');
     for (const { fileName, id, name } of restored) {
       const locate = document.createElement('button');
@@ -935,6 +947,9 @@ async function importSavedWorlds(files) {
     if (lastImported) ui.toast(summary);
     return restored.length;
   } finally {
+    stopImport.hidden = true;
+    stopImport.disabled = false;
+    stopImport.onclick = null;
     importButton.disabled = false;
   }
 }
@@ -947,6 +962,10 @@ $('worldlist').before(worldSearch);
 const importButton = document.createElement('button');
 importButton.type = 'button';
 importButton.textContent = 'Import worlds';
+const stopImport = document.createElement('button');
+stopImport.type = 'button';
+stopImport.textContent = 'Stop after current backup';
+stopImport.hidden = true;
 const backupPicker = document.createElement('input');
 backupPicker.type = 'file';
 backupPicker.multiple = true;
@@ -982,7 +1001,7 @@ restoreText.onclick = async () => {
   }
 };
 pastePanel.append(pasteLabel, backupText, restoreText);
-worldSearch.before(importButton, backupPicker, pastePanel, importStatus, importResults);
+worldSearch.before(importButton, stopImport, backupPicker, pastePanel, importStatus, importResults);
 importButton.onclick = () => backupPicker.click();
 backupPicker.onchange = () => {
   const files = Array.from(backupPicker.files);
